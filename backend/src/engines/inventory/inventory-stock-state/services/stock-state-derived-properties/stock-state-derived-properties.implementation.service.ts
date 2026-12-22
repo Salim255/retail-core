@@ -1,0 +1,36 @@
+import {
+  StockIdentity,
+  StockState,
+  StockStatus,
+} from '../../types/inventory-stock-state.types.js';
+import { StockStateValidationService } from '../stock-state-validation/stock-state-validation.interface.service.js';
+import { StockStateDerivedPropertiesService } from './stock-state-derived-properties.interface.service.js';
+
+export class StockStateDerivedPropertiesServiceImpl extends StockStateDerivedPropertiesService {
+  constructor(private readonly validation: StockStateValidationService) {
+    super();
+  }
+
+  getStockIdentity(state: StockState): StockIdentity {
+    this.validation.validateStockState(state);
+    return Object.freeze({
+      productId: state.productId,
+      locationId: state.locationId,
+    });
+  }
+
+  getAvailableQuantity(state: StockState): number {
+    this.validation.validateStockState(state);
+    return state.physicalQuantity - state.reservedQuantity;
+  }
+
+  getStockStatus(state: StockState): StockStatus {
+    this.validation.validateStockState(state);
+    if (state.physicalQuantity === 0) return StockStatus.EMPTY;
+    if (state.reservedQuantity === 0) return StockStatus.AVAILABLE;
+    if (state.reservedQuantity < state.physicalQuantity) {
+      return StockStatus.PARTIALLY_RESERVED;
+    }
+    return StockStatus.FULLY_RESERVED;
+  }
+}
