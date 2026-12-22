@@ -1,8 +1,5 @@
 import { ProductState } from '../../product-state/types/product-state.types.js';
-import {
-  PRODUCT_DETAIL_FIELDS,
-  PRODUCT_IDENTIFIER_FIELDS,
-} from '../constants/product-manager.constants.js';
+import { PRODUCT_DETAIL_FIELDS } from '../constants/product-manager.constants.js';
 import {
   buildProductUpdateResult,
   buildProposedProductState,
@@ -33,13 +30,13 @@ describe('product manager utils', () => {
       ).toEqual(['name', 'description']);
     });
 
-    it('treats null as a requested value and undefined as absent', () => {
+    it('treats an empty string as a requested value and undefined as absent', () => {
       expect(
         getRequestedFields(
-          { sku: undefined, barcode: null },
-          PRODUCT_IDENTIFIER_FIELDS,
+          { name: undefined, description: '' },
+          PRODUCT_DETAIL_FIELDS,
         ),
-      ).toEqual(['barcode']);
+      ).toEqual(['description']);
     });
 
     it('ignores fields outside the allowed list', () => {

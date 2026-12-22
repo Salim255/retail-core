@@ -10,7 +10,6 @@ import { ProductCategoryAssignmentServiceImpl } from './product-category-assignm
 import { ProductChangeInvariantsServiceImpl } from './product-change-invariants/product-change-invariants.implementation.service.js';
 import { ProductCreationServiceImpl } from './product-creation/product-creation.implementation.service.js';
 import { ProductDetailsUpdateServiceImpl } from './product-details-update/product-details-update.implementation.service.js';
-import { ProductIdentifiersUpdateServiceImpl } from './product-identifiers-update/product-identifiers-update.implementation.service.js';
 import { ProductManagerServiceImpl } from './product-manager.implementation.service.js';
 
 describe('ProductManagerServiceImpl', () => {
@@ -27,7 +26,6 @@ describe('ProductManagerServiceImpl', () => {
     new ProductCreationServiceImpl(productState),
     new ProductDetailsUpdateServiceImpl(changeInvariants, transition),
     new ProductCategoryAssignmentServiceImpl(changeInvariants, transition),
-    new ProductIdentifiersUpdateServiceImpl(changeInvariants, transition),
   );
   const errorWith = (code: ProductChangeErrorCode | ProductStateErrorCode) =>
     expect.objectContaining({ code });
@@ -50,18 +48,10 @@ describe('ProductManagerServiceImpl', () => {
       renamed,
       'LAPTOPS',
     ).state;
-    const coded = productManager.updateProductIdentifiers(categorized, {
-      sku: 'LAPTOP-15-PRO',
-      barcode: '4006381333931',
-    }).state;
-
-    const active = transition.transitionProductState(coded, {
-      ...coded,
+    const active = transition.transitionProductState(categorized, {
+      ...categorized,
       status: 'ACTIVE',
     });
-    expect(() =>
-      productManager.updateProductIdentifiers(active, { sku: 'LAPTOP-15' }),
-    ).toThrow(errorWith(ProductStateErrorCode.SKU_CHANGE_NOT_ALLOWED));
     const described = productManager.updateProductDetails(active, {
       description: 'Lightweight 15-inch laptop, 2026 edition',
     });
@@ -76,8 +66,7 @@ describe('ProductManagerServiceImpl', () => {
     ).toBeNull();
     expect(described.state).toMatchObject({
       productId: 'PRODUCT-1',
-      sku: 'LAPTOP-15-PRO',
-      barcode: '4006381333931',
+      sku: 'LAPTOP-15',
       name: 'Laptop 15 Pro',
       categoryId: 'LAPTOPS',
       status: 'ACTIVE',

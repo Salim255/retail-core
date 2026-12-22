@@ -2,7 +2,6 @@ import { ProductStateService } from '../../../product-state/services/product-sta
 import { ProductState } from '../../../product-state/types/product-state.types.js';
 import {
   PRODUCT_DETAIL_FIELDS,
-  PRODUCT_IDENTIFIER_FIELDS,
   READ_ONLY_PRODUCT_STATUSES,
 } from '../../constants/product-manager.constants.js';
 import { InvalidProductChangeError } from '../../errors/product-manager.errors.js';
@@ -10,7 +9,6 @@ import {
   ProductCategoryAssignment,
   ProductChangeErrorCode,
   ProductDetailsUpdate,
-  ProductIdentifiersUpdate,
   ProductManagedField,
 } from '../../types/product-manager.types.js';
 import { getRequestedFields } from '../../utils/product-manager.utils.js';
@@ -23,10 +21,6 @@ export class ProductChangeInvariantsServiceImpl extends ProductChangeInvariantsS
 
   validateProductDetailsUpdate(request: ProductDetailsUpdate): void {
     this.assertUpdateRequest(request, PRODUCT_DETAIL_FIELDS);
-  }
-
-  validateProductIdentifiersUpdate(request: ProductIdentifiersUpdate): void {
-    this.assertUpdateRequest(request, PRODUCT_IDENTIFIER_FIELDS);
   }
 
   validateProductCategoryAssignment(

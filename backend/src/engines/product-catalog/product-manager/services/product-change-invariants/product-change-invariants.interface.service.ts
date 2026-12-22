@@ -2,7 +2,6 @@ import { ProductState } from '../../../product-state/types/product-state.types.j
 import {
   ProductCategoryAssignment,
   ProductDetailsUpdate,
-  ProductIdentifiersUpdate,
 } from '../../types/product-manager.types.js';
 
 /**
@@ -14,7 +13,7 @@ import {
  * - a category assignment is a category id or null
  * - an ARCHIVED product is read-only
  *
- * Field values themselves (SKU format, name length, ...) are not checked
+ * Field values themselves (name length, category id format, ...) are not checked
  * here: they are Product State invariants, enforced by its transition.
  */
 export abstract class ProductChangeInvariantsService {
@@ -24,15 +23,6 @@ export abstract class ProductChangeInvariantsService {
    * @throws InvalidProductChangeError naming the violated rule.
    */
   abstract validateProductDetailsUpdate(request: ProductDetailsUpdate): void;
-
-  /**
-   * Verifies an identifiers update request: an object with at least one of
-   * sku or barcode.
-   * @throws InvalidProductChangeError naming the violated rule.
-   */
-  abstract validateProductIdentifiersUpdate(
-    request: ProductIdentifiersUpdate,
-  ): void;
 
   /**
    * Verifies a category assignment is a category id (string) or null.

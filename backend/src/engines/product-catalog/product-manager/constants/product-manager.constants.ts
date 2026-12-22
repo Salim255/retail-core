@@ -2,16 +2,11 @@ import { ProductStatus } from '../../product-state/types/product-state.types.js'
 import {
   ProductChangeErrorCode,
   ProductDetailsUpdate,
-  ProductIdentifiersUpdate,
 } from '../types/product-manager.types.js';
 
 /** The fields updateProductDetails may change. */
 export const PRODUCT_DETAIL_FIELDS: readonly (keyof ProductDetailsUpdate)[] =
   Object.freeze(['name', 'description']);
-
-/** The fields updateProductIdentifiers may change. */
-export const PRODUCT_IDENTIFIER_FIELDS: readonly (keyof ProductIdentifiersUpdate)[] =
-  Object.freeze(['sku', 'barcode']);
 
 /** Statuses in which a product can no longer be edited. */
 export const READ_ONLY_PRODUCT_STATUSES: readonly ProductStatus[] =

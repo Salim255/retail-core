@@ -5,7 +5,6 @@ import {
 import {
   ProductCategoryAssignment,
   ProductDetailsUpdate,
-  ProductIdentifiersUpdate,
   ProductUpdateResult,
 } from '../types/product-manager.types.js';
 
@@ -21,13 +20,13 @@ import {
  * - product-creation            new DRAFT products
  * - product-details-update      name, description
  * - product-category-assignment assign or remove the category
- * - product-identifiers-update  SKU (DRAFT only) and barcode
  *
  * Updates are partial: only fields present in the request change. Every
  * update returns the new immutable state and the fields that changed; the
  * given state is never modified.
  *
  * Not responsible for (handled by other catalog components):
+ * - SKU and barcode (Product Identifier Manager, which guarantees uniqueness)
  * - status changes (activate, deactivate, archive)
  * - selling price and currency
  * - storing or listing products, generating ids
@@ -48,11 +47,5 @@ export abstract class ProductManagerService {
   abstract assignProductCategory(
     state: ProductState,
     categoryId: ProductCategoryAssignment,
-  ): ProductUpdateResult;
-
-  /** @see ProductIdentifiersUpdateService.updateProductIdentifiers */
-  abstract updateProductIdentifiers(
-    state: ProductState,
-    request: ProductIdentifiersUpdate,
   ): ProductUpdateResult;
 }

@@ -10,8 +10,6 @@ import { ProductCreationServiceImpl } from './services/product-creation/product-
 import { ProductCreationService } from './services/product-creation/product-creation.interface.service.js';
 import { ProductDetailsUpdateServiceImpl } from './services/product-details-update/product-details-update.implementation.service.js';
 import { ProductDetailsUpdateService } from './services/product-details-update/product-details-update.interface.service.js';
-import { ProductIdentifiersUpdateServiceImpl } from './services/product-identifiers-update/product-identifiers-update.implementation.service.js';
-import { ProductIdentifiersUpdateService } from './services/product-identifiers-update/product-identifiers-update.interface.service.js';
 import { ProductManagerServiceImpl } from './services/product-manager.implementation.service.js';
 import { ProductManagerService } from './services/product-manager.interface.service.js';
 
@@ -59,33 +57,21 @@ const PRODUCT_UPDATE_DEPENDENCIES = [
       inject: PRODUCT_UPDATE_DEPENDENCIES,
     },
     {
-      provide: ProductIdentifiersUpdateService,
-      useFactory: (
-        changeInvariants: ProductChangeInvariantsService,
-        transition: ProductStateTransitionService,
-      ) =>
-        new ProductIdentifiersUpdateServiceImpl(changeInvariants, transition),
-      inject: PRODUCT_UPDATE_DEPENDENCIES,
-    },
-    {
       provide: ProductManagerService,
       useFactory: (
         creation: ProductCreationService,
         detailsUpdate: ProductDetailsUpdateService,
         categoryAssignment: ProductCategoryAssignmentService,
-        identifiersUpdate: ProductIdentifiersUpdateService,
       ) =>
         new ProductManagerServiceImpl(
           creation,
           detailsUpdate,
           categoryAssignment,
-          identifiersUpdate,
         ),
       inject: [
         ProductCreationService,
         ProductDetailsUpdateService,
         ProductCategoryAssignmentService,
-        ProductIdentifiersUpdateService,
       ],
     },
   ],

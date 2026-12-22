@@ -71,30 +71,6 @@ describe('ProductChangeInvariantsServiceImpl', () => {
     });
   });
 
-  describe('validateProductIdentifiersUpdate', () => {
-    it.each([{ sku: 'NEW-SKU' }, { barcode: null }])(
-      'accepts %o',
-      (request) => {
-        expect(() =>
-          invariants.validateProductIdentifiersUpdate(request),
-        ).not.toThrow();
-      },
-    );
-
-    it('rejects a non-object as INVALID_REQUEST', () => {
-      expect(() =>
-        invariants.validateProductIdentifiersUpdate(null as never),
-      ).toThrow(errorWith(ProductChangeErrorCode.INVALID_REQUEST));
-    });
-
-    it('rejects a request without identifier fields as NO_FIELDS_TO_UPDATE', () => {
-      const request = { name: 'Laptop' } as never;
-      expect(() =>
-        invariants.validateProductIdentifiersUpdate(request),
-      ).toThrow(errorWith(ProductChangeErrorCode.NO_FIELDS_TO_UPDATE));
-    });
-  });
-
   describe('validateProductCategoryAssignment', () => {
     it.each(['LAPTOPS', null])('accepts %s', (categoryId) => {
       expect(() =>
