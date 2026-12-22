@@ -26,7 +26,10 @@ export class SaleStateInvariantsServiceImpl extends SaleStateInvariantsService {
     }
   }
 
-  /** Object -> saleId -> locationId -> cashierId -> currency -> status -> items list. */
+  /**
+   * Object -> saleId -> locationId -> cashierId -> currency -> customer
+   * -> status -> items list.
+   */
   private assertStructure(state: SaleState): void {
     if (typeof state !== 'object' || state === null) {
       this.fail(SaleStateErrorCode.INVALID_SALE_STATE);
@@ -45,6 +48,9 @@ export class SaleStateInvariantsServiceImpl extends SaleStateInvariantsService {
       !CURRENCY_PATTERN.test(state.currency)
     ) {
       this.fail(SaleStateErrorCode.INVALID_CURRENCY);
+    }
+    if (state.customerId !== null && !isNonBlankString(state.customerId)) {
+      this.fail(SaleStateErrorCode.INVALID_CUSTOMER_ID);
     }
     if (!isSaleStatus(state.status)) {
       this.fail(SaleStateErrorCode.INVALID_SALE_STATUS);

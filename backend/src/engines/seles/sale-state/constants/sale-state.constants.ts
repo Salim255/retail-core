@@ -9,7 +9,7 @@ export const SALE_STATUSES: readonly SaleStatus[] = Object.freeze([
   'CANCELLED',
 ]);
 
-/** Every sale starts OPEN, with no items. */
+/** Every sale starts OPEN, with no items and an anonymous customer. */
 export const INITIAL_SALE_STATUS: SaleStatus = 'OPEN';
 
 /** ISO 4217: three upper-case letters. */
@@ -40,7 +40,7 @@ export const ALLOWED_SALE_STATUS_TRANSITIONS: Readonly<
   CANCELLED: [] as SaleStatus[],
 });
 
-/** Statuses in which items may still change. */
+/** Statuses in which items and the customer may still change. */
 export const MODIFIABLE_SALE_STATUSES: readonly SaleStatus[] = Object.freeze([
   'OPEN',
 ]);
@@ -62,6 +62,8 @@ export const SALE_STATE_ERROR_MESSAGES: Readonly<
     'Cashier id must be a non-blank string',
   [SaleStateErrorCode.INVALID_CURRENCY]:
     'Currency must be a 3-letter ISO 4217 code, e.g. EUR',
+  [SaleStateErrorCode.INVALID_CUSTOMER_ID]:
+    'Customer id must be a non-blank string, or null for an anonymous purchase',
   [SaleStateErrorCode.INVALID_SALE_STATUS]: `Sale status must be one of ${SALE_STATUSES.join(', ')}`,
   [SaleStateErrorCode.INVALID_SALE_ITEMS]: 'Sale items must be a list',
   [SaleStateErrorCode.INVALID_SALE_ITEM]: 'Each sale item must be an object',
@@ -87,6 +89,8 @@ export const SALE_STATE_ERROR_MESSAGES: Readonly<
     'This sale status change is not allowed',
   [SaleStateErrorCode.CURRENCY_CHANGE_NOT_ALLOWED]:
     'The currency of a sale cannot change',
+  [SaleStateErrorCode.CUSTOMER_CHANGE_NOT_ALLOWED]:
+    'The customer can only be assigned or removed while the sale is open',
   [SaleStateErrorCode.ITEMS_CHANGE_NOT_ALLOWED]:
     'Items can only change while the sale is open',
 });

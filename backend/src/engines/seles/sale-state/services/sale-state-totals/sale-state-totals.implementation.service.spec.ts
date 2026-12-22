@@ -18,6 +18,7 @@ describe('SaleStateTotalsServiceImpl', () => {
       locationId: 'STORE-PARIS-01',
       cashierId: 'CASHIER-42',
       currency: 'EUR',
+      customerId: null,
       status,
       items: Object.freeze(items.map((item) => Object.freeze(item))),
     });

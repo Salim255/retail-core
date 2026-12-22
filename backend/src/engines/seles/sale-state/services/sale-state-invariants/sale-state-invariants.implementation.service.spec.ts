@@ -16,6 +16,7 @@ describe('SaleStateInvariantsServiceImpl', () => {
       locationId: 'STORE-PARIS-01',
       cashierId: 'CASHIER-42',
       currency: 'EUR',
+      customerId: null,
       status,
       items: Object.freeze(items.map((item) => Object.freeze(item))),
     });
@@ -63,12 +64,21 @@ describe('SaleStateInvariantsServiceImpl', () => {
       [{ cashierId: undefined }, SaleStateErrorCode.INVALID_CASHIER_ID],
       [{ currency: 'eur' }, SaleStateErrorCode.INVALID_CURRENCY],
       [{ currency: 'EURO' }, SaleStateErrorCode.INVALID_CURRENCY],
+      [{ customerId: ' ' }, SaleStateErrorCode.INVALID_CUSTOMER_ID],
+      [{ customerId: 42 }, SaleStateErrorCode.INVALID_CUSTOMER_ID],
+      [{ customerId: undefined }, SaleStateErrorCode.INVALID_CUSTOMER_ID],
       [{ status: 'PAID' }, SaleStateErrorCode.INVALID_SALE_STATUS],
       [{ items: {} }, SaleStateErrorCode.INVALID_SALE_ITEMS],
     ])('rejects %o', (fields, code) => {
       expect(() =>
         invariants.validateSaleState({ ...saleWith([]), ...fields } as never),
       ).toThrow(errorWith(code));
+    });
+
+    it.each([null, 'CUS-001'])('accepts the customer id %p', (id) => {
+      expect(() =>
+        invariants.validateSaleState({ ...saleWith([]), customerId: id }),
+      ).not.toThrow();
     });
 
     it('checks fields in order', () => {

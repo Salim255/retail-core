@@ -15,7 +15,12 @@ describe('SaleStateCreationServiceImpl', () => {
 
   it('starts a frozen, empty OPEN sale', () => {
     const sale = creation.createSaleState(definition);
-    expect(sale).toEqual({ ...definition, status: 'OPEN', items: [] });
+    expect(sale).toEqual({
+      ...definition,
+      customerId: null,
+      status: 'OPEN',
+      items: [],
+    });
     expect(Object.isFrozen(sale)).toBe(true);
     expect(Object.isFrozen(sale.items)).toBe(true);
   });

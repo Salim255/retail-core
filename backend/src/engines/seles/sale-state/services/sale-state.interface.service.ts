@@ -7,8 +7,9 @@ import { SaleState } from '../types/sale-state.type.js';
  * Sale State: represents the current state of a customer purchase and
  * guarantees its structural and monetary integrity. It holds everything
  * the system knows about a sale: which products, how many units of each,
- * the captured selling price of each, the lifecycle status, and the
- * sale's identity, location and cashier.
+ * the captured selling price of each, the lifecycle status, the
+ * sale's identity, location and cashier, and the registered
+ * customer it is associated with (or none, for an anonymous purchase).
  *
  * Like Product State and Stock State, Sale State does not decide which
  * business operations happen; it guarantees the resulting state is valid.

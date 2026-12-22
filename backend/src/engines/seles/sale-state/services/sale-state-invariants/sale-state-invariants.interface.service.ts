@@ -6,6 +6,7 @@ import { SaleState } from '../../types/sale-state.type.js';
  *
  * Structure:
  * - saleId, locationId and cashierId are non-blank strings
+ * - customerId is a non-blank string, or null for an anonymous purchase
  * - currency is a 3-letter ISO 4217 code
  * - status is OPEN, PENDING_PAYMENT, COMPLETED or CANCELLED
  * - items is a list

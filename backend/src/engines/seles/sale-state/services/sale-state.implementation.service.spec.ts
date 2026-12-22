@@ -32,6 +32,7 @@ describe('SaleStateServiceImpl', () => {
 
     const scanned = transition.transitionSaleState(sale, {
       currency: 'EUR',
+      customerId: null,
       status: 'OPEN',
       items: [
         {

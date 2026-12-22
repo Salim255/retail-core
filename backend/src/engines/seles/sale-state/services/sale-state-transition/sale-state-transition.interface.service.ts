@@ -9,6 +9,7 @@ import { SaleState } from '../../types/sale-state.type.js';
  * - saleId, locationId and cashierId never change (always kept from the
  *   current state)
  * - the currency never changes
+ * - the customer association changes only while the sale is OPEN
  * - status follows ALLOWED_SALE_STATUS_TRANSITIONS: OPEN -> PENDING_PAYMENT
  *   or CANCELLED; PENDING_PAYMENT -> OPEN, COMPLETED or CANCELLED;
  *   COMPLETED and CANCELLED are final

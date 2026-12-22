@@ -19,6 +19,7 @@ describe('SaleStateTransitionServiceImpl', () => {
       locationId: 'STORE-PARIS-01',
       cashierId: 'CASHIER-42',
       currency: 'EUR',
+      customerId: null,
       status,
       items: Object.freeze(items.map((item) => Object.freeze(item))),
     });
@@ -216,6 +217,46 @@ describe('SaleStateTransitionServiceImpl', () => {
           proposal(current, { currency: 'USD' }),
         ),
       ).toThrow(errorWith(SaleStateErrorCode.CURRENCY_CHANGE_NOT_ALLOWED));
+    });
+  });
+
+  describe('customer', () => {
+    it('assigns and removes the customer while OPEN', () => {
+      const current = saleWith([laptopItem]);
+      const assigned = transition.transitionSaleState(
+        current,
+        proposal(current, { customerId: 'CUS-001' }),
+      );
+      expect(assigned.customerId).toBe('CUS-001');
+      expect(
+        transition.transitionSaleState(
+          assigned,
+          proposal(assigned, { customerId: null }),
+        ).customerId,
+      ).toBeNull();
+    });
+
+    it.each<SaleStatus>(['PENDING_PAYMENT', 'COMPLETED', 'CANCELLED'])(
+      'rejects a customer change while %s',
+      (status) => {
+        const current = saleWith([laptopItem], status);
+        expect(() =>
+          transition.transitionSaleState(
+            current,
+            proposal(current, { customerId: 'CUS-001' }),
+          ),
+        ).toThrow(errorWith(SaleStateErrorCode.CUSTOMER_CHANGE_NOT_ALLOWED));
+      },
+    );
+
+    it('validates the new customer id', () => {
+      const current = saleWith([]);
+      expect(() =>
+        transition.transitionSaleState(
+          current,
+          proposal(current, { customerId: ' ' }),
+        ),
+      ).toThrow(errorWith(SaleStateErrorCode.INVALID_CUSTOMER_ID));
     });
   });
 

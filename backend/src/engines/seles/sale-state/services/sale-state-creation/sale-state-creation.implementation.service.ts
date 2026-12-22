@@ -21,6 +21,7 @@ export class SaleStateCreationServiceImpl extends SaleStateCreationService {
       locationId: definition.locationId,
       cashierId: definition.cashierId,
       currency: definition.currency,
+      customerId: null,
       status: INITIAL_SALE_STATUS,
       items: [],
     });

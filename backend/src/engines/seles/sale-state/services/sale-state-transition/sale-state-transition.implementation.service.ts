@@ -18,7 +18,7 @@ export class SaleStateTransitionServiceImpl extends SaleStateTransitionService {
     super();
   }
 
-  /** Current valid -> next valid -> currency -> status -> items. */
+  /** Current valid -> next valid -> currency -> customer -> status -> items. */
   transitionSaleState(
     current: SaleState,
     proposed: ProposedSaleState,
@@ -32,6 +32,7 @@ export class SaleStateTransitionServiceImpl extends SaleStateTransitionService {
       locationId: current.locationId,
       cashierId: current.cashierId,
       currency: proposed.currency,
+      customerId: proposed.customerId,
       status: proposed.status,
       items: proposed.items,
     };
@@ -40,6 +41,14 @@ export class SaleStateTransitionServiceImpl extends SaleStateTransitionService {
     if (next.currency !== current.currency) {
       throw new InvalidSaleStateError(
         SaleStateErrorCode.CURRENCY_CHANGE_NOT_ALLOWED,
+      );
+    }
+    if (
+      next.customerId !== current.customerId &&
+      !MODIFIABLE_SALE_STATUSES.includes(current.status)
+    ) {
+      throw new InvalidSaleStateError(
+        SaleStateErrorCode.CUSTOMER_CHANGE_NOT_ALLOWED,
       );
     }
     if (
