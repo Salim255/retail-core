@@ -16,6 +16,7 @@ import { SaleLifecycleManagerModule } from './engines/seles/sale-lifecycle-manag
 import { CheckoutManagerModule } from './engines/seles/checkout-manager/checkout-manager.module.js';
 import { PaymentStateModule } from './engines/payment/payment-state/payment-state.module.js';
 import { PaymentManagerModule } from './engines/payment/payment-manager/payment-manager.module.js';
+import { PaymentMethodHandlerModule } from './engines/payment/payment-method-handler/payment-method-handler.module.js';
 import { ProductIdentifierManagerModule } from './engines/product-catalog/product-identifier-manager/product-identifier-manager.module.js';
 import { ProductLifecycleManagerModule } from './engines/product-catalog/product-lifecycle-manager/product-lifecycle-manager.module.js';
 import { ProductManagerModule } from './engines/product-catalog/product-manager/product-manager.module.js';
@@ -55,6 +56,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     CheckoutManagerModule,
     PaymentStateModule,
     PaymentManagerModule,
+    PaymentMethodHandlerModule,
   ],
   controllers: [AppController],
   providers: [AppService],
