@@ -6,6 +6,7 @@ import { InventoryAvailabilityModule } from './engines/inventory/inventory-avail
 import { InventoryMovementJournalModule } from './engines/inventory/inventory-movement-journal/inventory-movement-journal.module.js';
 import { InventoryReservationModule } from './engines/inventory/inventory-reservation/inventory-reservation.module.js';
 import { InventoryStockManagerModule } from './engines/inventory/inventory-stock-manager/inventory-stock-manager.module.js';
+import { CategoryManagerModule } from './engines/product-catalog/category-manager/category-manager.module.js';
 import { ProductManagerModule } from './engines/product-catalog/product-manager/product-manager.module.js';
 import { ProductStateModule } from './engines/product-catalog/product-state/product-state.module.js';
 import { InventoryTransferModule } from './engines/inventory/inventory-transfer/inventory-transfer.module.js';
@@ -31,6 +32,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     InventoryTransferModule,
     ProductStateModule,
     ProductManagerModule,
+    CategoryManagerModule,
   ],
   controllers: [AppController],
   providers: [AppService],
