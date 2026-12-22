@@ -1,31 +1,40 @@
 import { SaleState } from '../../../sale-state/types/sale-state.type.js';
-import { SaleInitiation } from '../../types/sale-initiation.type.js';
+import { SaleCreationRequest } from '../../types/sale-creation-request.type.js';
 
 /**
  * Create Sale: initiates a new customer purchase at a particular retail
  * location.
  *
- * Actors: the cashier initiates the purchase; the Sale Manager creates
- * the sale and gives it its permanent identity.
+ * The responsibilities remain clearly separated:
  *
- * Example: cashier CSH-001, working at store ST-001, initiates a purchase.
- * The new sale receives the identity SAL-001. It is OPEN, empty and
- * anonymous: available for product scanning.
+ *   Responsibility                   Owner
+ *   Request sale creation            Caller
+ *   Validate sale id uniqueness      Sale Manager (Sale ID Validation)
+ *   Construct valid initial state    Sale State factory (createSaleState)
+ *   Accept and retain resulting state  Caller
  *
- * Rules:
- * - the cashier and location are non-blank; the currency is ISO 4217
- * - the sale id is assigned, never supplied: one past the highest
- *   SAL-number already issued (SAL-001 for the first), so never reused
+ * Example: cashier CSH-001, working at store ST-001, requests a sale with
+ * the id SAL-001. No existing sale uses SAL-001, so the Sale State factory
+ * builds it: OPEN, empty and anonymous, available for product scanning.
+ * The caller keeps the returned state, typically by adding it to its
+ * sales collection.
+ *
+ * Rules, in order:
+ * - the request is an object naming a location, a cashier and an ISO
+ *   currency
+ * - the sale id is a non-blank string, and no existing sale uses it,
+ *   whatever that sale's status, location or cashier (case-sensitive)
  * - a new sale is always OPEN, without items, and anonymous
  */
 export abstract class SaleCreationService {
   /**
-   * @param existingSales every sale issued so far; only their ids are read.
-   * @throws InvalidSaleChangeError if the initiation or the sales list is
-   *   invalid.
+   * @param existingSales the complete sales collection; only read, never
+   *   modified.
+   * @returns the new, immutable sale; the caller accepts and retains it.
+   * @throws InvalidSaleChangeError naming the first violated rule.
    */
   abstract createSale(
-    initiation: SaleInitiation,
+    request: SaleCreationRequest,
     existingSales: readonly SaleState[],
   ): SaleState;
 }

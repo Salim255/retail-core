@@ -13,7 +13,8 @@ import { SaleCustomerChangeResult } from '../../types/sale-customer-change-resul
  * - the sale is OPEN (before checkout)
  * - the sale is anonymous: replacing a customer means removing the
  *   current one first, so a customer is never overwritten by mistake
- * - items, status, currency and the sale's identity do not change
+ * - items, status, currency, location, cashier and sale id do not
+ *   change; the sale id is checked to be preserved (Sale ID Validation)
  *
  * Confirming that the customer is registered is the caller's concern: the
  * Sale Manager records the association, it does not look customers up.

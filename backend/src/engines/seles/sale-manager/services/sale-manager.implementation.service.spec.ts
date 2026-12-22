@@ -5,11 +5,12 @@ import { SaleStateTotalsServiceImpl } from '../../sale-state/services/sale-state
 import { SaleStateTransitionServiceImpl } from '../../sale-state/services/sale-state-transition/sale-state-transition.implementation.service.js';
 import { SaleStateServiceImpl } from '../../sale-state/services/sale-state.implementation.service.js';
 import { SaleChangeErrorCode } from '../types/sale-change-error-code.enum.js';
-import { SaleInitiation } from '../types/sale-initiation.type.js';
+import { SaleCreationRequest } from '../types/sale-creation-request.type.js';
 import { SaleChangeInvariantsServiceImpl } from './sale-change-invariants/sale-change-invariants.implementation.service.js';
 import { SaleCreationServiceImpl } from './sale-creation/sale-creation.implementation.service.js';
 import { SaleCustomerAssignmentServiceImpl } from './sale-customer-assignment/sale-customer-assignment.implementation.service.js';
 import { SaleCustomerRemovalServiceImpl } from './sale-customer-removal/sale-customer-removal.implementation.service.js';
+import { SaleIdValidationServiceImpl } from './sale-id-validation/sale-id-validation.implementation.service.js';
 import { SaleManagerServiceImpl } from './sale-manager.implementation.service.js';
 
 describe('SaleManagerServiceImpl', () => {
@@ -22,20 +23,30 @@ describe('SaleManagerServiceImpl', () => {
   );
   const transition = new SaleStateTransitionServiceImpl(stateInvariants);
   const changeInvariants = new SaleChangeInvariantsServiceImpl(saleState);
+  const saleIdValidation = new SaleIdValidationServiceImpl(changeInvariants);
   const manager = new SaleManagerServiceImpl(
-    new SaleCreationServiceImpl(changeInvariants, saleState),
-    new SaleCustomerAssignmentServiceImpl(changeInvariants, transition),
-    new SaleCustomerRemovalServiceImpl(changeInvariants, transition),
+    new SaleCreationServiceImpl(changeInvariants, saleIdValidation, saleState),
+    new SaleCustomerAssignmentServiceImpl(
+      changeInvariants,
+      saleIdValidation,
+      transition,
+    ),
+    new SaleCustomerRemovalServiceImpl(
+      changeInvariants,
+      saleIdValidation,
+      transition,
+    ),
   );
-  const initiation: SaleInitiation = {
-    cashierId: 'CSH-001',
+  const request: SaleCreationRequest = {
+    saleId: 'SAL-001',
     locationId: 'ST-001',
+    cashierId: 'CSH-001',
     currency: 'EUR',
   };
 
   it('creates a sale, assigns a customer, corrects it, and scans', () => {
-    // Create Sale: cashier CSH-001 at store ST-001 -> SAL-001.
-    const sale = manager.createSale(initiation, []);
+    // Create Sale: cashier CSH-001 at store ST-001 requests SAL-001.
+    const sale = manager.createSale(request, []);
     expect(saleState.getSaleIdentity(sale)).toEqual({
       saleId: 'SAL-001',
       locationId: 'ST-001',
@@ -79,7 +90,7 @@ describe('SaleManagerServiceImpl', () => {
 
   it('the customer can no longer change once the sale is past checkout', () => {
     const sale = manager.assignCustomer(
-      manager.createSale(initiation, []),
+      manager.createSale(request, []),
       'CUS-001',
     ).state;
     const cancelled = transition.transitionSaleState(sale, {
@@ -91,6 +102,29 @@ describe('SaleManagerServiceImpl', () => {
     expect(() => manager.removeCustomer(cancelled)).toThrow(
       expect.objectContaining({ code: SaleChangeErrorCode.SALE_NOT_OPEN }),
     );
+  });
+
+  it('rejects an id already used at another store', () => {
+    const st001 = manager.createSale(request, []);
+    expect(() =>
+      manager.createSale(
+        { ...request, locationId: 'ST-002', cashierId: 'CSH-002' },
+        [st001],
+      ),
+    ).toThrow(
+      expect.objectContaining({ code: SaleChangeErrorCode.DUPLICATE_SALE_ID }),
+    );
+    expect(
+      manager.createSale(
+        {
+          ...request,
+          saleId: 'SAL-002',
+          locationId: 'ST-002',
+          cashierId: 'CSH-002',
+        },
+        [st001],
+      ).saleId,
+    ).toBe('SAL-002');
   });
 
   it('exposes exactly the three business operations', () => {

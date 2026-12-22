@@ -10,6 +10,7 @@ import { SaleStateErrorCode } from '../../../sale-state/types/sale-state-error-c
 import { SaleStatus } from '../../../sale-state/types/sale-status.type.js';
 import { SaleChangeErrorCode } from '../../types/sale-change-error-code.enum.js';
 import { SaleChangeInvariantsServiceImpl } from '../sale-change-invariants/sale-change-invariants.implementation.service.js';
+import { SaleIdValidationServiceImpl } from '../sale-id-validation/sale-id-validation.implementation.service.js';
 import { SaleCustomerRemovalServiceImpl } from './sale-customer-removal.implementation.service.js';
 
 describe('SaleCustomerRemovalServiceImpl', () => {
@@ -52,6 +53,7 @@ describe('SaleCustomerRemovalServiceImpl', () => {
     expect.objectContaining({ code });
   const removal = new SaleCustomerRemovalServiceImpl(
     changeInvariants,
+    new SaleIdValidationServiceImpl(changeInvariants),
     transition,
   );
 
@@ -102,6 +104,12 @@ describe('SaleCustomerRemovalServiceImpl', () => {
         customerId: ' ',
       }),
     ).toThrow(errorWith(SaleStateErrorCode.INVALID_CUSTOMER_ID));
+  });
+
+  it('keeps the sale id', () => {
+    expect(
+      removal.removeCustomer(saleWith('OPEN', 'CUS-001')).state.saleId,
+    ).toBe('SAL-001');
   });
 
   it('checks the status before the customer', () => {

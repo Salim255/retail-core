@@ -10,6 +10,7 @@ import { SaleStateErrorCode } from '../../../sale-state/types/sale-state-error-c
 import { SaleStatus } from '../../../sale-state/types/sale-status.type.js';
 import { SaleChangeErrorCode } from '../../types/sale-change-error-code.enum.js';
 import { SaleChangeInvariantsServiceImpl } from '../sale-change-invariants/sale-change-invariants.implementation.service.js';
+import { SaleIdValidationServiceImpl } from '../sale-id-validation/sale-id-validation.implementation.service.js';
 import { SaleCustomerAssignmentServiceImpl } from './sale-customer-assignment.implementation.service.js';
 
 describe('SaleCustomerAssignmentServiceImpl', () => {
@@ -52,6 +53,7 @@ describe('SaleCustomerAssignmentServiceImpl', () => {
     expect.objectContaining({ code });
   const assignment = new SaleCustomerAssignmentServiceImpl(
     changeInvariants,
+    new SaleIdValidationServiceImpl(changeInvariants),
     transition,
   );
 
@@ -112,6 +114,12 @@ describe('SaleCustomerAssignmentServiceImpl', () => {
     expect(() =>
       assignment.assignCustomer({ ...saleWith(), currency: 'euro' }, 'CUS-001'),
     ).toThrow(errorWith(SaleStateErrorCode.INVALID_CURRENCY));
+  });
+
+  it('keeps the sale id', () => {
+    expect(assignment.assignCustomer(saleWith(), 'CUS-001').state.saleId).toBe(
+      'SAL-001',
+    );
   });
 
   describe('check order', () => {

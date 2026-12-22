@@ -7,19 +7,18 @@ import { SaleState } from '../../../sale-state/types/sale-state.type.js';
 import { SaleStateErrorCode } from '../../../sale-state/types/sale-state-error-code.enum.js';
 import { SaleStatus } from '../../../sale-state/types/sale-status.type.js';
 import { SaleChangeErrorCode } from '../../types/sale-change-error-code.enum.js';
-import { SaleInitiation } from '../../types/sale-initiation.type.js';
+import { SaleCreationRequest } from '../../types/sale-creation-request.type.js';
 import { SaleChangeInvariantsServiceImpl } from './sale-change-invariants.implementation.service.js';
 
 describe('SaleChangeInvariantsServiceImpl', () => {
   const stateInvariants = new SaleStateInvariantsServiceImpl();
-  const invariants = new SaleChangeInvariantsServiceImpl(
-    new SaleStateServiceImpl(
-      stateInvariants,
-      new SaleStateCreationServiceImpl(stateInvariants),
-      new SaleStateIdentityServiceImpl(stateInvariants),
-      new SaleStateTotalsServiceImpl(stateInvariants),
-    ),
+  const saleState = new SaleStateServiceImpl(
+    stateInvariants,
+    new SaleStateCreationServiceImpl(stateInvariants),
+    new SaleStateIdentityServiceImpl(stateInvariants),
+    new SaleStateTotalsServiceImpl(stateInvariants),
   );
+  const changeInvariants = new SaleChangeInvariantsServiceImpl(saleState);
   const laptopItem = Object.freeze({
     saleItemId: 'ITEM-LAPTOP',
     productId: 'LAPTOP',
@@ -28,89 +27,167 @@ describe('SaleChangeInvariantsServiceImpl', () => {
     quantity: 1,
     unitPrice: 1299.99,
   });
-  const saleWith = (
-    status: SaleStatus = 'OPEN',
-    customerId: string | null = null,
-  ): SaleState =>
-    Object.freeze({
-      saleId: 'SAL-001',
+  /** A sale; PENDING_PAYMENT and COMPLETED sales hold one item. */
+  const sale = (
+    saleId: string,
+    changes: Partial<Omit<SaleState, 'saleId'>> = {},
+  ): SaleState => {
+    const status = changes.status ?? 'OPEN';
+    return Object.freeze({
+      saleId,
       locationId: 'ST-001',
       cashierId: 'CSH-001',
       currency: 'EUR',
-      customerId,
+      customerId: null,
       status,
       items: Object.freeze(
         status === 'PENDING_PAYMENT' || status === 'COMPLETED'
           ? [laptopItem]
           : [],
       ),
+      ...changes,
     });
-  const initiation: SaleInitiation = {
-    cashierId: 'CSH-001',
-    locationId: 'ST-001',
-    currency: 'EUR',
   };
   const errorWith = (code: SaleChangeErrorCode | SaleStateErrorCode) =>
     expect.objectContaining({ code });
+  const invariants = changeInvariants;
+  const request: SaleCreationRequest = {
+    saleId: 'SAL-001',
+    locationId: 'ST-001',
+    cashierId: 'CSH-001',
+    currency: 'EUR',
+  };
 
-  describe('validateSaleInitiation', () => {
-    it('accepts a cashier, location and currency', () => {
-      expect(() => invariants.validateSaleInitiation(initiation)).not.toThrow();
+  describe('validateSaleCreationRequest', () => {
+    it('accepts a location, cashier and currency', () => {
+      expect(() =>
+        invariants.validateSaleCreationRequest(request),
+      ).not.toThrow();
     });
 
-    it.each([null, undefined, 'CSH-001', 1])('rejects %p', (value) => {
+    it('leaves the sale id to the sale id rules', () => {
       expect(() =>
-        invariants.validateSaleInitiation(value as unknown as SaleInitiation),
-      ).toThrow(errorWith(SaleChangeErrorCode.INVALID_SALE_INITIATION));
+        invariants.validateSaleCreationRequest({ ...request, saleId: '' }),
+      ).not.toThrow();
+    });
+
+    it.each([null, undefined, 'SAL-001', 1])('rejects %p', (value) => {
+      expect(() =>
+        invariants.validateSaleCreationRequest(
+          value as unknown as SaleCreationRequest,
+        ),
+      ).toThrow(errorWith(SaleChangeErrorCode.INVALID_SALE_CREATION_REQUEST));
     });
 
     it.each<[Record<string, unknown>, SaleChangeErrorCode]>([
-      [{ cashierId: ' ' }, SaleChangeErrorCode.INVALID_CASHIER_ID],
-      [{ cashierId: undefined }, SaleChangeErrorCode.INVALID_CASHIER_ID],
       [{ locationId: '' }, SaleChangeErrorCode.INVALID_LOCATION_ID],
       [{ locationId: 1 }, SaleChangeErrorCode.INVALID_LOCATION_ID],
+      [{ cashierId: ' ' }, SaleChangeErrorCode.INVALID_CASHIER_ID],
+      [{ cashierId: undefined }, SaleChangeErrorCode.INVALID_CASHIER_ID],
       [{ currency: 'eur' }, SaleChangeErrorCode.INVALID_CURRENCY],
       [{ currency: undefined }, SaleChangeErrorCode.INVALID_CURRENCY],
     ])('rejects %o', (change, code) => {
       expect(() =>
-        invariants.validateSaleInitiation({
-          ...initiation,
+        invariants.validateSaleCreationRequest({
+          ...request,
           ...change,
         } as never),
       ).toThrow(errorWith(code));
     });
 
-    it('checks cashier, then location, then currency', () => {
+    it('checks location, then cashier, then currency', () => {
       expect(() =>
-        invariants.validateSaleInitiation({
+        invariants.validateSaleCreationRequest({
+          ...request,
+          locationId: '',
           cashierId: '',
-          locationId: '',
-          currency: '',
-        }),
-      ).toThrow(errorWith(SaleChangeErrorCode.INVALID_CASHIER_ID));
-      expect(() =>
-        invariants.validateSaleInitiation({
-          ...initiation,
-          locationId: '',
           currency: '',
         }),
       ).toThrow(errorWith(SaleChangeErrorCode.INVALID_LOCATION_ID));
+      expect(() =>
+        invariants.validateSaleCreationRequest({
+          ...request,
+          cashierId: '',
+          currency: '',
+        }),
+      ).toThrow(errorWith(SaleChangeErrorCode.INVALID_CASHIER_ID));
     });
   });
 
-  describe('validateExistingSales', () => {
-    it.each([[[]], [[saleWith()]]])('accepts %o', (sales) => {
-      expect(() => invariants.validateExistingSales(sales)).not.toThrow();
+  describe('assertSaleIdIsValid', () => {
+    it.each(['SAL-001', 'sal-001', 'any-id'])('accepts %p', (saleId) => {
+      expect(() => invariants.assertSaleIdIsValid(saleId)).not.toThrow();
+    });
+
+    it.each(['', ' ', '\t\n', null, undefined, 1, {}])(
+      'rejects %p',
+      (saleId) => {
+        expect(() =>
+          invariants.assertSaleIdIsValid(saleId as unknown as string),
+        ).toThrow(errorWith(SaleChangeErrorCode.INVALID_SALE_ID));
+      },
+    );
+  });
+
+  describe('assertSalesCollectionIsValid', () => {
+    it.each([[[]], [[sale('SAL-001')]]])('accepts %o', (sales) => {
+      expect(() =>
+        invariants.assertSalesCollectionIsValid(sales),
+      ).not.toThrow();
     });
 
     it.each([null, undefined, {}, [null], ['SAL-001']])(
       'rejects %p',
       (sales) => {
         expect(() =>
-          invariants.validateExistingSales(sales as unknown as SaleState[]),
+          invariants.assertSalesCollectionIsValid(
+            sales as unknown as SaleState[],
+          ),
         ).toThrow(errorWith(SaleChangeErrorCode.INVALID_EXISTING_SALES));
       },
     );
+  });
+
+  describe('assertSaleIdIsUnique', () => {
+    it('accepts an id no sale uses', () => {
+      expect(() =>
+        invariants.assertSaleIdIsUnique('SAL-002', [sale('SAL-001')]),
+      ).not.toThrow();
+    });
+
+    it.each<SaleStatus>(['OPEN', 'PENDING_PAYMENT', 'COMPLETED', 'CANCELLED'])(
+      'rejects an id used by a %s sale',
+      (status) => {
+        expect(() =>
+          invariants.assertSaleIdIsUnique('SAL-001', [
+            sale('SAL-001', { status }),
+          ]),
+        ).toThrow(errorWith(SaleChangeErrorCode.DUPLICATE_SALE_ID));
+      },
+    );
+
+    it('compares ids case-sensitively', () => {
+      expect(() =>
+        invariants.assertSaleIdIsUnique('sal-001', [sale('SAL-001')]),
+      ).not.toThrow();
+    });
+  });
+
+  describe('assertSaleIdIsPermanent', () => {
+    it('accepts a change that keeps the id', () => {
+      expect(() =>
+        invariants.assertSaleIdIsPermanent(
+          sale('SAL-001'),
+          sale('SAL-001', { customerId: 'CUS-001' }),
+        ),
+      ).not.toThrow();
+    });
+
+    it('rejects a change of id', () => {
+      expect(() =>
+        invariants.assertSaleIdIsPermanent(sale('SAL-001'), sale('SAL-002')),
+      ).toThrow(errorWith(SaleChangeErrorCode.SALE_ID_CHANGED));
+    });
   });
 
   describe('validateCustomerId', () => {
@@ -127,35 +204,39 @@ describe('SaleChangeInvariantsServiceImpl', () => {
 
   describe('validateSaleIsOpen', () => {
     it('accepts an open sale', () => {
-      expect(() => invariants.validateSaleIsOpen(saleWith())).not.toThrow();
+      expect(() =>
+        invariants.validateSaleIsOpen(sale('SAL-001')),
+      ).not.toThrow();
     });
 
     it.each<SaleStatus>(['PENDING_PAYMENT', 'COMPLETED', 'CANCELLED'])(
       'rejects a %s sale',
       (status) => {
-        expect(() => invariants.validateSaleIsOpen(saleWith(status))).toThrow(
-          errorWith(SaleChangeErrorCode.SALE_NOT_OPEN),
-        );
+        expect(() =>
+          invariants.validateSaleIsOpen(sale('SAL-001', { status })),
+        ).toThrow(errorWith(SaleChangeErrorCode.SALE_NOT_OPEN));
       },
     );
 
     it('rejects an invalid sale state', () => {
-      expect(() =>
-        invariants.validateSaleIsOpen({ ...saleWith(), saleId: ' ' }),
-      ).toThrow(errorWith(SaleStateErrorCode.INVALID_SALE_ID));
+      expect(() => invariants.validateSaleIsOpen(sale(' '))).toThrow(
+        errorWith(SaleStateErrorCode.INVALID_SALE_ID),
+      );
     });
   });
 
   describe('validateSaleIsAnonymous', () => {
     it('accepts an anonymous sale', () => {
       expect(() =>
-        invariants.validateSaleIsAnonymous(saleWith()),
+        invariants.validateSaleIsAnonymous(sale('SAL-001')),
       ).not.toThrow();
     });
 
     it('rejects a sale with a customer', () => {
       expect(() =>
-        invariants.validateSaleIsAnonymous(saleWith('OPEN', 'CUS-001')),
+        invariants.validateSaleIsAnonymous(
+          sale('SAL-001', { customerId: 'CUS-001' }),
+        ),
       ).toThrow(errorWith(SaleChangeErrorCode.CUSTOMER_ALREADY_ASSIGNED));
     });
   });
@@ -163,12 +244,14 @@ describe('SaleChangeInvariantsServiceImpl', () => {
   describe('validateSaleHasCustomer', () => {
     it('accepts a sale with a customer', () => {
       expect(() =>
-        invariants.validateSaleHasCustomer(saleWith('OPEN', 'CUS-001')),
+        invariants.validateSaleHasCustomer(
+          sale('SAL-001', { customerId: 'CUS-001' }),
+        ),
       ).not.toThrow();
     });
 
     it('rejects an anonymous sale', () => {
-      expect(() => invariants.validateSaleHasCustomer(saleWith())).toThrow(
+      expect(() => invariants.validateSaleHasCustomer(sale('SAL-001'))).toThrow(
         errorWith(SaleChangeErrorCode.NO_CUSTOMER_ASSIGNED),
       );
     });

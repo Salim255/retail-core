@@ -2,10 +2,8 @@ import { SaleState } from '../../sale-state/types/sale-state.type.js';
 import {
   buildCustomerChangeResult,
   buildProposedSaleWithCustomer,
-  formatSaleId,
+  findSaleById,
   isNonBlankString,
-  generateNextSaleId,
-  parseSaleNumber,
 } from './sale-manager.utils.js';
 
 describe('sale manager utils', () => {
@@ -33,59 +31,19 @@ describe('sale manager utils', () => {
     });
   });
 
-  describe('formatSaleId', () => {
-    it.each<[number, string]>([
-      [1, 'SAL-001'],
-      [42, 'SAL-042'],
-      [999, 'SAL-999'],
-      [1000, 'SAL-1000'],
-    ])('formats %i as %s', (saleNumber, saleId) => {
-      expect(formatSaleId(saleNumber)).toBe(saleId);
-    });
-  });
+  describe('findSaleById', () => {
+    const sales = Object.freeze([saleWithId('SAL-001'), saleWithId('SAL-002')]);
 
-  describe('parseSaleNumber', () => {
-    it.each<[unknown, number | null]>([
-      ['SAL-001', 1],
-      ['SAL-1000', 1000],
-      ['SAL-', null],
-      ['sal-001', null],
-      ['SALE-1', null],
-      ['SAL-01a', null],
-      [undefined, null],
-      [7, null],
-    ])('parses %p as %p', (saleId, saleNumber) => {
-      expect(parseSaleNumber(saleId)).toBe(saleNumber);
-    });
-  });
-
-  describe('generateNextSaleId', () => {
-    it('starts at SAL-001', () => {
-      expect(generateNextSaleId([])).toBe('SAL-001');
+    it('finds the sale with exactly that id', () => {
+      expect(findSaleById(sales, 'SAL-002')).toBe(sales[1]);
     });
 
-    it('continues after the highest sale number, whatever the order', () => {
-      expect(
-        generateNextSaleId([
-          saleWithId('SAL-002'),
-          saleWithId('SAL-007'),
-          saleWithId('SAL-003'),
-        ]),
-      ).toBe('SAL-008');
+    it('is case-sensitive', () => {
+      expect(findSaleById(sales, 'sal-001')).toBeNull();
     });
 
-    it('never reuses a number, even when earlier sales are missing', () => {
-      expect(generateNextSaleId([saleWithId('SAL-010')])).toBe('SAL-011');
-    });
-
-    it('ignores ids it did not issue', () => {
-      expect(
-        generateNextSaleId([saleWithId('LEGACY-99'), saleWithId('SAL-001')]),
-      ).toBe('SAL-002');
-    });
-
-    it('grows past three digits', () => {
-      expect(generateNextSaleId([saleWithId('SAL-999')])).toBe('SAL-1000');
+    it('returns null in an empty collection', () => {
+      expect(findSaleById([], 'SAL-001')).toBeNull();
     });
   });
 
@@ -104,7 +62,7 @@ describe('sale manager utils', () => {
   });
 
   describe('buildProposedSaleWithCustomer', () => {
-    it('keeps everything but the customer, and drops the identity', () => {
+    it('keeps everything but the customer, and drops the sale id and location', () => {
       expect(
         buildProposedSaleWithCustomer(saleWithId('SAL-001'), 'CUS-001'),
       ).toEqual({

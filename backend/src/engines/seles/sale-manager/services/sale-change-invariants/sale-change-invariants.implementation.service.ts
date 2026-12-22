@@ -4,8 +4,11 @@ import { SaleState } from '../../../sale-state/types/sale-state.type.js';
 import { CUSTOMER_CHANGEABLE_SALE_STATUSES } from '../../constants/sale-manager.constants.js';
 import { InvalidSaleChangeError } from '../../errors/sale-manager.errors.js';
 import { SaleChangeErrorCode } from '../../types/sale-change-error-code.enum.js';
-import { SaleInitiation } from '../../types/sale-initiation.type.js';
-import { isNonBlankString } from '../../utils/sale-manager.utils.js';
+import { SaleCreationRequest } from '../../types/sale-creation-request.type.js';
+import {
+  findSaleById,
+  isNonBlankString,
+} from '../../utils/sale-manager.utils.js';
 import { SaleChangeInvariantsService } from './sale-change-invariants.interface.service.js';
 
 export class SaleChangeInvariantsServiceImpl extends SaleChangeInvariantsService {
@@ -13,30 +16,51 @@ export class SaleChangeInvariantsServiceImpl extends SaleChangeInvariantsService
     super();
   }
 
-  validateSaleInitiation(initiation: SaleInitiation): void {
-    if (typeof initiation !== 'object' || initiation === null) {
-      this.fail(SaleChangeErrorCode.INVALID_SALE_INITIATION);
+  validateSaleCreationRequest(request: SaleCreationRequest): void {
+    if (typeof request !== 'object' || request === null) {
+      this.fail(SaleChangeErrorCode.INVALID_SALE_CREATION_REQUEST);
     }
-    if (!isNonBlankString(initiation.cashierId)) {
-      this.fail(SaleChangeErrorCode.INVALID_CASHIER_ID);
-    }
-    if (!isNonBlankString(initiation.locationId)) {
+    if (!isNonBlankString(request.locationId)) {
       this.fail(SaleChangeErrorCode.INVALID_LOCATION_ID);
     }
+    if (!isNonBlankString(request.cashierId)) {
+      this.fail(SaleChangeErrorCode.INVALID_CASHIER_ID);
+    }
     if (
-      typeof initiation.currency !== 'string' ||
-      !CURRENCY_PATTERN.test(initiation.currency)
+      typeof request.currency !== 'string' ||
+      !CURRENCY_PATTERN.test(request.currency)
     ) {
       this.fail(SaleChangeErrorCode.INVALID_CURRENCY);
     }
   }
 
-  validateExistingSales(existingSales: readonly SaleState[]): void {
+  assertSaleIdIsValid(saleId: string): void {
+    if (!isNonBlankString(saleId)) {
+      this.fail(SaleChangeErrorCode.INVALID_SALE_ID);
+    }
+  }
+
+  assertSalesCollectionIsValid(existingSales: readonly SaleState[]): void {
     if (
       !Array.isArray(existingSales) ||
       !existingSales.every((sale) => typeof sale === 'object' && sale !== null)
     ) {
       this.fail(SaleChangeErrorCode.INVALID_EXISTING_SALES);
+    }
+  }
+
+  assertSaleIdIsUnique(
+    saleId: string,
+    existingSales: readonly SaleState[],
+  ): void {
+    if (findSaleById(existingSales, saleId) !== null) {
+      this.fail(SaleChangeErrorCode.DUPLICATE_SALE_ID);
+    }
+  }
+
+  assertSaleIdIsPermanent(before: SaleState, after: SaleState): void {
+    if (after.saleId !== before.saleId) {
+      this.fail(SaleChangeErrorCode.SALE_ID_CHANGED);
     }
   }
 

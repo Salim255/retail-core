@@ -1,6 +1,6 @@
 import { SaleState } from '../../sale-state/types/sale-state.type.js';
 import { SaleCustomerChangeResult } from '../types/sale-customer-change-result.type.js';
-import { SaleInitiation } from '../types/sale-initiation.type.js';
+import { SaleCreationRequest } from '../types/sale-creation-request.type.js';
 import { SaleCreationService } from './sale-creation/sale-creation.interface.service.js';
 import { SaleCustomerAssignmentService } from './sale-customer-assignment/sale-customer-assignment.interface.service.js';
 import { SaleCustomerRemovalService } from './sale-customer-removal/sale-customer-removal.interface.service.js';
@@ -17,10 +17,10 @@ export class SaleManagerServiceImpl extends SaleManagerService {
   }
 
   createSale(
-    initiation: SaleInitiation,
+    request: SaleCreationRequest,
     existingSales: readonly SaleState[],
   ): SaleState {
-    return this.creation.createSale(initiation, existingSales);
+    return this.creation.createSale(request, existingSales);
   }
 
   assignCustomer(

@@ -6,17 +6,19 @@ import {
   buildProposedSaleWithCustomer,
 } from '../../utils/sale-manager.utils.js';
 import { SaleChangeInvariantsService } from '../sale-change-invariants/sale-change-invariants.interface.service.js';
+import { SaleIdValidationService } from '../sale-id-validation/sale-id-validation.interface.service.js';
 import { SaleCustomerRemovalService } from './sale-customer-removal.interface.service.js';
 
 export class SaleCustomerRemovalServiceImpl extends SaleCustomerRemovalService {
   constructor(
     private readonly changeInvariants: SaleChangeInvariantsService,
+    private readonly saleIdValidation: SaleIdValidationService,
     private readonly saleStateTransition: SaleStateTransitionService,
   ) {
     super();
   }
 
-  /** Sale open -> has a customer -> transition. */
+  /** Sale open -> has a customer -> transition -> sale id kept. */
   removeCustomer(state: SaleState): SaleCustomerChangeResult {
     this.changeInvariants.validateSaleIsOpen(state);
     this.changeInvariants.validateSaleHasCustomer(state);
@@ -25,6 +27,7 @@ export class SaleCustomerRemovalServiceImpl extends SaleCustomerRemovalService {
       state,
       buildProposedSaleWithCustomer(state, null),
     );
+    this.saleIdValidation.validateSaleIdIsPermanent(state, next);
     return buildCustomerChangeResult(state, next);
   }
 }

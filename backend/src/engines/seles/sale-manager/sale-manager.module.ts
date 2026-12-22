@@ -10,12 +10,15 @@ import { SaleCustomerAssignmentServiceImpl } from './services/sale-customer-assi
 import { SaleCustomerAssignmentService } from './services/sale-customer-assignment/sale-customer-assignment.interface.service.js';
 import { SaleCustomerRemovalServiceImpl } from './services/sale-customer-removal/sale-customer-removal.implementation.service.js';
 import { SaleCustomerRemovalService } from './services/sale-customer-removal/sale-customer-removal.interface.service.js';
+import { SaleIdValidationServiceImpl } from './services/sale-id-validation/sale-id-validation.implementation.service.js';
+import { SaleIdValidationService } from './services/sale-id-validation/sale-id-validation.interface.service.js';
 import { SaleManagerServiceImpl } from './services/sale-manager.implementation.service.js';
 import { SaleManagerService } from './services/sale-manager.interface.service.js';
 
 /** Dependencies shared by the customer sub-services. */
 const SALE_CUSTOMER_DEPENDENCIES = [
   SaleChangeInvariantsService,
+  SaleIdValidationService,
   SaleStateTransitionService,
 ];
 
@@ -34,27 +37,55 @@ const SALE_CUSTOMER_DEPENDENCIES = [
       inject: [SaleStateService],
     },
     {
+      provide: SaleIdValidationService,
+      useFactory: (changeInvariants: SaleChangeInvariantsService) =>
+        new SaleIdValidationServiceImpl(changeInvariants),
+      inject: [SaleChangeInvariantsService],
+    },
+    {
       provide: SaleCreationService,
       useFactory: (
         changeInvariants: SaleChangeInvariantsService,
+        saleIdValidation: SaleIdValidationService,
         saleState: SaleStateService,
-      ) => new SaleCreationServiceImpl(changeInvariants, saleState),
-      inject: [SaleChangeInvariantsService, SaleStateService],
+      ) =>
+        new SaleCreationServiceImpl(
+          changeInvariants,
+          saleIdValidation,
+          saleState,
+        ),
+      inject: [
+        SaleChangeInvariantsService,
+        SaleIdValidationService,
+        SaleStateService,
+      ],
     },
     {
       provide: SaleCustomerAssignmentService,
       useFactory: (
         changeInvariants: SaleChangeInvariantsService,
+        saleIdValidation: SaleIdValidationService,
         transition: SaleStateTransitionService,
-      ) => new SaleCustomerAssignmentServiceImpl(changeInvariants, transition),
+      ) =>
+        new SaleCustomerAssignmentServiceImpl(
+          changeInvariants,
+          saleIdValidation,
+          transition,
+        ),
       inject: SALE_CUSTOMER_DEPENDENCIES,
     },
     {
       provide: SaleCustomerRemovalService,
       useFactory: (
         changeInvariants: SaleChangeInvariantsService,
+        saleIdValidation: SaleIdValidationService,
         transition: SaleStateTransitionService,
-      ) => new SaleCustomerRemovalServiceImpl(changeInvariants, transition),
+      ) =>
+        new SaleCustomerRemovalServiceImpl(
+          changeInvariants,
+          saleIdValidation,
+          transition,
+        ),
       inject: SALE_CUSTOMER_DEPENDENCIES,
     },
     {
