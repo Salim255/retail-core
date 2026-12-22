@@ -1,3 +1,14 @@
+import { PaymentLifecycleInvariantsServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-invariants/payment-lifecycle-invariants.implementation.service.js';
+import { PaymentLifecycleTransitionServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-transition/payment-lifecycle-transition.implementation.service.js';
+import { PaymentLifecycleResultValidationServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-result-validation/payment-lifecycle-result-validation.implementation.service.js';
+import { PaymentLifecycleProcessingStartServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-processing-start/payment-lifecycle-processing-start.implementation.service.js';
+import { PaymentLifecycleSuccessServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-success/payment-lifecycle-success.implementation.service.js';
+import { PaymentLifecycleFailureServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-failure/payment-lifecycle-failure.implementation.service.js';
+import { PaymentLifecycleUncertaintyServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-uncertainty/payment-lifecycle-uncertainty.implementation.service.js';
+import { PaymentLifecycleCancellationServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-cancellation/payment-lifecycle-cancellation.implementation.service.js';
+import { PaymentLifecycleEligibilityServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-eligibility/payment-lifecycle-eligibility.implementation.service.js';
+import { PaymentLifecycleManagerServiceImpl } from '../../../payment-lifecycle-manager/services/payment-lifecycle-manager.implementation.service.js';
+import { PaymentStateTransitionServiceImpl } from '../../../payment-state/services/payment-state-transition/payment-state-transition.implementation.service.js';
 import { PaymentAmountInvariantsServiceImpl } from '../../../payment-amount-validator/services/payment-amount-invariants/payment-amount-invariants.implementation.service.js';
 import { PaymentAmountValidationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-validation/payment-amount-validation.implementation.service.js';
 import { PaymentAmountSufficiencyServiceImpl } from '../../../payment-amount-validator/services/payment-amount-sufficiency/payment-amount-sufficiency.implementation.service.js';
@@ -83,12 +94,41 @@ describe('PaymentCheckoutEligibilityServiceImpl', () => {
     new PaymentStateCreationServiceImpl(paymentStateInvariants),
     new PaymentStateIdentityServiceImpl(paymentStateInvariants),
   );
+  // Payment Lifecycle Manager
+  const lifecycleInvariants = new PaymentLifecycleInvariantsServiceImpl(
+    paymentState,
+    paymentAmountValidator,
+  );
+  const lifecycleTransition = new PaymentLifecycleTransitionServiceImpl(
+    lifecycleInvariants,
+    new PaymentStateTransitionServiceImpl(paymentStateInvariants),
+  );
+  const lifecycleResultValidation =
+    new PaymentLifecycleResultValidationServiceImpl(lifecycleInvariants);
+  const paymentLifecycle = new PaymentLifecycleManagerServiceImpl(
+    new PaymentLifecycleProcessingStartServiceImpl(lifecycleTransition),
+    new PaymentLifecycleSuccessServiceImpl(
+      lifecycleTransition,
+      lifecycleResultValidation,
+    ),
+    new PaymentLifecycleFailureServiceImpl(
+      lifecycleTransition,
+      lifecycleResultValidation,
+    ),
+    new PaymentLifecycleUncertaintyServiceImpl(
+      lifecycleTransition,
+      lifecycleResultValidation,
+    ),
+    new PaymentLifecycleCancellationServiceImpl(lifecycleTransition),
+    new PaymentLifecycleEligibilityServiceImpl(lifecycleInvariants),
+  );
   // Payment Manager
   const invariants = new PaymentManagerInvariantsServiceImpl(
     paymentState,
     saleState,
     new CheckoutStateInvariantsServiceImpl(),
     salePricing,
+    paymentLifecycle,
   );
   const checkoutEligibility = new PaymentCheckoutEligibilityServiceImpl(
     invariants,

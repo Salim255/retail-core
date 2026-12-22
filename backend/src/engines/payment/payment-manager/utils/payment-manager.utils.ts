@@ -1,9 +1,6 @@
 import { SUCCESSFUL_PAYMENT_STATUS } from '../../payment-state/constants/payment-state.constants.js';
 import { PaymentState } from '../../payment-state/types/payment-state.type.js';
-import {
-  CREATE_PAYMENT_COMMAND_FIELDS,
-  UNRESOLVED_PAYMENT_STATUSES,
-} from '../constants/payment-manager.constants.js';
+import { CREATE_PAYMENT_COMMAND_FIELDS } from '../constants/payment-manager.constants.js';
 import { CreatePaymentCommand } from '../types/create-payment-command.type.js';
 
 export {
@@ -34,8 +31,4 @@ export function filterCheckoutPayments(
 
 export function isSuccessfulPayment(payment: PaymentState): boolean {
   return payment.status === SUCCESSFUL_PAYMENT_STATUS;
-}
-
-export function isUnresolvedPayment(payment: PaymentState): boolean {
-  return UNRESOLVED_PAYMENT_STATUSES.includes(payment.status);
 }

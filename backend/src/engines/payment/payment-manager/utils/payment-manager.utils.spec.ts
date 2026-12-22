@@ -5,7 +5,6 @@ import {
   hasDuplicates,
   hasOnlyCommandFields,
   isSuccessfulPayment,
-  isUnresolvedPayment,
 } from './payment-manager.utils.js';
 
 describe('payment manager utils', () => {
@@ -55,18 +54,15 @@ describe('payment manager utils', () => {
   });
 
   it.each([
-    ['PENDING', false, true],
-    ['PROCESSING', false, true],
-    ['UNCERTAIN', false, true],
-    ['SUCCEEDED', true, false],
-    ['FAILED', false, false],
-    ['CANCELLED', false, false],
-  ] as const)(
-    '%s: successful %s, unresolved %s',
-    (status, successful, unresolved) => {
-      const payment = paymentOf('PAY-001', 'CHK-001', status);
-      expect(isSuccessfulPayment(payment)).toBe(successful);
-      expect(isUnresolvedPayment(payment)).toBe(unresolved);
-    },
-  );
+    ['PENDING', false],
+    ['PROCESSING', false],
+    ['UNCERTAIN', false],
+    ['SUCCEEDED', true],
+    ['FAILED', false],
+    ['CANCELLED', false],
+  ] as const)('%s: successful %s', (status, successful) => {
+    expect(isSuccessfulPayment(paymentOf('PAY-001', 'CHK-001', status))).toBe(
+      successful,
+    );
+  });
 });

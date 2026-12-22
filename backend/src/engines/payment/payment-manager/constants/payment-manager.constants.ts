@@ -37,10 +37,6 @@ export const NEW_ATTEMPT_ALLOWED_AFTER: Readonly<
   CANCELLED: true,
 });
 
-/** Attempts whose outcome is not settled yet: they block a new one (PM-13). */
-export const UNRESOLVED_PAYMENT_STATUSES: readonly PaymentStatus[] =
-  Object.freeze(['PENDING', 'PROCESSING', 'UNCERTAIN']);
-
 export const PAYMENT_MANAGER_ERROR_MESSAGES: Readonly<
   Record<PaymentManagerErrorCode, string>
 > = Object.freeze({

@@ -1,3 +1,4 @@
+import { PaymentLifecycleManagerService } from '../../../payment-lifecycle-manager/services/payment-lifecycle-manager.interface.service.js';
 import { CheckoutStateInvariantsService } from '../../../../seles/checkout-manager/services/checkout-state-invariants/checkout-state-invariants.interface.service.js';
 import { CheckoutState } from '../../../../seles/checkout-manager/types/checkout-state.type.js';
 import { SalePricingCalculatorService } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-calculator.interface.service.js';
@@ -20,7 +21,6 @@ import {
   isNonBlankString,
   isPaymentMethod,
   isSuccessfulPayment,
-  isUnresolvedPayment,
   toMinorUnits,
 } from '../../utils/payment-manager.utils.js';
 import { PaymentManagerInvariantsService } from './payment-manager-invariants.interface.service.js';
@@ -31,6 +31,7 @@ export class PaymentManagerInvariantsServiceImpl extends PaymentManagerInvariant
     private readonly saleState: SaleStateService,
     private readonly checkoutStateInvariants: CheckoutStateInvariantsService,
     private readonly salePricing: SalePricingCalculatorService,
+    private readonly paymentLifecycle: PaymentLifecycleManagerService,
   ) {
     super();
   }
@@ -212,7 +213,11 @@ export class PaymentManagerInvariantsServiceImpl extends PaymentManagerInvariant
   }
 
   validateNoUnresolvedPayment(checkoutPayments: readonly PaymentState[]): void {
-    if (checkoutPayments.some(isUnresolvedPayment)) {
+    if (
+      checkoutPayments.some((payment) =>
+        this.paymentLifecycle.isUnresolvedPayment(payment),
+      )
+    ) {
       this.fail(PaymentManagerErrorCode.UNRESOLVED_PAYMENT_ATTEMPT);
     }
   }

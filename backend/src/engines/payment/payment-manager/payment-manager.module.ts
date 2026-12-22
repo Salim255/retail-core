@@ -5,6 +5,8 @@ import { SalePricingCalculatorModule } from '../../seles/sale-pricing-calculator
 import { SalePricingCalculatorService } from '../../seles/sale-pricing-calculator/services/sale-pricing-calculator.interface.service.js';
 import { SaleStateModule } from '../../seles/sale-state/sale-state.module.js';
 import { SaleStateService } from '../../seles/sale-state/services/sale-state.interface.service.js';
+import { PaymentLifecycleManagerModule } from '../payment-lifecycle-manager/payment-lifecycle-manager.module.js';
+import { PaymentLifecycleManagerService } from '../payment-lifecycle-manager/services/payment-lifecycle-manager.interface.service.js';
 import { PaymentStateModule } from '../payment-state/payment-state.module.js';
 import { PaymentStateService } from '../payment-state/services/payment-state.interface.service.js';
 import { PaymentAttemptValidationServiceImpl } from './services/payment-attempt-validation/payment-attempt-validation.implementation.service.js';
@@ -33,6 +35,7 @@ import { PaymentRetrievalService } from './services/payment-retrieval/payment-re
     SaleStateModule,
     SalePricingCalculatorModule,
     CheckoutManagerModule,
+    PaymentLifecycleManagerModule,
   ],
   providers: [
     {
@@ -42,18 +45,21 @@ import { PaymentRetrievalService } from './services/payment-retrieval/payment-re
         saleState: SaleStateService,
         checkoutStateInvariants: CheckoutStateInvariantsService,
         salePricing: SalePricingCalculatorService,
+        paymentLifecycle: PaymentLifecycleManagerService,
       ) =>
         new PaymentManagerInvariantsServiceImpl(
           paymentState,
           saleState,
           checkoutStateInvariants,
           salePricing,
+          paymentLifecycle,
         ),
       inject: [
         PaymentStateService,
         SaleStateService,
         CheckoutStateInvariantsService,
         SalePricingCalculatorService,
+        PaymentLifecycleManagerService,
       ],
     },
     {

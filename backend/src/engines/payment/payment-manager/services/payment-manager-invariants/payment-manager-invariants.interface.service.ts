@@ -153,7 +153,10 @@ export abstract class PaymentManagerInvariantsService {
     checkoutPayments: readonly PaymentState[],
   ): void;
 
-  /** PM-13: none of the checkout's attempts is unresolved. */
+  /**
+   * PM-13: none of the checkout's attempts is unresolved (PENDING,
+   * PROCESSING or UNCERTAIN, as the Payment Lifecycle Manager defines it).
+   */
   abstract validateNoUnresolvedPayment(
     checkoutPayments: readonly PaymentState[],
   ): void;
