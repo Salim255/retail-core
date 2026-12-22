@@ -1,0 +1,34 @@
+import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { InvalidTransferError } from '../../errors/inventory-transfer.errors.js';
+import {
+  TransferErrorCode,
+  TransferRequest,
+} from '../../types/inventory-transfer.types.js';
+import {
+  isNonEmptyString,
+  isPositiveSafeInteger,
+} from '../../utils/inventory-transfer.utils.js';
+import { TransferValidationService } from './transfer-validation.interface.service.js';
+
+export class TransferValidationServiceImpl extends TransferValidationService {
+  validateTransferRequest(request: TransferRequest): void {
+    if (typeof request !== 'object' || request === null) {
+      throw new InvalidTransferError(TransferErrorCode.INVALID_REQUEST);
+    }
+    if (!isNonEmptyString(request.transferId)) {
+      throw new InvalidTransferError(TransferErrorCode.INVALID_TRANSFER_ID);
+    }
+    if (!isPositiveSafeInteger(request.quantity)) {
+      throw new InvalidTransferError(TransferErrorCode.INVALID_QUANTITY);
+    }
+  }
+
+  validateTransferRoute(source: StockState, destination: StockState): void {
+    if (source.productId !== destination.productId) {
+      throw new InvalidTransferError(TransferErrorCode.PRODUCT_MISMATCH);
+    }
+    if (source.locationId === destination.locationId) {
+      throw new InvalidTransferError(TransferErrorCode.SAME_LOCATION);
+    }
+  }
+}
