@@ -1,8 +1,6 @@
-import { StockState } from '../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  TransferRequest,
-  TransferResult,
-} from '../types/inventory-transfer.types.js';
+import { StockState } from '../../inventory-stock-state/types/stock-state.type.js';
+import { TransferRequest } from '../types/transfer-request.type.js';
+import { TransferResult } from '../types/transfer-result.type.js';
 
 /**
  * Inventory Transfer: moves a quantity of a product from one inventory

@@ -1,5 +1,5 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import { StockMovementJournal } from '../../types/inventory-movement-journal.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { StockMovementJournal } from '../../types/stock-movement-journal.type.js';
 
 /**
  * Movement Journal Reconciliation: replays the history and compares it to

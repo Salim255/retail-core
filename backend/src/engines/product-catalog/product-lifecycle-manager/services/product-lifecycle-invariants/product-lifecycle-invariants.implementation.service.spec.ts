@@ -3,18 +3,16 @@ import { ProductStateCreationServiceImpl } from '../../../product-state/services
 import { ProductStateIdentityServiceImpl } from '../../../product-state/services/product-state-identity/product-state-identity.implementation.service.js';
 import { ProductStateInvariantsServiceImpl } from '../../../product-state/services/product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateServiceImpl } from '../../../product-state/services/product-state.implementation.service.js';
-import {
-  ProductState,
-  ProductStateErrorCode,
-  ProductStatus,
-} from '../../../product-state/types/product-state.types.js';
-import { ProductLifecycleErrorCode } from '../../types/product-lifecycle-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductStateErrorCode } from '../../../product-state/types/product-state-error-code.enum.js';
+import { ProductStatus } from '../../../product-state/types/product-status.type.js';
+import { ProductLifecycleErrorCode } from '../../types/product-lifecycle-error-code.enum.js';
 import {
   PRODUCT_LIFECYCLE_ACTIONS,
   PRODUCT_LIFECYCLE_RULES,
 } from '../../constants/product-lifecycle-manager.constants.js';
 import { InvalidProductLifecycleError } from '../../errors/product-lifecycle-manager.errors.js';
-import { ProductLifecycleAction } from '../../types/product-lifecycle-manager.types.js';
+import { ProductLifecycleAction } from '../../types/product-lifecycle-action.type.js';
 import { ProductLifecycleInvariantsServiceImpl } from './product-lifecycle-invariants.implementation.service.js';
 
 describe('ProductLifecycleInvariantsServiceImpl', () => {

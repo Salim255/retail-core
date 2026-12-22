@@ -4,8 +4,8 @@ import { ProductStateIdentityServiceImpl } from '../../product-state/services/pr
 import { ProductStateInvariantsServiceImpl } from '../../product-state/services/product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateTransitionServiceImpl } from '../../product-state/services/product-state-transition/product-state-transition.implementation.service.js';
 import { ProductStateServiceImpl } from '../../product-state/services/product-state.implementation.service.js';
-import { ProductState } from '../../product-state/types/product-state.types.js';
-import { ProductIdentifierErrorCode } from '../types/product-identifier-manager.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
+import { ProductIdentifierErrorCode } from '../types/product-identifier-error-code.enum.js';
 import { ProductIdentifierBarcodeAssignmentServiceImpl } from './product-identifier-barcode-assignment/product-identifier-barcode-assignment.implementation.service.js';
 import { ProductIdentifierBarcodeRemovalServiceImpl } from './product-identifier-barcode-removal/product-identifier-barcode-removal.implementation.service.js';
 import { ProductIdentifierInvariantsServiceImpl } from './product-identifier-invariants/product-identifier-invariants.implementation.service.js';

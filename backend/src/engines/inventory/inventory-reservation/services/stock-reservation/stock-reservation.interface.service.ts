@@ -1,8 +1,6 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  ReservationRequest,
-  ReservationResult,
-} from '../../types/inventory-reservation.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { ReservationRequest } from '../../types/reservation-request.type.js';
+import { ReservationResult } from '../../types/reservation-result.type.js';
 
 /**
  * Stock Reservation: holds available stock for a specific purpose without

@@ -2,7 +2,7 @@ import { InventoryStockStateServiceImpl } from '../../../inventory-stock-state/s
 import { StockStateCreationServiceImpl } from '../../../inventory-stock-state/services/stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from '../../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateInvariantsServiceImpl } from '../../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
-import { MovementJournalErrorCode } from '../../types/inventory-movement-journal.types.js';
+import { MovementJournalErrorCode } from '../../types/movement-journal-error-code.enum.js';
 import { MovementJournalCreationServiceImpl } from './movement-journal-creation.implementation.service.js';
 import { MovementValidationServiceImpl } from '../movement-validation/movement-validation.implementation.service.js';
 

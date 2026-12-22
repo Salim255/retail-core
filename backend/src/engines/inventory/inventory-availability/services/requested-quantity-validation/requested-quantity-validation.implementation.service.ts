@@ -1,5 +1,5 @@
 import { InvalidAvailabilityRequestError } from '../../errors/inventory-availability.errors.js';
-import { AvailabilityErrorCode } from '../../types/inventory-availability.types.js';
+import { AvailabilityErrorCode } from '../../types/availability-error-code.enum.js';
 import { isPositiveSafeInteger } from '../../utils/inventory-availability.utils.js';
 import { RequestedQuantityValidationService } from './requested-quantity-validation.interface.service.js';
 

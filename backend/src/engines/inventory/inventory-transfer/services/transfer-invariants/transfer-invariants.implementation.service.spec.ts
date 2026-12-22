@@ -1,9 +1,7 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
 import { InvalidTransferError } from '../../errors/inventory-transfer.errors.js';
-import {
-  TransferErrorCode,
-  TransferRequest,
-} from '../../types/inventory-transfer.types.js';
+import { TransferErrorCode } from '../../types/transfer-error-code.enum.js';
+import { TransferRequest } from '../../types/transfer-request.type.js';
 import { TransferInvariantsServiceImpl } from './transfer-invariants.implementation.service.js';
 
 describe('TransferInvariantsServiceImpl', () => {

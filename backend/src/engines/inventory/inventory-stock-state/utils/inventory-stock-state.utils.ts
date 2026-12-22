@@ -1,5 +1,5 @@
 import { InvalidStockStateError } from '../errors/inventory-stock-state.errors.js';
-import { StockStateErrorCode } from '../types/inventory-stock-state.types.js';
+import { StockStateErrorCode } from '../types/stock-state-error-code.enum.js';
 
 /** Rejects anything that is not a string with at least one visible character. */
 export function assertNonEmptyIdentifier(

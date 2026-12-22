@@ -1,8 +1,8 @@
 import { ProductStateService } from '../../../product-state/services/product-state.interface.service.js';
-import { ProductState } from '../../../product-state/types/product-state.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
 import { IDENTIFIER_LOCKED_PRODUCT_STATUSES } from '../../constants/product-identifier-manager.constants.js';
 import { InvalidProductIdentifierError } from '../../errors/product-identifier-manager.errors.js';
-import { ProductIdentifierErrorCode } from '../../types/product-identifier-manager.types.js';
+import { ProductIdentifierErrorCode } from '../../types/product-identifier-error-code.enum.js';
 import {
   findProductWithIdentifier,
   isIdentifierUsedByAnotherProduct,

@@ -1,4 +1,4 @@
-import { MovementJournalErrorCode } from '../types/inventory-movement-journal.types.js';
+import { MovementJournalErrorCode } from '../types/movement-journal-error-code.enum.js';
 
 export const MOVEMENT_JOURNAL_ERROR_MESSAGES: Readonly<
   Record<MovementJournalErrorCode, string>

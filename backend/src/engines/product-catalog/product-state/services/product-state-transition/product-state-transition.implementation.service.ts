@@ -3,11 +3,9 @@ import {
   SKU_EDITABLE_STATUSES,
 } from '../../constants/product-state.constants.js';
 import { InvalidProductStateError } from '../../errors/product-state.errors.js';
-import {
-  ProductState,
-  ProductStateErrorCode,
-  ProposedProductState,
-} from '../../types/product-state.types.js';
+import { ProductState } from '../../types/product-state.type.js';
+import { ProductStateErrorCode } from '../../types/product-state-error-code.enum.js';
+import { ProposedProductState } from '../../types/proposed-product-state.type.js';
 import { ProductStateInvariantsService } from '../product-state-invariants/product-state-invariants.interface.service.js';
 import { ProductStateTransitionService } from './product-state-transition.interface.service.js';
 

@@ -1,12 +1,8 @@
-import {
-  NewProductDefinition,
-  ProductState,
-} from '../../product-state/types/product-state.types.js';
-import {
-  ProductCategoryAssignment,
-  ProductDetailsUpdate,
-  ProductUpdateResult,
-} from '../types/product-manager.types.js';
+import { NewProductDefinition } from '../../product-state/types/new-product-definition.type.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
+import { ProductCategoryAssignment } from '../types/product-category-assignment.type.js';
+import { ProductDetailsUpdate } from '../types/product-details-update.type.js';
+import { ProductUpdateResult } from '../types/product-update-result.type.js';
 
 /**
  * Product Manager: creates products and modifies their descriptive business

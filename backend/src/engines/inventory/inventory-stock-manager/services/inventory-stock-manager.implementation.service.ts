@@ -1,9 +1,7 @@
-import { StockState } from '../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  StockChangeResult,
-  StockCountRequest,
-  StockMovementRequest,
-} from '../types/inventory-stock-manager.types.js';
+import { StockState } from '../../inventory-stock-state/types/stock-state.type.js';
+import { StockChangeResult } from '../types/stock-change-result.type.js';
+import { StockCountRequest } from '../types/stock-count-request.type.js';
+import { StockMovementRequest } from '../types/stock-movement-request.type.js';
 import { InventoryStockManagerService } from './inventory-stock-manager.interface.service.js';
 import { StockAdjustmentService } from './stock-adjustment/stock-adjustment.interface.service.js';
 import { StockReceivingService } from './stock-receiving/stock-receiving.interface.service.js';

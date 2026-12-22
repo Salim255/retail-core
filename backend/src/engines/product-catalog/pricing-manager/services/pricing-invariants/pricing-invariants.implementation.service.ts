@@ -1,15 +1,13 @@
 import { ProductStateService } from '../../../product-state/services/product-state.interface.service.js';
-import { ProductState } from '../../../product-state/types/product-state.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
 import { isValidSellingPrice } from '../../../product-state/utils/product-state.utils.js';
 import {
   MINIMUM_SELLING_PRICE_IN_MINOR_UNITS,
   PRICE_LOCKED_PRODUCT_STATUSES,
 } from '../../constants/pricing-manager.constants.js';
 import { InvalidPricingError } from '../../errors/pricing-manager.errors.js';
-import {
-  PriceAdjustment,
-  PricingErrorCode,
-} from '../../types/pricing-manager.types.js';
+import { PriceAdjustment } from '../../types/price-adjustment.type.js';
+import { PricingErrorCode } from '../../types/pricing-error-code.enum.js';
 import {
   isPositiveTwoDecimalNumber,
   isPriceAdjustmentDirection,

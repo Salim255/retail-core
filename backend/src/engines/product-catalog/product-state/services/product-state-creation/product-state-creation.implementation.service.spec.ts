@@ -1,8 +1,6 @@
 import { InvalidProductStateError } from '../../errors/product-state.errors.js';
-import {
-  NewProductDefinition,
-  ProductStatus,
-} from '../../types/product-state.types.js';
+import { NewProductDefinition } from '../../types/new-product-definition.type.js';
+import { ProductStatus } from '../../types/product-status.type.js';
 import { ProductStateInvariantsServiceImpl } from '../product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateCreationServiceImpl } from './product-state-creation.implementation.service.js';
 

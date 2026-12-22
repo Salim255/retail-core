@@ -1,7 +1,5 @@
-import {
-  Category,
-  CategoryChangeResult,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryChangeResult } from '../../types/category-change-result.type.js';
 
 /**
  * Category Deactivation: disables a category for new assignments. The

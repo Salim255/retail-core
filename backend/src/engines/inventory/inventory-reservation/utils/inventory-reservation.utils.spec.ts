@@ -1,4 +1,4 @@
-import { ReservationStatus } from '../types/inventory-reservation.types.js';
+import { ReservationStatus } from '../types/reservation-status.enum.js';
 import {
   buildReservationResult,
   isNonEmptyString,

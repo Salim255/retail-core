@@ -1,7 +1,5 @@
-import {
-  NewProductDefinition,
-  ProductState,
-} from '../../types/product-state.types.js';
+import { NewProductDefinition } from '../../types/new-product-definition.type.js';
+import { ProductState } from '../../types/product-state.type.js';
 
 /**
  * Product State Creation: the only way to define a new product. Every new

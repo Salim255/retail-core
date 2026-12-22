@@ -3,7 +3,8 @@ import {
   PRODUCT_UNITS,
   SELLING_PRICE_PATTERN,
 } from '../constants/product-state.constants.js';
-import { ProductStatus, ProductUnit } from '../types/product-state.types.js';
+import { ProductStatus } from '../types/product-status.type.js';
+import { ProductUnit } from '../types/product-unit.type.js';
 
 /** True for strings with at least one non-whitespace character. */
 export function isNonBlankString(value: unknown): value is string {

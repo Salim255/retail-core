@@ -1,10 +1,8 @@
 import { ProductStateTransitionService } from '../../../product-state/services/product-state-transition/product-state-transition.interface.service.js';
-import { ProductState } from '../../../product-state/types/product-state.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
 import { PRODUCT_DETAIL_FIELDS } from '../../constants/product-manager.constants.js';
-import {
-  ProductDetailsUpdate,
-  ProductUpdateResult,
-} from '../../types/product-manager.types.js';
+import { ProductDetailsUpdate } from '../../types/product-details-update.type.js';
+import { ProductUpdateResult } from '../../types/product-update-result.type.js';
 import {
   buildProductUpdateResult,
   buildProposedProductState,

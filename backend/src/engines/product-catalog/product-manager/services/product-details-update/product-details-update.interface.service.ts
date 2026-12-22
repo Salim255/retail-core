@@ -1,8 +1,6 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
-import {
-  ProductDetailsUpdate,
-  ProductUpdateResult,
-} from '../../types/product-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductDetailsUpdate } from '../../types/product-details-update.type.js';
+import { ProductUpdateResult } from '../../types/product-update-result.type.js';
 
 /**
  * Product Details Update: changes a product's descriptive information:

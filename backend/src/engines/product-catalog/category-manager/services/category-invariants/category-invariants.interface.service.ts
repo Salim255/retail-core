@@ -1,7 +1,5 @@
-import {
-  Category,
-  CategoryInformationUpdate,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryInformationUpdate } from '../../types/category-information-update.type.js';
 
 /**
  * Category Invariants: the single place where category rules are enforced.

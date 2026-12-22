@@ -1,10 +1,8 @@
 import { InventoryStockStateService } from '../../../inventory-stock-state/services/inventory-stock-state.interface.service.js';
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
 import { InvalidMovementJournalError } from '../../errors/inventory-movement-journal.errors.js';
-import {
-  MovementJournalErrorCode,
-  StockMovementJournal,
-} from '../../types/inventory-movement-journal.types.js';
+import { MovementJournalErrorCode } from '../../types/movement-journal-error-code.enum.js';
+import { StockMovementJournal } from '../../types/stock-movement-journal.type.js';
 import { MovementValidationService } from '../movement-validation/movement-validation.interface.service.js';
 import { MovementJournalReconciliationService } from './movement-journal-reconciliation.interface.service.js';
 

@@ -1,8 +1,6 @@
-import {
-  StockChangeType,
-  StockCountRequest,
-  StockMovementRequest,
-} from '../../types/inventory-stock-manager.types.js';
+import { StockChangeType } from '../../types/stock-change-type.enum.js';
+import { StockCountRequest } from '../../types/stock-count-request.type.js';
+import { StockMovementRequest } from '../../types/stock-movement-request.type.js';
 
 /**
  * Stock Change Validation: checks that a requested stock change is

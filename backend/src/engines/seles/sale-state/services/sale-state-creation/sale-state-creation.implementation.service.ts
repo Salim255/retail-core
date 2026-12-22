@@ -1,10 +1,8 @@
 import { INITIAL_SALE_STATUS } from '../../constants/sale-state.constants.js';
 import { InvalidSaleStateError } from '../../errors/sale-state.errors.js';
-import {
-  NewSaleDefinition,
-  SaleState,
-  SaleStateErrorCode,
-} from '../../types/sale-state.types.js';
+import { NewSaleDefinition } from '../../types/new-sale-definition.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
+import { SaleStateErrorCode } from '../../types/sale-state-error-code.enum.js';
 import { SaleStateInvariantsService } from '../sale-state-invariants/sale-state-invariants.interface.service.js';
 import { SaleStateCreationService } from './sale-state-creation.interface.service.js';
 

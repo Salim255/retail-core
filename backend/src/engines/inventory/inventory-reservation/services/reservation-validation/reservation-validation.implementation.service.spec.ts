@@ -1,11 +1,9 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
 import { InvalidReservationError } from '../../errors/inventory-reservation.errors.js';
-import {
-  Reservation,
-  ReservationErrorCode,
-  ReservationRequest,
-  ReservationStatus,
-} from '../../types/inventory-reservation.types.js';
+import { Reservation } from '../../types/reservation.type.js';
+import { ReservationErrorCode } from '../../types/reservation-error-code.enum.js';
+import { ReservationRequest } from '../../types/reservation-request.type.js';
+import { ReservationStatus } from '../../types/reservation-status.enum.js';
 import { ReservationValidationServiceImpl } from './reservation-validation.implementation.service.js';
 
 describe('ReservationValidationServiceImpl', () => {

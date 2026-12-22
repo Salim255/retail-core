@@ -1,8 +1,6 @@
-import {
-  StockChangeReason,
-  StockChangeType,
-} from '../../inventory-stock-manager/types/inventory-stock-manager.types.js';
-import { StockMovementJournal } from '../types/inventory-movement-journal.types.js';
+import { StockChangeReason } from '../../inventory-stock-manager/types/stock-change-reason.enum.js';
+import { StockChangeType } from '../../inventory-stock-manager/types/stock-change-type.enum.js';
+import { StockMovementJournal } from '../types/stock-movement-journal.type.js';
 import {
   appendMovementEntry,
   getJournalClosingQuantity,

@@ -1,5 +1,5 @@
-import { StockIdentity } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import { StockMovementJournal } from '../../types/inventory-movement-journal.types.js';
+import { StockIdentity } from '../../../inventory-stock-state/types/stock-identity.type.js';
+import { StockMovementJournal } from '../../types/stock-movement-journal.type.js';
 import { MovementValidationService } from '../movement-validation/movement-validation.interface.service.js';
 import { MovementJournalCreationService } from './movement-journal-creation.interface.service.js';
 

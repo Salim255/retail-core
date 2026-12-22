@@ -1,4 +1,5 @@
-import { Category, CategoryStatus } from '../types/category-manager.types.js';
+import { Category } from '../types/category.type.js';
+import { CategoryStatus } from '../types/category-status.type.js';
 import {
   buildCategoryChangeResult,
   collectAncestorIds,

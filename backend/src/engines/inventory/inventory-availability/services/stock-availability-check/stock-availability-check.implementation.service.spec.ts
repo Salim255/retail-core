@@ -3,7 +3,7 @@ import { InventoryStockStateServiceImpl } from '../../../inventory-stock-state/s
 import { StockStateCreationServiceImpl } from '../../../inventory-stock-state/services/stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from '../../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateInvariantsServiceImpl } from '../../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
 import { InvalidAvailabilityRequestError } from '../../errors/inventory-availability.errors.js';
 import { AvailableQuantityCalculationServiceImpl } from '../available-quantity-calculation/available-quantity-calculation.implementation.service.js';
 import { RequestedQuantityValidationServiceImpl } from '../requested-quantity-validation/requested-quantity-validation.implementation.service.js';

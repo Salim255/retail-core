@@ -1,9 +1,7 @@
-import {
-  Category,
-  CategoryChangeResult,
-  CategoryInformationUpdate,
-  NewCategoryDefinition,
-} from '../types/category-manager.types.js';
+import { Category } from '../types/category.type.js';
+import { CategoryChangeResult } from '../types/category-change-result.type.js';
+import { CategoryInformationUpdate } from '../types/category-information-update.type.js';
+import { NewCategoryDefinition } from '../types/new-category-definition.type.js';
 import { CategoryActivationService } from './category-activation/category-activation.interface.service.js';
 import { CategoryAssignmentValidationService } from './category-assignment-validation/category-assignment-validation.interface.service.js';
 import { CategoryCreationService } from './category-creation/category-creation.interface.service.js';

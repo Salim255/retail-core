@@ -1,4 +1,5 @@
-import { SaleIdentity, SaleState } from '../../types/sale-state.types.js';
+import { SaleIdentity } from '../../types/sale-identity.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
 import { SaleStateInvariantsService } from '../sale-state-invariants/sale-state-invariants.interface.service.js';
 import { SaleStateIdentityService } from './sale-state-identity.interface.service.js';
 

@@ -1,7 +1,5 @@
-import {
-  Category,
-  CategoryChangeResult,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryChangeResult } from '../../types/category-change-result.type.js';
 import { buildCategoryChangeResult } from '../../utils/category-manager.utils.js';
 import { CategoryInvariantsService } from '../category-invariants/category-invariants.interface.service.js';
 import { CategoryDeactivationService } from './category-deactivation.interface.service.js';

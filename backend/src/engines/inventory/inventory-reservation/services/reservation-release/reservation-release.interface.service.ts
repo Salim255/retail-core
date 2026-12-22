@@ -1,8 +1,6 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  Reservation,
-  ReservationResult,
-} from '../../types/inventory-reservation.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { Reservation } from '../../types/reservation.type.js';
+import { ReservationResult } from '../../types/reservation-result.type.js';
 
 /**
  * Reservation Release: returns the stock held by a reservation to

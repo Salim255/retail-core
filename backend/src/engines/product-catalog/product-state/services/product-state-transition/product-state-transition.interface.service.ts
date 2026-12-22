@@ -1,7 +1,5 @@
-import {
-  ProductState,
-  ProposedProductState,
-} from '../../types/product-state.types.js';
+import { ProductState } from '../../types/product-state.type.js';
+import { ProposedProductState } from '../../types/proposed-product-state.type.js';
 
 /**
  * Product State Transition: internal domain mechanism that moves a valid

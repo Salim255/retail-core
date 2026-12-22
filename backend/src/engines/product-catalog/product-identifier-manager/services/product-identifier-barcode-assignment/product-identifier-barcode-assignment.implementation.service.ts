@@ -1,10 +1,8 @@
 import { ProductStateTransitionService } from '../../../product-state/services/product-state-transition/product-state-transition.interface.service.js';
-import { ProductState } from '../../../product-state/types/product-state.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
 import { InvalidProductIdentifierError } from '../../errors/product-identifier-manager.errors.js';
-import {
-  ProductIdentifierChange,
-  ProductIdentifierErrorCode,
-} from '../../types/product-identifier-manager.types.js';
+import { ProductIdentifierChange } from '../../types/product-identifier-change.type.js';
+import { ProductIdentifierErrorCode } from '../../types/product-identifier-error-code.enum.js';
 import { buildProductIdentifierChange } from '../../utils/product-identifier-manager.utils.js';
 import { ProductIdentifierInvariantsService } from '../product-identifier-invariants/product-identifier-invariants.interface.service.js';
 import { ProductIdentifierBarcodeAssignmentService } from './product-identifier-barcode-assignment.interface.service.js';

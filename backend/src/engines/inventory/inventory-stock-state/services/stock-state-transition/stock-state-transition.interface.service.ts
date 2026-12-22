@@ -1,7 +1,5 @@
-import {
-  StockQuantities,
-  StockState,
-} from '../../types/inventory-stock-state.types.js';
+import { StockQuantities } from '../../types/stock-quantities.type.js';
+import { StockState } from '../../types/stock-state.type.js';
 
 /**
  * Stock State Transition: internal domain mechanism that moves a valid

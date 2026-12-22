@@ -1,8 +1,6 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  Reservation,
-  ReservationRequest,
-} from '../../types/inventory-reservation.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { Reservation } from '../../types/reservation.type.js';
+import { ReservationRequest } from '../../types/reservation-request.type.js';
 
 /**
  * Reservation Validation: checks reservation requests and existing

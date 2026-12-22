@@ -1,7 +1,5 @@
-import {
-  StockMovementEntryInput,
-  StockMovementJournal,
-} from '../types/inventory-movement-journal.types.js';
+import { StockMovementEntryInput } from '../types/stock-movement-entry-input.type.js';
+import { StockMovementJournal } from '../types/stock-movement-journal.type.js';
 
 /** True for strings with at least one non-whitespace character. */
 export function isNonEmptyString(value: unknown): value is string {

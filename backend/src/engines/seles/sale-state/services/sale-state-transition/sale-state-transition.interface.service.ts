@@ -1,4 +1,5 @@
-import { ProposedSaleState, SaleState } from '../../types/sale-state.types.js';
+import { ProposedSaleState } from '../../types/proposed-sale-state.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
 
 /**
  * Sale State Transition: the only way to move a sale to a new state. It
@@ -8,8 +9,9 @@ import { ProposedSaleState, SaleState } from '../../types/sale-state.types.js';
  * - saleId, locationId and cashierId never change (always kept from the
  *   current state)
  * - the currency never changes
- * - status follows ALLOWED_SALE_STATUS_TRANSITIONS: OPEN -> COMPLETED or
- *   CANCELLED; COMPLETED and CANCELLED are final
+ * - status follows ALLOWED_SALE_STATUS_TRANSITIONS: OPEN -> PENDING_PAYMENT
+ *   or CANCELLED; PENDING_PAYMENT -> OPEN, COMPLETED or CANCELLED;
+ *   COMPLETED and CANCELLED are final
  * - items change only while the sale is OPEN
  *
  * Internal to the sales engine: used by the sale operation components,

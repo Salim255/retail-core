@@ -1,7 +1,5 @@
-import {
-  StockQuantities,
-  StockState,
-} from '../../types/inventory-stock-state.types.js';
+import { StockQuantities } from '../../types/stock-quantities.type.js';
+import { StockState } from '../../types/stock-state.type.js';
 import { StockStateCreationService } from '../stock-state-creation/stock-state-creation.interface.service.js';
 import { StockStateInvariantsService } from '../stock-state-invariants/stock-state-invariants.interface.service.js';
 import { StockStateTransitionService } from './stock-state-transition.interface.service.js';

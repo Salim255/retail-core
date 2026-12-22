@@ -1,13 +1,11 @@
-import { ProductState } from '../../product-state/types/product-state.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
 import {
   PRODUCT_IDENTIFIER_FIELDS,
   PRODUCT_IDENTIFIER_TYPES,
 } from '../constants/product-identifier-manager.constants.js';
-import {
-  ChangeableProductIdentifierType,
-  ProductIdentifierChange,
-  ProductIdentifierType,
-} from '../types/product-identifier-manager.types.js';
+import { ChangeableProductIdentifierType } from '../types/changeable-product-identifier-type.type.js';
+import { ProductIdentifierChange } from '../types/product-identifier-change.type.js';
+import { ProductIdentifierType } from '../types/product-identifier-type.type.js';
 
 export function isProductIdentifierType(
   value: unknown,

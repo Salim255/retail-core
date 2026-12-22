@@ -1,7 +1,5 @@
-import {
-  ProductCapabilities,
-  ProductState,
-} from '../../types/product-state.types.js';
+import { ProductCapabilities } from '../../types/product-capabilities.type.js';
+import { ProductState } from '../../types/product-state.type.js';
 
 /**
  * Product State Capabilities: answers what the business may do with a

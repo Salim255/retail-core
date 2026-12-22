@@ -3,7 +3,8 @@ import {
   MONETARY_AMOUNT_PATTERN,
   SALE_STATUSES,
 } from '../constants/sale-state.constants.js';
-import { SaleItem, SaleStatus } from '../types/sale-state.types.js';
+import { SaleItemState } from '../types/sale-item-state.type.js';
+import { SaleStatus } from '../types/sale-status.type.js';
 
 /** True for strings with at least one non-whitespace character. */
 export function isNonBlankString(value: unknown): value is string {
@@ -43,37 +44,48 @@ export function fromMinorUnits(minorUnits: number): number {
 }
 
 /** The item's total in minor units: quantity x unit price. */
-export function calculateItemTotalInMinorUnits(item: SaleItem): number {
+export function calculateItemTotalInMinorUnits(item: SaleItemState): number {
   return item.quantity * toMinorUnits(item.unitPrice);
+}
+
+/** The fields of a sale item, in declaration order. */
+const SALE_ITEM_FIELDS: readonly (keyof SaleItemState)[] = Object.freeze([
+  'saleItemId',
+  'productId',
+  'productName',
+  'sku',
+  'quantity',
+  'unitPrice',
+]);
+
+/** A plain copy of an item, keeping only its declared fields. */
+export function copySaleItem(item: SaleItemState): SaleItemState {
+  return {
+    saleItemId: item.saleItemId,
+    productId: item.productId,
+    productName: item.productName,
+    sku: item.sku,
+    quantity: item.quantity,
+    unitPrice: item.unitPrice,
+  };
 }
 
 /** True if both lists hold the same items, in the same order. */
 export function areSaleItemsEqual(
-  left: readonly SaleItem[],
-  right: readonly SaleItem[],
+  left: readonly SaleItemState[],
+  right: readonly SaleItemState[],
 ): boolean {
   return (
     left.length === right.length &&
-    left.every(
-      (item, index) =>
-        item.productId === right[index].productId &&
-        item.quantity === right[index].quantity &&
-        item.unitPrice === right[index].unitPrice,
+    left.every((item, index) =>
+      SALE_ITEM_FIELDS.every((field) => item[field] === right[index][field]),
     )
   );
 }
 
 /** A frozen copy of the items, each item frozen too. */
 export function freezeSaleItems(
-  items: readonly SaleItem[],
-): readonly SaleItem[] {
-  return Object.freeze(
-    items.map((item) =>
-      Object.freeze({
-        productId: item.productId,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice,
-      }),
-    ),
-  );
+  items: readonly SaleItemState[],
+): readonly SaleItemState[] {
+  return Object.freeze(items.map((item) => Object.freeze(copySaleItem(item))));
 }

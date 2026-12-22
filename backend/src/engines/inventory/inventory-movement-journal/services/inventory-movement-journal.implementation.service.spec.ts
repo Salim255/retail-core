@@ -12,13 +12,13 @@ import { StockAdjustmentServiceImpl } from '../../inventory-stock-manager/servic
 import { StockChangeValidationServiceImpl } from '../../inventory-stock-manager/services/stock-change-validation/stock-change-validation.implementation.service.js';
 import { StockReceivingServiceImpl } from '../../inventory-stock-manager/services/stock-receiving/stock-receiving.implementation.service.js';
 import { StockRemovalServiceImpl } from '../../inventory-stock-manager/services/stock-removal/stock-removal.implementation.service.js';
-import { StockChangeReason } from '../../inventory-stock-manager/types/inventory-stock-manager.types.js';
+import { StockChangeReason } from '../../inventory-stock-manager/types/stock-change-reason.enum.js';
 import { InventoryStockStateServiceImpl } from '../../inventory-stock-state/services/inventory-stock-state.implementation.service.js';
 import { StockStateCreationServiceImpl } from '../../inventory-stock-state/services/stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from '../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateTransitionServiceImpl } from '../../inventory-stock-state/services/stock-state-transition/stock-state-transition.implementation.service.js';
 import { StockStateInvariantsServiceImpl } from '../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
-import { ReservationMovementReason } from '../types/inventory-movement-journal.types.js';
+import { ReservationMovementReason } from '../types/reservation-movement-reason.enum.js';
 import { InventoryMovementJournalServiceImpl } from './inventory-movement-journal.implementation.service.js';
 import { MovementJournalCreationServiceImpl } from './movement-journal-creation/movement-journal-creation.implementation.service.js';
 import { MovementJournalReconciliationServiceImpl } from './movement-journal-reconciliation/movement-journal-reconciliation.implementation.service.js';

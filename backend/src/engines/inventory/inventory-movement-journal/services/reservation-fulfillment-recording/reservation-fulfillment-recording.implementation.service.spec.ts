@@ -3,16 +3,12 @@ import { InventoryStockStateServiceImpl } from '../../../inventory-stock-state/s
 import { StockStateCreationServiceImpl } from '../../../inventory-stock-state/services/stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from '../../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateInvariantsServiceImpl } from '../../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import { StockChangeType } from '../../../inventory-stock-manager/types/inventory-stock-manager.types.js';
-import {
-  ReservationResult,
-  ReservationStatus,
-} from '../../../inventory-reservation/types/inventory-reservation.types.js';
-import {
-  MovementJournalErrorCode,
-  ReservationMovementReason,
-} from '../../types/inventory-movement-journal.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { StockChangeType } from '../../../inventory-stock-manager/types/stock-change-type.enum.js';
+import { ReservationResult } from '../../../inventory-reservation/types/reservation-result.type.js';
+import { ReservationStatus } from '../../../inventory-reservation/types/reservation-status.enum.js';
+import { MovementJournalErrorCode } from '../../types/movement-journal-error-code.enum.js';
+import { ReservationMovementReason } from '../../types/reservation-movement-reason.enum.js';
 import { MovementJournalCreationServiceImpl } from '../movement-journal-creation/movement-journal-creation.implementation.service.js';
 import { MovementValidationServiceImpl } from '../movement-validation/movement-validation.implementation.service.js';
 import { ReservationFulfillmentRecordingServiceImpl } from './reservation-fulfillment-recording.implementation.service.js';

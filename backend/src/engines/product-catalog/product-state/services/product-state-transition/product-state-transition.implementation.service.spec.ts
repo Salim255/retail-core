@@ -1,10 +1,8 @@
 import { InvalidProductStateError } from '../../errors/product-state.errors.js';
-import {
-  ProductState,
-  ProductStateErrorCode,
-  ProductStatus,
-  ProposedProductState,
-} from '../../types/product-state.types.js';
+import { ProductState } from '../../types/product-state.type.js';
+import { ProductStateErrorCode } from '../../types/product-state-error-code.enum.js';
+import { ProductStatus } from '../../types/product-status.type.js';
+import { ProposedProductState } from '../../types/proposed-product-state.type.js';
 import { ProductStateInvariantsServiceImpl } from '../product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateTransitionServiceImpl } from './product-state-transition.implementation.service.js';
 

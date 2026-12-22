@@ -1,9 +1,7 @@
-import {
-  SaleItem,
-  SaleState,
-  SaleStateErrorCode,
-  SaleStatus,
-} from '../../types/sale-state.types.js';
+import { SaleItemState } from '../../types/sale-item-state.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
+import { SaleStateErrorCode } from '../../types/sale-state-error-code.enum.js';
+import { SaleStatus } from '../../types/sale-status.type.js';
 import { SaleStateInvariantsServiceImpl } from '../sale-state-invariants/sale-state-invariants.implementation.service.js';
 import { SaleStateTotalsServiceImpl } from './sale-state-totals.implementation.service.js';
 
@@ -12,7 +10,7 @@ describe('SaleStateTotalsServiceImpl', () => {
     new SaleStateInvariantsServiceImpl(),
   );
   const saleWith = (
-    items: SaleItem[],
+    items: SaleItemState[],
     status: SaleStatus = 'OPEN',
   ): SaleState =>
     Object.freeze({
@@ -23,13 +21,19 @@ describe('SaleStateTotalsServiceImpl', () => {
       status,
       items: Object.freeze(items.map((item) => Object.freeze(item))),
     });
-  const laptopItem: SaleItem = {
+  const laptopItem: SaleItemState = {
+    saleItemId: 'ITEM-LAPTOP',
     productId: 'LAPTOP',
+    productName: 'Laptop',
+    sku: 'LAPTOP-SKU',
     quantity: 1,
     unitPrice: 1299.99,
   };
-  const mouseItem: SaleItem = {
+  const mouseItem: SaleItemState = {
+    saleItemId: 'ITEM-MOUSE',
     productId: 'MOUSE',
+    productName: 'Mouse',
+    sku: 'MOUSE-SKU',
     quantity: 3,
     unitPrice: 19.99,
   };
@@ -56,8 +60,22 @@ describe('SaleStateTotalsServiceImpl', () => {
 
   it('carries no floating-point drift', () => {
     const sale = saleWith([
-      { productId: 'A', quantity: 1, unitPrice: 0.1 },
-      { productId: 'B', quantity: 1, unitPrice: 0.2 },
+      {
+        saleItemId: 'ITEM-A',
+        productId: 'A',
+        productName: 'A',
+        sku: 'A-SKU',
+        quantity: 1,
+        unitPrice: 0.1,
+      },
+      {
+        saleItemId: 'ITEM-B',
+        productId: 'B',
+        productName: 'B',
+        sku: 'B-SKU',
+        quantity: 1,
+        unitPrice: 0.2,
+      },
     ]);
     expect(totals.calculateSaleTotal(sale)).toBe(0.3);
   });

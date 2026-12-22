@@ -3,8 +3,8 @@ import { StockStateCreationServiceImpl } from '../../inventory-stock-state/servi
 import { StockStateDerivedPropertiesServiceImpl } from '../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateTransitionServiceImpl } from '../../inventory-stock-state/services/stock-state-transition/stock-state-transition.implementation.service.js';
 import { StockStateInvariantsServiceImpl } from '../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
-import { StockStatus } from '../../inventory-stock-state/types/inventory-stock-state.types.js';
-import { StockChangeReason } from '../types/inventory-stock-manager.types.js';
+import { StockStatus } from '../../inventory-stock-state/types/stock-status.enum.js';
+import { StockChangeReason } from '../types/stock-change-reason.enum.js';
 import { InventoryStockManagerServiceImpl } from './inventory-stock-manager.implementation.service.js';
 import { StockAdjustmentServiceImpl } from './stock-adjustment/stock-adjustment.implementation.service.js';
 import { StockChangeValidationServiceImpl } from './stock-change-validation/stock-change-validation.implementation.service.js';

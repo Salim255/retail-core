@@ -1,7 +1,5 @@
-import {
-  ProductIdentity,
-  ProductState,
-} from '../../types/product-state.types.js';
+import { ProductIdentity } from '../../types/product-identity.type.js';
+import { ProductState } from '../../types/product-state.type.js';
 import { ProductStateInvariantsService } from '../product-state-invariants/product-state-invariants.interface.service.js';
 import { ProductStateIdentityService } from './product-state-identity.interface.service.js';
 

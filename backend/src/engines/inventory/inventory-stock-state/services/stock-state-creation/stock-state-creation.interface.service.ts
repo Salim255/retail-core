@@ -1,8 +1,6 @@
-import {
-  StockIdentity,
-  StockQuantities,
-  StockState,
-} from '../../types/inventory-stock-state.types.js';
+import { StockIdentity } from '../../types/stock-identity.type.js';
+import { StockQuantities } from '../../types/stock-quantities.type.js';
+import { StockState } from '../../types/stock-state.type.js';
 
 /**
  * Stock State Creation: the only way to produce a stock state object.

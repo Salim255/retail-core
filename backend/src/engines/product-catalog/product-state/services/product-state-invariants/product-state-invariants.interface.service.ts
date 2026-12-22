@@ -1,4 +1,4 @@
-import { ProductState } from '../../types/product-state.types.js';
+import { ProductState } from '../../types/product-state.type.js';
 
 /**
  * Product State Invariants: the single place where product state invariants

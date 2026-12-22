@@ -1,8 +1,6 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  StockChangeResult,
-  StockMovementRequest,
-} from '../../types/inventory-stock-manager.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { StockChangeResult } from '../../types/stock-change-result.type.js';
+import { StockMovementRequest } from '../../types/stock-movement-request.type.js';
 
 /**
  * Stock Removal: takes units out of a location (OUTGOING), decreasing

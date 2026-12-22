@@ -1,4 +1,4 @@
-import { ProductState } from '../../product-state/types/product-state.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
 import {
   buildProductLifecycleChange,
   isLifecycleActionAllowedFrom,

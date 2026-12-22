@@ -1,8 +1,6 @@
-import { ProductState } from '../../product-state/types/product-state.types.js';
-import {
-  ProductLifecycleAction,
-  ProductLifecycleChange,
-} from '../types/product-lifecycle-manager.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
+import { ProductLifecycleAction } from '../types/product-lifecycle-action.type.js';
+import { ProductLifecycleChange } from '../types/product-lifecycle-change.type.js';
 
 /**
  * Product Lifecycle Manager: controls how a product progresses through its

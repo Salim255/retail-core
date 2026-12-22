@@ -1,8 +1,6 @@
-import {
-  StockIdentity,
-  StockState,
-  StockStatus,
-} from '../../types/inventory-stock-state.types.js';
+import { StockIdentity } from '../../types/stock-identity.type.js';
+import { StockState } from '../../types/stock-state.type.js';
+import { StockStatus } from '../../types/stock-status.enum.js';
 
 /**
  * Stock State Derived Properties: reads values that are calculated from a

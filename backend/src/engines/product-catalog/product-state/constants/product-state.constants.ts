@@ -1,9 +1,7 @@
-import {
-  ProductCapabilities,
-  ProductStateErrorCode,
-  ProductStatus,
-  ProductUnit,
-} from '../types/product-state.types.js';
+import { ProductCapabilities } from '../types/product-capabilities.type.js';
+import { ProductStateErrorCode } from '../types/product-state-error-code.enum.js';
+import { ProductStatus } from '../types/product-status.type.js';
+import { ProductUnit } from '../types/product-unit.type.js';
 
 /** Every product status, in lifecycle order. */
 export const PRODUCT_STATUSES: readonly ProductStatus[] = Object.freeze([

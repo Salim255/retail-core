@@ -1,4 +1,4 @@
-import { ProductState } from '../../product-state/types/product-state.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
 import { PRODUCT_DETAIL_FIELDS } from '../constants/product-manager.constants.js';
 import {
   buildProductUpdateResult,

@@ -1,8 +1,6 @@
-import {
-  Category,
-  CategoryChangeResult,
-  CategoryInformationUpdate,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryChangeResult } from '../../types/category-change-result.type.js';
+import { CategoryInformationUpdate } from '../../types/category-information-update.type.js';
 
 /**
  * Category Information Update: modifies a category's name and description.

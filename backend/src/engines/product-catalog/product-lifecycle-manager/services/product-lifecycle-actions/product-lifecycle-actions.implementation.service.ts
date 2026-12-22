@@ -1,7 +1,7 @@
 import { ProductStateService } from '../../../product-state/services/product-state.interface.service.js';
-import { ProductState } from '../../../product-state/types/product-state.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
 import { PRODUCT_LIFECYCLE_ACTIONS } from '../../constants/product-lifecycle-manager.constants.js';
-import { ProductLifecycleAction } from '../../types/product-lifecycle-manager.types.js';
+import { ProductLifecycleAction } from '../../types/product-lifecycle-action.type.js';
 import {
   isLifecycleActionAllowedFrom,
   isLifecycleActionGoingOnSale,

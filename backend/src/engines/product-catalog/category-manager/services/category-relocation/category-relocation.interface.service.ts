@@ -1,7 +1,5 @@
-import {
-  Category,
-  CategoryChangeResult,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryChangeResult } from '../../types/category-change-result.type.js';
 
 /**
  * Category Relocation: changes a category's parent, moving it together with

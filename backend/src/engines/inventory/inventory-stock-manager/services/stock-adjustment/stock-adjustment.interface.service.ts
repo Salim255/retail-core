@@ -1,8 +1,6 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  StockChangeResult,
-  StockCountRequest,
-} from '../../types/inventory-stock-manager.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { StockChangeResult } from '../../types/stock-change-result.type.js';
+import { StockCountRequest } from '../../types/stock-count-request.type.js';
 
 /**
  * Stock Adjustment: corrects physical quantity to what was actually

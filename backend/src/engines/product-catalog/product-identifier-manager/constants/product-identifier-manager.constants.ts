@@ -1,11 +1,7 @@
-import {
-  ProductState,
-  ProductStatus,
-} from '../../product-state/types/product-state.types.js';
-import {
-  ProductIdentifierErrorCode,
-  ProductIdentifierType,
-} from '../types/product-identifier-manager.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
+import { ProductStatus } from '../../product-state/types/product-status.type.js';
+import { ProductIdentifierErrorCode } from '../types/product-identifier-error-code.enum.js';
+import { ProductIdentifierType } from '../types/product-identifier-type.type.js';
 
 export const PRODUCT_IDENTIFIER_TYPES: readonly ProductIdentifierType[] =
   Object.freeze(['PRODUCT_ID', 'SKU', 'BARCODE']);

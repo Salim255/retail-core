@@ -1,7 +1,5 @@
-import {
-  Category,
-  CategoryErrorCode,
-} from '../types/category-manager.types.js';
+import { Category } from '../types/category.type.js';
+import { CategoryErrorCode } from '../types/category-error-code.enum.js';
 import { CategoryActivationServiceImpl } from './category-activation/category-activation.implementation.service.js';
 import { CategoryAssignmentValidationServiceImpl } from './category-assignment-validation/category-assignment-validation.implementation.service.js';
 import { CategoryCreationServiceImpl } from './category-creation/category-creation.implementation.service.js';

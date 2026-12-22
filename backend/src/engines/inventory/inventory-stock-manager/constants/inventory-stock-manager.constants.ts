@@ -1,8 +1,6 @@
-import {
-  StockChangeErrorCode,
-  StockChangeReason,
-  StockChangeType,
-} from '../types/inventory-stock-manager.types.js';
+import { StockChangeErrorCode } from '../types/stock-change-error-code.enum.js';
+import { StockChangeReason } from '../types/stock-change-reason.enum.js';
+import { StockChangeType } from '../types/stock-change-type.enum.js';
 
 /** The reasons allowed for each type of stock change. */
 export const STOCK_CHANGE_REASONS_BY_TYPE: Readonly<

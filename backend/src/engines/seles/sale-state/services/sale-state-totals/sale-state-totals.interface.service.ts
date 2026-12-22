@@ -1,4 +1,5 @@
-import { SaleItemTotal, SaleState } from '../../types/sale-state.types.js';
+import { SaleItemTotal } from '../../types/sale-item-total.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
 
 /**
  * Sale State Totals: the amounts derived from a sale's items. Totals are

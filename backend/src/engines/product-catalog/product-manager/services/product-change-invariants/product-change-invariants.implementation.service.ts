@@ -1,16 +1,14 @@
 import { ProductStateService } from '../../../product-state/services/product-state.interface.service.js';
-import { ProductState } from '../../../product-state/types/product-state.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
 import {
   PRODUCT_DETAIL_FIELDS,
   READ_ONLY_PRODUCT_STATUSES,
 } from '../../constants/product-manager.constants.js';
 import { InvalidProductChangeError } from '../../errors/product-manager.errors.js';
-import {
-  ProductCategoryAssignment,
-  ProductChangeErrorCode,
-  ProductDetailsUpdate,
-  ProductManagedField,
-} from '../../types/product-manager.types.js';
+import { ProductCategoryAssignment } from '../../types/product-category-assignment.type.js';
+import { ProductChangeErrorCode } from '../../types/product-change-error-code.enum.js';
+import { ProductDetailsUpdate } from '../../types/product-details-update.type.js';
+import { ProductManagedField } from '../../types/product-managed-field.type.js';
 import { getRequestedFields } from '../../utils/product-manager.utils.js';
 import { ProductChangeInvariantsService } from './product-change-invariants.interface.service.js';
 

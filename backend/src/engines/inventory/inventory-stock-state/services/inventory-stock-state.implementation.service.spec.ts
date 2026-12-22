@@ -1,4 +1,4 @@
-import { StockStatus } from '../types/inventory-stock-state.types.js';
+import { StockStatus } from '../types/stock-status.enum.js';
 import { InventoryStockStateServiceImpl } from './inventory-stock-state.implementation.service.js';
 import { StockStateCreationServiceImpl } from './stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from './stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';

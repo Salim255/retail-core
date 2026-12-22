@@ -1,9 +1,7 @@
 import { EMPTY_STOCK_QUANTITIES } from '../../constants/inventory-stock-state.constants.js';
-import {
-  StockIdentity,
-  StockQuantities,
-  StockState,
-} from '../../types/inventory-stock-state.types.js';
+import { StockIdentity } from '../../types/stock-identity.type.js';
+import { StockQuantities } from '../../types/stock-quantities.type.js';
+import { StockState } from '../../types/stock-state.type.js';
 import { StockStateInvariantsService } from '../stock-state-invariants/stock-state-invariants.interface.service.js';
 import { StockStateCreationService } from './stock-state-creation.interface.service.js';
 

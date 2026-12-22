@@ -1,4 +1,4 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
 
 /**
  * Available Quantity Calculation: answers "how much stock is available?".

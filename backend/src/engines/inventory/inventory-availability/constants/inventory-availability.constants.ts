@@ -1,4 +1,4 @@
-import { AvailabilityErrorCode } from '../types/inventory-availability.types.js';
+import { AvailabilityErrorCode } from '../types/availability-error-code.enum.js';
 
 export const AVAILABILITY_ERROR_MESSAGES: Readonly<
   Record<AvailabilityErrorCode, string>

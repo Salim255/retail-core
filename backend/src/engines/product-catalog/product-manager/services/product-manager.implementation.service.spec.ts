@@ -4,8 +4,8 @@ import { ProductStateIdentityServiceImpl } from '../../product-state/services/pr
 import { ProductStateInvariantsServiceImpl } from '../../product-state/services/product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateTransitionServiceImpl } from '../../product-state/services/product-state-transition/product-state-transition.implementation.service.js';
 import { ProductStateServiceImpl } from '../../product-state/services/product-state.implementation.service.js';
-import { ProductStateErrorCode } from '../../product-state/types/product-state.types.js';
-import { ProductChangeErrorCode } from '../types/product-manager.types.js';
+import { ProductStateErrorCode } from '../../product-state/types/product-state-error-code.enum.js';
+import { ProductChangeErrorCode } from '../types/product-change-error-code.enum.js';
 import { ProductCategoryAssignmentServiceImpl } from './product-category-assignment/product-category-assignment.implementation.service.js';
 import { ProductChangeInvariantsServiceImpl } from './product-change-invariants/product-change-invariants.implementation.service.js';
 import { ProductCreationServiceImpl } from './product-creation/product-creation.implementation.service.js';

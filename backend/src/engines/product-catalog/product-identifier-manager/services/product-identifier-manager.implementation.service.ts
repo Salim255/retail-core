@@ -1,8 +1,6 @@
-import { ProductState } from '../../product-state/types/product-state.types.js';
-import {
-  ProductIdentifierChange,
-  ProductIdentifierType,
-} from '../types/product-identifier-manager.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
+import { ProductIdentifierChange } from '../types/product-identifier-change.type.js';
+import { ProductIdentifierType } from '../types/product-identifier-type.type.js';
 import { ProductIdentifierBarcodeAssignmentService } from './product-identifier-barcode-assignment/product-identifier-barcode-assignment.interface.service.js';
 import { ProductIdentifierBarcodeRemovalService } from './product-identifier-barcode-removal/product-identifier-barcode-removal.interface.service.js';
 import { ProductIdentifierLookupService } from './product-identifier-lookup/product-identifier-lookup.interface.service.js';

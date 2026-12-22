@@ -1,20 +1,14 @@
 import { STOCK_CHANGE_REASONS_BY_TYPE } from '../../../inventory-stock-manager/constants/inventory-stock-manager.constants.js';
-import {
-  StockChangeResult,
-  StockChangeType,
-} from '../../../inventory-stock-manager/types/inventory-stock-manager.types.js';
-import {
-  ReservationResult,
-  ReservationStatus,
-} from '../../../inventory-reservation/types/inventory-reservation.types.js';
+import { StockChangeResult } from '../../../inventory-stock-manager/types/stock-change-result.type.js';
+import { StockChangeType } from '../../../inventory-stock-manager/types/stock-change-type.enum.js';
+import { ReservationResult } from '../../../inventory-reservation/types/reservation-result.type.js';
+import { ReservationStatus } from '../../../inventory-reservation/types/reservation-status.enum.js';
 import { InventoryStockStateService } from '../../../inventory-stock-state/services/inventory-stock-state.interface.service.js';
-import { StockIdentity } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockIdentity } from '../../../inventory-stock-state/types/stock-identity.type.js';
 import { InvalidMovementJournalError } from '../../errors/inventory-movement-journal.errors.js';
-import {
-  MovementJournalErrorCode,
-  StockMovementEntry,
-  StockMovementJournal,
-} from '../../types/inventory-movement-journal.types.js';
+import { MovementJournalErrorCode } from '../../types/movement-journal-error-code.enum.js';
+import { StockMovementEntry } from '../../types/stock-movement-entry.type.js';
+import { StockMovementJournal } from '../../types/stock-movement-journal.type.js';
 import {
   getJournalClosingQuantity,
   isNonEmptyString,

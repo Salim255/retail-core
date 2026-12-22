@@ -1,4 +1,4 @@
-import { StockState } from '../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockState } from '../../inventory-stock-state/types/stock-state.type.js';
 import { AvailableQuantityCalculationService } from './available-quantity-calculation/available-quantity-calculation.interface.service.js';
 import { InventoryAvailabilityService } from './inventory-availability.interface.service.js';
 import { StockAvailabilityCheckService } from './stock-availability-check/stock-availability-check.interface.service.js';

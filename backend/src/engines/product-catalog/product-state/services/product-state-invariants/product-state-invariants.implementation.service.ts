@@ -6,10 +6,8 @@ import {
   SKU_PATTERN,
 } from '../../constants/product-state.constants.js';
 import { InvalidProductStateError } from '../../errors/product-state.errors.js';
-import {
-  ProductState,
-  ProductStateErrorCode,
-} from '../../types/product-state.types.js';
+import { ProductState } from '../../types/product-state.type.js';
+import { ProductStateErrorCode } from '../../types/product-state-error-code.enum.js';
 import {
   isNonBlankString,
   isProductStatus,

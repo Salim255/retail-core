@@ -1,8 +1,6 @@
-import { ProductState } from '../../product-state/types/product-state.types.js';
-import {
-  PriceAdjustment,
-  PriceChangeResult,
-} from '../types/pricing-manager.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
+import { PriceAdjustment } from '../types/price-adjustment.type.js';
+import { PriceChangeResult } from '../types/price-change-result.type.js';
 
 /**
  * Pricing Manager: manages a product's selling price and makes sure every

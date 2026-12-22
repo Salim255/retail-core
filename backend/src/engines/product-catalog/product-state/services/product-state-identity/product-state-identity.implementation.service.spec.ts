@@ -1,5 +1,5 @@
 import { InvalidProductStateError } from '../../errors/product-state.errors.js';
-import { ProductState } from '../../types/product-state.types.js';
+import { ProductState } from '../../types/product-state.type.js';
 import { ProductStateInvariantsServiceImpl } from '../product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateTransitionServiceImpl } from '../product-state-transition/product-state-transition.implementation.service.js';
 import { ProductStateIdentityServiceImpl } from './product-state-identity.implementation.service.js';

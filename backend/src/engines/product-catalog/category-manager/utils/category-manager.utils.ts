@@ -1,10 +1,8 @@
 import { CATEGORY_STATUSES } from '../constants/category-manager.constants.js';
-import {
-  Category,
-  CategoryChangeResult,
-  CategoryManagedField,
-  CategoryStatus,
-} from '../types/category-manager.types.js';
+import { Category } from '../types/category.type.js';
+import { CategoryChangeResult } from '../types/category-change-result.type.js';
+import { CategoryManagedField } from '../types/category-managed-field.type.js';
+import { CategoryStatus } from '../types/category-status.type.js';
 
 export function isNonBlankString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;

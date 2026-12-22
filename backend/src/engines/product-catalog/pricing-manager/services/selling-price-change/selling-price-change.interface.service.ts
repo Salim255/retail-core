@@ -1,5 +1,5 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
-import { PriceChangeResult } from '../../types/pricing-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { PriceChangeResult } from '../../types/price-change-result.type.js';
 
 /**
  * Selling Price Change: sets a product's selling price to a given value,

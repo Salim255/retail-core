@@ -1,5 +1,5 @@
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import { TransferRequest } from '../../types/inventory-transfer.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { TransferRequest } from '../../types/transfer-request.type.js';
 
 /**
  * Transfer Invariants: the single place where transfer invariants are

@@ -1,5 +1,5 @@
 import { ProductStateService } from '../../../product-state/services/product-state.interface.service.js';
-import { ProductState } from '../../../product-state/types/product-state.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
 import { ProductIdentifierInvariantsService } from '../product-identifier-invariants/product-identifier-invariants.interface.service.js';
 import { ProductIdentifierRegistrationService } from './product-identifier-registration.interface.service.js';
 

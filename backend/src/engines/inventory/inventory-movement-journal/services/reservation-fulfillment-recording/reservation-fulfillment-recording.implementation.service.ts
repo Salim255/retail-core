@@ -1,9 +1,7 @@
-import { StockChangeType } from '../../../inventory-stock-manager/types/inventory-stock-manager.types.js';
-import { ReservationResult } from '../../../inventory-reservation/types/inventory-reservation.types.js';
-import {
-  ReservationMovementReason,
-  StockMovementJournal,
-} from '../../types/inventory-movement-journal.types.js';
+import { StockChangeType } from '../../../inventory-stock-manager/types/stock-change-type.enum.js';
+import { ReservationResult } from '../../../inventory-reservation/types/reservation-result.type.js';
+import { ReservationMovementReason } from '../../types/reservation-movement-reason.enum.js';
+import { StockMovementJournal } from '../../types/stock-movement-journal.type.js';
 import { appendMovementEntry } from '../../utils/inventory-movement-journal.utils.js';
 import { MovementValidationService } from '../movement-validation/movement-validation.interface.service.js';
 import { ReservationFulfillmentRecordingService } from './reservation-fulfillment-recording.interface.service.js';

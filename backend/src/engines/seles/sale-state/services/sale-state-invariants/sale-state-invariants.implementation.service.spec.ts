@@ -1,16 +1,14 @@
 import { InvalidSaleStateError } from '../../errors/sale-state.errors.js';
-import {
-  SaleItem,
-  SaleState,
-  SaleStateErrorCode,
-  SaleStatus,
-} from '../../types/sale-state.types.js';
+import { SaleItemState } from '../../types/sale-item-state.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
+import { SaleStateErrorCode } from '../../types/sale-state-error-code.enum.js';
+import { SaleStatus } from '../../types/sale-status.type.js';
 import { SaleStateInvariantsServiceImpl } from './sale-state-invariants.implementation.service.js';
 
 describe('SaleStateInvariantsServiceImpl', () => {
   const invariants = new SaleStateInvariantsServiceImpl();
   const saleWith = (
-    items: SaleItem[],
+    items: SaleItemState[],
     status: SaleStatus = 'OPEN',
   ): SaleState =>
     Object.freeze({
@@ -21,13 +19,19 @@ describe('SaleStateInvariantsServiceImpl', () => {
       status,
       items: Object.freeze(items.map((item) => Object.freeze(item))),
     });
-  const laptopItem: SaleItem = {
+  const laptopItem: SaleItemState = {
+    saleItemId: 'ITEM-LAPTOP',
     productId: 'LAPTOP',
+    productName: 'Laptop',
+    sku: 'LAPTOP-SKU',
     quantity: 1,
     unitPrice: 1299.99,
   };
-  const mouseItem: SaleItem = {
+  const mouseItem: SaleItemState = {
+    saleItemId: 'ITEM-MOUSE',
     productId: 'MOUSE',
+    productName: 'Mouse',
+    sku: 'MOUSE-SKU',
     quantity: 3,
     unitPrice: 19.99,
   };
@@ -37,6 +41,7 @@ describe('SaleStateInvariantsServiceImpl', () => {
   it.each<[string, SaleState]>([
     ['an empty open sale', saleWith([])],
     ['an open sale with items', saleWith([laptopItem, mouseItem])],
+    ['a sale pending payment', saleWith([laptopItem], 'PENDING_PAYMENT')],
     ['a completed sale', saleWith([laptopItem], 'COMPLETED')],
     ['an empty cancelled sale', saleWith([], 'CANCELLED')],
     ['a free item', saleWith([{ ...mouseItem, unitPrice: 0 }])],
@@ -81,9 +86,18 @@ describe('SaleStateInvariantsServiceImpl', () => {
     it.each<[unknown, SaleStateErrorCode]>([
       [null, SaleStateErrorCode.INVALID_SALE_ITEM],
       [
+        { ...laptopItem, saleItemId: ' ' },
+        SaleStateErrorCode.INVALID_SALE_ITEM_ID,
+      ],
+      [
         { ...laptopItem, productId: '' },
         SaleStateErrorCode.INVALID_ITEM_PRODUCT_ID,
       ],
+      [
+        { ...laptopItem, productName: '' },
+        SaleStateErrorCode.INVALID_ITEM_PRODUCT_NAME,
+      ],
+      [{ ...laptopItem, sku: undefined }, SaleStateErrorCode.INVALID_ITEM_SKU],
       [
         { ...laptopItem, quantity: 0 },
         SaleStateErrorCode.INVALID_ITEM_QUANTITY,
@@ -110,24 +124,49 @@ describe('SaleStateInvariantsServiceImpl', () => {
       ],
     ])('rejects the item %o', (item, code) => {
       expect(() =>
-        invariants.validateSaleState(saleWith([mouseItem, item as SaleItem])),
+        invariants.validateSaleState(
+          saleWith([mouseItem, item as SaleItemState]),
+        ),
       ).toThrow(errorWith(code));
+    });
+
+    it('checks item fields in order', () => {
+      expect(() =>
+        invariants.validateSaleState(
+          saleWith([{ ...laptopItem, saleItemId: '', sku: '' }]),
+        ),
+      ).toThrow(errorWith(SaleStateErrorCode.INVALID_SALE_ITEM_ID));
+    });
+
+    it('rejects two items with the same sale item id', () => {
+      expect(() =>
+        invariants.validateSaleState(
+          saleWith([mouseItem, { ...laptopItem, saleItemId: 'ITEM-MOUSE' }]),
+        ),
+      ).toThrow(errorWith(SaleStateErrorCode.DUPLICATE_SALE_ITEM_ID));
     });
 
     it('rejects two items for the same product', () => {
       expect(() =>
         invariants.validateSaleState(
-          saleWith([mouseItem, laptopItem, { ...mouseItem, quantity: 1 }]),
+          saleWith([
+            mouseItem,
+            laptopItem,
+            { ...mouseItem, saleItemId: 'ITEM-MOUSE-2', quantity: 1 },
+          ]),
         ),
       ).toThrow(errorWith(SaleStateErrorCode.DUPLICATE_ITEM_PRODUCT));
     });
   });
 
-  it('rejects a completed sale without items', () => {
-    expect(() =>
-      invariants.validateSaleState(saleWith([], 'COMPLETED')),
-    ).toThrow(errorWith(SaleStateErrorCode.EMPTY_COMPLETED_SALE));
-  });
+  it.each<SaleStatus>(['PENDING_PAYMENT', 'COMPLETED'])(
+    'rejects a %s sale without items',
+    (status) => {
+      expect(() => invariants.validateSaleState(saleWith([], status))).toThrow(
+        errorWith(SaleStateErrorCode.SALE_ITEMS_REQUIRED),
+      );
+    },
+  );
 
   it('throws InvalidSaleStateError', () => {
     expect(() =>

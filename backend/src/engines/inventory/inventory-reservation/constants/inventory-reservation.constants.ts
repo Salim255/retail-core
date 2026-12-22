@@ -1,4 +1,4 @@
-import { ReservationErrorCode } from '../types/inventory-reservation.types.js';
+import { ReservationErrorCode } from '../types/reservation-error-code.enum.js';
 
 export const RESERVATION_ERROR_MESSAGES: Readonly<
   Record<ReservationErrorCode, string>

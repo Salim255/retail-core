@@ -1,7 +1,7 @@
-import { StockChangeResult } from '../../../inventory-stock-manager/types/inventory-stock-manager.types.js';
-import { ReservationResult } from '../../../inventory-reservation/types/inventory-reservation.types.js';
-import { StockIdentity } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import { StockMovementJournal } from '../../types/inventory-movement-journal.types.js';
+import { StockChangeResult } from '../../../inventory-stock-manager/types/stock-change-result.type.js';
+import { ReservationResult } from '../../../inventory-reservation/types/reservation-result.type.js';
+import { StockIdentity } from '../../../inventory-stock-state/types/stock-identity.type.js';
+import { StockMovementJournal } from '../../types/stock-movement-journal.type.js';
 
 /**
  * Movement Validation: the single place where journal rules are enforced.

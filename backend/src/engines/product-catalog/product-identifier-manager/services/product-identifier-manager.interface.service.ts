@@ -1,8 +1,6 @@
-import { ProductState } from '../../product-state/types/product-state.types.js';
-import {
-  ProductIdentifierChange,
-  ProductIdentifierType,
-} from '../types/product-identifier-manager.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
+import { ProductIdentifierChange } from '../types/product-identifier-change.type.js';
+import { ProductIdentifierType } from '../types/product-identifier-type.type.js';
 
 /**
  * Product Identifier Manager: manages product identifiers and guarantees

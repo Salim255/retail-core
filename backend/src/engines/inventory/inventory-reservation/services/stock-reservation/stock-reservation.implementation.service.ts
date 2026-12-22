@@ -1,13 +1,11 @@
 import { InventoryAvailabilityService } from '../../../inventory-availability/services/inventory-availability.interface.service.js';
 import { StockStateTransitionService } from '../../../inventory-stock-state/services/stock-state-transition/stock-state-transition.interface.service.js';
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
 import { InvalidReservationError } from '../../errors/inventory-reservation.errors.js';
-import {
-  ReservationErrorCode,
-  ReservationRequest,
-  ReservationResult,
-  ReservationStatus,
-} from '../../types/inventory-reservation.types.js';
+import { ReservationErrorCode } from '../../types/reservation-error-code.enum.js';
+import { ReservationRequest } from '../../types/reservation-request.type.js';
+import { ReservationResult } from '../../types/reservation-result.type.js';
+import { ReservationStatus } from '../../types/reservation-status.enum.js';
 import { buildReservationResult } from '../../utils/inventory-reservation.utils.js';
 import { ReservationValidationService } from '../reservation-validation/reservation-validation.interface.service.js';
 import { StockReservationService } from './stock-reservation.interface.service.js';

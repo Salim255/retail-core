@@ -1,10 +1,8 @@
-import {
-  ProposedSaleState,
-  SaleItem,
-  SaleState,
-  SaleStateErrorCode,
-  SaleStatus,
-} from '../../types/sale-state.types.js';
+import { ProposedSaleState } from '../../types/proposed-sale-state.type.js';
+import { SaleItemState } from '../../types/sale-item-state.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
+import { SaleStateErrorCode } from '../../types/sale-state-error-code.enum.js';
+import { SaleStatus } from '../../types/sale-status.type.js';
 import { SaleStateInvariantsServiceImpl } from '../sale-state-invariants/sale-state-invariants.implementation.service.js';
 import { SaleStateTransitionServiceImpl } from './sale-state-transition.implementation.service.js';
 
@@ -13,7 +11,7 @@ describe('SaleStateTransitionServiceImpl', () => {
     new SaleStateInvariantsServiceImpl(),
   );
   const saleWith = (
-    items: SaleItem[],
+    items: SaleItemState[],
     status: SaleStatus = 'OPEN',
   ): SaleState =>
     Object.freeze({
@@ -24,13 +22,19 @@ describe('SaleStateTransitionServiceImpl', () => {
       status,
       items: Object.freeze(items.map((item) => Object.freeze(item))),
     });
-  const laptopItem: SaleItem = {
+  const laptopItem: SaleItemState = {
+    saleItemId: 'ITEM-LAPTOP',
     productId: 'LAPTOP',
+    productName: 'Laptop',
+    sku: 'LAPTOP-SKU',
     quantity: 1,
     unitPrice: 1299.99,
   };
-  const mouseItem: SaleItem = {
+  const mouseItem: SaleItemState = {
+    saleItemId: 'ITEM-MOUSE',
     productId: 'MOUSE',
+    productName: 'Mouse',
+    sku: 'MOUSE-SKU',
     quantity: 3,
     unitPrice: 19.99,
   };
@@ -66,29 +70,27 @@ describe('SaleStateTransitionServiceImpl', () => {
       expect(changed.items).toEqual([{ ...mouseItem, quantity: 5 }]);
     });
 
-    it.each<SaleStatus>(['COMPLETED', 'CANCELLED'])(
+    it.each<SaleStatus>(['PENDING_PAYMENT', 'COMPLETED', 'CANCELLED'])(
       'rejects changing the items of a %s sale',
       (status) => {
-        const closed = saleWith([laptopItem], status);
+        const locked = saleWith([laptopItem], status);
         expect(() =>
           transition.transitionSaleState(
-            closed,
-            proposal(closed, { items: [laptopItem, mouseItem] }),
+            locked,
+            proposal(locked, { items: [laptopItem, mouseItem] }),
           ),
-        ).toThrow(
-          errorWith(SaleStateErrorCode.CLOSED_SALE_MODIFICATION_NOT_ALLOWED),
-        );
+        ).toThrow(errorWith(SaleStateErrorCode.ITEMS_CHANGE_NOT_ALLOWED));
       },
     );
 
-    it('accepts restating the same items of a closed sale', () => {
-      const closed = saleWith([laptopItem], 'COMPLETED');
+    it('accepts restating the same items of a locked sale', () => {
+      const locked = saleWith([laptopItem], 'COMPLETED');
       expect(
         transition.transitionSaleState(
-          closed,
-          proposal(closed, { items: [{ ...laptopItem }] }),
+          locked,
+          proposal(locked, { items: [{ ...laptopItem }] }),
         ),
-      ).toEqual(closed);
+      ).toEqual(locked);
     });
 
     it('rejects invalid new items', () => {
@@ -96,7 +98,9 @@ describe('SaleStateTransitionServiceImpl', () => {
       expect(() =>
         transition.transitionSaleState(
           open,
-          proposal(open, { items: [mouseItem, mouseItem] }),
+          proposal(open, {
+            items: [mouseItem, { ...mouseItem, saleItemId: 'ITEM-MOUSE-2' }],
+          }),
         ),
       ).toThrow(errorWith(SaleStateErrorCode.DUPLICATE_ITEM_PRODUCT));
     });
@@ -104,9 +108,13 @@ describe('SaleStateTransitionServiceImpl', () => {
 
   describe('status', () => {
     it.each<[SaleStatus, SaleStatus]>([
-      ['OPEN', 'COMPLETED'],
+      ['OPEN', 'PENDING_PAYMENT'],
       ['OPEN', 'CANCELLED'],
+      ['PENDING_PAYMENT', 'OPEN'],
+      ['PENDING_PAYMENT', 'COMPLETED'],
+      ['PENDING_PAYMENT', 'CANCELLED'],
       ['OPEN', 'OPEN'],
+      ['PENDING_PAYMENT', 'PENDING_PAYMENT'],
       ['COMPLETED', 'COMPLETED'],
       ['CANCELLED', 'CANCELLED'],
     ])('allows %s -> %s', (from, to) => {
@@ -120,9 +128,12 @@ describe('SaleStateTransitionServiceImpl', () => {
     });
 
     it.each<[SaleStatus, SaleStatus]>([
+      ['OPEN', 'COMPLETED'],
       ['COMPLETED', 'OPEN'],
+      ['COMPLETED', 'PENDING_PAYMENT'],
       ['COMPLETED', 'CANCELLED'],
       ['CANCELLED', 'OPEN'],
+      ['CANCELLED', 'PENDING_PAYMENT'],
       ['CANCELLED', 'COMPLETED'],
     ])('rejects %s -> %s', (from, to) => {
       const current = saleWith([laptopItem], from);
@@ -134,26 +145,50 @@ describe('SaleStateTransitionServiceImpl', () => {
       ).toThrow(errorWith(SaleStateErrorCode.STATUS_TRANSITION_NOT_ALLOWED));
     });
 
-    it('rejects completing a sale without items', () => {
+    it('rejects checking out a sale without items', () => {
       const empty = saleWith([]);
       expect(() =>
         transition.transitionSaleState(
           empty,
-          proposal(empty, { status: 'COMPLETED' }),
+          proposal(empty, { status: 'PENDING_PAYMENT' }),
         ),
-      ).toThrow(errorWith(SaleStateErrorCode.EMPTY_COMPLETED_SALE));
+      ).toThrow(errorWith(SaleStateErrorCode.SALE_ITEMS_REQUIRED));
     });
 
-    it('allows adding the last items and completing in one step', () => {
+    it('allows adding the last items and checking out in one step', () => {
       const empty = saleWith([]);
-      const completed = transition.transitionSaleState(
+      const pending = transition.transitionSaleState(
         empty,
-        proposal(empty, { items: [laptopItem], status: 'COMPLETED' }),
+        proposal(empty, { items: [laptopItem], status: 'PENDING_PAYMENT' }),
       );
-      expect(completed).toMatchObject({
-        status: 'COMPLETED',
+      expect(pending).toMatchObject({
+        status: 'PENDING_PAYMENT',
         items: [laptopItem],
       });
+    });
+
+    it('rejects changing items while leaving PENDING_PAYMENT for payment', () => {
+      const pending = saleWith([laptopItem], 'PENDING_PAYMENT');
+      expect(() =>
+        transition.transitionSaleState(
+          pending,
+          proposal(pending, { items: [mouseItem], status: 'COMPLETED' }),
+        ),
+      ).toThrow(errorWith(SaleStateErrorCode.ITEMS_CHANGE_NOT_ALLOWED));
+    });
+
+    it('allows changing items again once reopened', () => {
+      const pending = saleWith([laptopItem], 'PENDING_PAYMENT');
+      const reopened = transition.transitionSaleState(
+        pending,
+        proposal(pending, { status: 'OPEN' }),
+      );
+      expect(
+        transition.transitionSaleState(
+          reopened,
+          proposal(reopened, { items: [laptopItem, mouseItem] }),
+        ).items,
+      ).toEqual([laptopItem, mouseItem]);
     });
   });
 

@@ -1,9 +1,7 @@
-import {
-  NewSaleDefinition,
-  SaleIdentity,
-  SaleItemTotal,
-  SaleState,
-} from '../types/sale-state.types.js';
+import { NewSaleDefinition } from '../types/new-sale-definition.type.js';
+import { SaleIdentity } from '../types/sale-identity.type.js';
+import { SaleItemTotal } from '../types/sale-item-total.type.js';
+import { SaleState } from '../types/sale-state.type.js';
 import { SaleStateCreationService } from './sale-state-creation/sale-state-creation.interface.service.js';
 import { SaleStateIdentityService } from './sale-state-identity/sale-state-identity.interface.service.js';
 import { SaleStateInvariantsService } from './sale-state-invariants/sale-state-invariants.interface.service.js';

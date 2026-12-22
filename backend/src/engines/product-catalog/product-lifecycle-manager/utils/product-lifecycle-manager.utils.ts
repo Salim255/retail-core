@@ -1,11 +1,9 @@
 import { MINIMUM_SELLING_PRICE_IN_MINOR_UNITS } from '../../pricing-manager/constants/pricing-manager.constants.js';
 import { toMinorUnits } from '../../pricing-manager/utils/pricing-manager.utils.js';
-import { ProductState } from '../../product-state/types/product-state.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
 import { PRODUCT_LIFECYCLE_RULES } from '../constants/product-lifecycle-manager.constants.js';
-import {
-  ProductLifecycleAction,
-  ProductLifecycleChange,
-} from '../types/product-lifecycle-manager.types.js';
+import { ProductLifecycleAction } from '../types/product-lifecycle-action.type.js';
+import { ProductLifecycleChange } from '../types/product-lifecycle-change.type.js';
 
 /** True if the action may start from the product's current status. */
 export function isLifecycleActionAllowedFrom(

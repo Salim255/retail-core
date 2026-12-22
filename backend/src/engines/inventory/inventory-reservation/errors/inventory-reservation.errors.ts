@@ -1,5 +1,5 @@
 import { RESERVATION_ERROR_MESSAGES } from '../constants/inventory-reservation.constants.js';
-import { ReservationErrorCode } from '../types/inventory-reservation.types.js';
+import { ReservationErrorCode } from '../types/reservation-error-code.enum.js';
 
 /** Thrown when a reservation operation breaks a reservation rule. */
 export class InvalidReservationError extends Error {

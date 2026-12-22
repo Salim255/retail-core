@@ -4,12 +4,10 @@ import { ProductStateIdentityServiceImpl } from '../../../product-state/services
 import { ProductStateInvariantsServiceImpl } from '../../../product-state/services/product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateTransitionServiceImpl } from '../../../product-state/services/product-state-transition/product-state-transition.implementation.service.js';
 import { ProductStateServiceImpl } from '../../../product-state/services/product-state.implementation.service.js';
-import {
-  ProductState,
-  ProductStateErrorCode,
-  ProductStatus,
-} from '../../../product-state/types/product-state.types.js';
-import { PricingErrorCode } from '../../types/pricing-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductStateErrorCode } from '../../../product-state/types/product-state-error-code.enum.js';
+import { ProductStatus } from '../../../product-state/types/product-status.type.js';
+import { PricingErrorCode } from '../../types/pricing-error-code.enum.js';
 import { PricingInvariantsServiceImpl } from '../pricing-invariants/pricing-invariants.implementation.service.js';
 import { SellingPriceChangeServiceImpl } from './selling-price-change.implementation.service.js';
 

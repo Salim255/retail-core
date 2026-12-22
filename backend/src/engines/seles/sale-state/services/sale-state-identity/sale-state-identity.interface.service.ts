@@ -1,4 +1,5 @@
-import { SaleIdentity, SaleState } from '../../types/sale-state.types.js';
+import { SaleIdentity } from '../../types/sale-identity.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
 
 /** Sale State Identity: the permanent identity of a sale: id, location, cashier. */
 export abstract class SaleStateIdentityService {

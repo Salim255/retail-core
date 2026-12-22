@@ -1,8 +1,6 @@
 import { InvalidStockStateError } from '../../errors/inventory-stock-state.errors.js';
-import {
-  StockQuantities,
-  StockStateErrorCode,
-} from '../../types/inventory-stock-state.types.js';
+import { StockQuantities } from '../../types/stock-quantities.type.js';
+import { StockStateErrorCode } from '../../types/stock-state-error-code.enum.js';
 import { StockStateCreationServiceImpl } from '../stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateInvariantsServiceImpl } from '../stock-state-invariants/stock-state-invariants.implementation.service.js';
 import { StockStateTransitionServiceImpl } from './stock-state-transition.implementation.service.js';

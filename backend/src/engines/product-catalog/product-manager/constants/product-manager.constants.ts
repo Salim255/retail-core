@@ -1,8 +1,6 @@
-import { ProductStatus } from '../../product-state/types/product-state.types.js';
-import {
-  ProductChangeErrorCode,
-  ProductDetailsUpdate,
-} from '../types/product-manager.types.js';
+import { ProductStatus } from '../../product-state/types/product-status.type.js';
+import { ProductChangeErrorCode } from '../types/product-change-error-code.enum.js';
+import { ProductDetailsUpdate } from '../types/product-details-update.type.js';
 
 /** The fields updateProductDetails may change. */
 export const PRODUCT_DETAIL_FIELDS: readonly (keyof ProductDetailsUpdate)[] =

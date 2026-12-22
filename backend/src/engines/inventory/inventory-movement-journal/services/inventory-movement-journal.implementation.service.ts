@@ -1,10 +1,8 @@
-import { StockChangeResult } from '../../inventory-stock-manager/types/inventory-stock-manager.types.js';
-import { ReservationResult } from '../../inventory-reservation/types/inventory-reservation.types.js';
-import {
-  StockIdentity,
-  StockState,
-} from '../../inventory-stock-state/types/inventory-stock-state.types.js';
-import { StockMovementJournal } from '../types/inventory-movement-journal.types.js';
+import { StockChangeResult } from '../../inventory-stock-manager/types/stock-change-result.type.js';
+import { ReservationResult } from '../../inventory-reservation/types/reservation-result.type.js';
+import { StockIdentity } from '../../inventory-stock-state/types/stock-identity.type.js';
+import { StockState } from '../../inventory-stock-state/types/stock-state.type.js';
+import { StockMovementJournal } from '../types/stock-movement-journal.type.js';
 import { InventoryMovementJournalService } from './inventory-movement-journal.interface.service.js';
 import { MovementJournalCreationService } from './movement-journal-creation/movement-journal-creation.interface.service.js';
 import { MovementJournalReconciliationService } from './movement-journal-reconciliation/movement-journal-reconciliation.interface.service.js';

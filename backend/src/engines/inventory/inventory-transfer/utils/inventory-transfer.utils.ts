@@ -1,5 +1,5 @@
-import { StockState } from '../../inventory-stock-state/types/inventory-stock-state.types.js';
-import { TransferResult } from '../types/inventory-transfer.types.js';
+import { StockState } from '../../inventory-stock-state/types/stock-state.type.js';
+import { TransferResult } from '../types/transfer-result.type.js';
 
 /** True for strings with at least one non-whitespace character. */
 export function isNonEmptyString(value: unknown): value is string {

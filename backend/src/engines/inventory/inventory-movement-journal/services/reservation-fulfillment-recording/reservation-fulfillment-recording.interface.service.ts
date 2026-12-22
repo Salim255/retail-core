@@ -1,5 +1,5 @@
-import { ReservationResult } from '../../../inventory-reservation/types/inventory-reservation.types.js';
-import { StockMovementJournal } from '../../types/inventory-movement-journal.types.js';
+import { ReservationResult } from '../../../inventory-reservation/types/reservation-result.type.js';
+import { StockMovementJournal } from '../../types/stock-movement-journal.type.js';
 
 /**
  * Reservation Fulfillment Recording: records the physical stock that left

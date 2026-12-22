@@ -1,5 +1,5 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
-import { ProductLifecycleChange } from '../../types/product-lifecycle-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductLifecycleChange } from '../../types/product-lifecycle-change.type.js';
 
 /**
  * Product Deactivation: temporarily disables an active product, e.g. a

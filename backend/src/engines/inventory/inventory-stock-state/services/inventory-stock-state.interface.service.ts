@@ -1,9 +1,7 @@
-import {
-  StockIdentity,
-  StockQuantities,
-  StockState,
-  StockStatus,
-} from '../types/inventory-stock-state.types.js';
+import { StockIdentity } from '../types/stock-identity.type.js';
+import { StockQuantities } from '../types/stock-quantities.type.js';
+import { StockState } from '../types/stock-state.type.js';
+import { StockStatus } from '../types/stock-status.enum.js';
 
 /**
  * Inventory Stock State: represents, validates and protects the inventory

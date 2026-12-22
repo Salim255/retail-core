@@ -1,4 +1,4 @@
-import { Category } from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
 
 /**
  * Category Assignment Validation: determines whether a product can be

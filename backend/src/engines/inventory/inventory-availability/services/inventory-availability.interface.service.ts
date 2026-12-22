@@ -1,4 +1,4 @@
-import { StockState } from '../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockState } from '../../inventory-stock-state/types/stock-state.type.js';
 
 /**
  * Inventory Availability: determines whether stock is available for a

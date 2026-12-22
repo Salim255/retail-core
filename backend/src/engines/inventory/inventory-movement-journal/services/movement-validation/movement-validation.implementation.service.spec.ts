@@ -3,20 +3,14 @@ import { InventoryStockStateServiceImpl } from '../../../inventory-stock-state/s
 import { StockStateCreationServiceImpl } from '../../../inventory-stock-state/services/stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from '../../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateInvariantsServiceImpl } from '../../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  StockChangeReason,
-  StockChangeResult,
-  StockChangeType,
-} from '../../../inventory-stock-manager/types/inventory-stock-manager.types.js';
-import {
-  ReservationResult,
-  ReservationStatus,
-} from '../../../inventory-reservation/types/inventory-reservation.types.js';
-import {
-  MovementJournalErrorCode,
-  StockMovementJournal,
-} from '../../types/inventory-movement-journal.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { StockChangeReason } from '../../../inventory-stock-manager/types/stock-change-reason.enum.js';
+import { StockChangeResult } from '../../../inventory-stock-manager/types/stock-change-result.type.js';
+import { StockChangeType } from '../../../inventory-stock-manager/types/stock-change-type.enum.js';
+import { ReservationResult } from '../../../inventory-reservation/types/reservation-result.type.js';
+import { ReservationStatus } from '../../../inventory-reservation/types/reservation-status.enum.js';
+import { MovementJournalErrorCode } from '../../types/movement-journal-error-code.enum.js';
+import { StockMovementJournal } from '../../types/stock-movement-journal.type.js';
 import { MovementValidationServiceImpl } from './movement-validation.implementation.service.js';
 
 describe('MovementValidationServiceImpl', () => {

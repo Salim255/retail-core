@@ -4,12 +4,10 @@ import { StockStateCreationServiceImpl } from '../../../inventory-stock-state/se
 import { StockStateDerivedPropertiesServiceImpl } from '../../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateTransitionServiceImpl } from '../../../inventory-stock-state/services/stock-state-transition/stock-state-transition.implementation.service.js';
 import { StockStateInvariantsServiceImpl } from '../../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  Reservation,
-  ReservationErrorCode,
-  ReservationStatus,
-} from '../../types/inventory-reservation.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
+import { Reservation } from '../../types/reservation.type.js';
+import { ReservationErrorCode } from '../../types/reservation-error-code.enum.js';
+import { ReservationStatus } from '../../types/reservation-status.enum.js';
 import { ReservationValidationServiceImpl } from '../reservation-validation/reservation-validation.implementation.service.js';
 import { ReservationFulfillmentServiceImpl } from './reservation-fulfillment.implementation.service.js';
 

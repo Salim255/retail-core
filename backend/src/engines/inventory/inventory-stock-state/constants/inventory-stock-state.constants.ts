@@ -1,7 +1,5 @@
-import {
-  StockQuantities,
-  StockStateErrorCode,
-} from '../types/inventory-stock-state.types.js';
+import { StockQuantities } from '../types/stock-quantities.type.js';
+import { StockStateErrorCode } from '../types/stock-state-error-code.enum.js';
 
 /** Quantities of a stock state with nothing on hand and nothing reserved. */
 export const EMPTY_STOCK_QUANTITIES: StockQuantities = Object.freeze({

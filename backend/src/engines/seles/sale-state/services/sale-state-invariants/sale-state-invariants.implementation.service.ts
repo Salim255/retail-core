@@ -3,11 +3,9 @@ import {
   NON_EMPTY_SALE_STATUSES,
 } from '../../constants/sale-state.constants.js';
 import { InvalidSaleStateError } from '../../errors/sale-state.errors.js';
-import {
-  SaleItem,
-  SaleState,
-  SaleStateErrorCode,
-} from '../../types/sale-state.types.js';
+import { SaleItemState } from '../../types/sale-item-state.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
+import { SaleStateErrorCode } from '../../types/sale-state-error-code.enum.js';
 import {
   isNonBlankString,
   isPositiveWholeNumber,
@@ -24,7 +22,7 @@ export class SaleStateInvariantsServiceImpl extends SaleStateInvariantsService {
       NON_EMPTY_SALE_STATUSES.includes(state.status) &&
       state.items.length === 0
     ) {
-      this.fail(SaleStateErrorCode.EMPTY_COMPLETED_SALE);
+      this.fail(SaleStateErrorCode.SALE_ITEMS_REQUIRED);
     }
   }
 
@@ -56,15 +54,28 @@ export class SaleStateInvariantsServiceImpl extends SaleStateInvariantsService {
     }
   }
 
-  /** Each item in order: object -> product -> quantity -> price; then no duplicates. */
-  private assertItems(items: readonly SaleItem[]): void {
+  /**
+   * Each item in order: object -> id -> product -> name -> SKU ->
+   * quantity -> price; then no repeated item id or product.
+   */
+  private assertItems(items: readonly SaleItemState[]): void {
+    const seenItemIds = new Set<string>();
     const seenProducts = new Set<string>();
     for (const item of items) {
       if (typeof item !== 'object' || item === null) {
         this.fail(SaleStateErrorCode.INVALID_SALE_ITEM);
       }
+      if (!isNonBlankString(item.saleItemId)) {
+        this.fail(SaleStateErrorCode.INVALID_SALE_ITEM_ID);
+      }
       if (!isNonBlankString(item.productId)) {
         this.fail(SaleStateErrorCode.INVALID_ITEM_PRODUCT_ID);
+      }
+      if (!isNonBlankString(item.productName)) {
+        this.fail(SaleStateErrorCode.INVALID_ITEM_PRODUCT_NAME);
+      }
+      if (!isNonBlankString(item.sku)) {
+        this.fail(SaleStateErrorCode.INVALID_ITEM_SKU);
       }
       if (!isPositiveWholeNumber(item.quantity)) {
         this.fail(SaleStateErrorCode.INVALID_ITEM_QUANTITY);
@@ -72,9 +83,13 @@ export class SaleStateInvariantsServiceImpl extends SaleStateInvariantsService {
       if (!isValidMonetaryAmount(item.unitPrice)) {
         this.fail(SaleStateErrorCode.INVALID_ITEM_UNIT_PRICE);
       }
+      if (seenItemIds.has(item.saleItemId)) {
+        this.fail(SaleStateErrorCode.DUPLICATE_SALE_ITEM_ID);
+      }
       if (seenProducts.has(item.productId)) {
         this.fail(SaleStateErrorCode.DUPLICATE_ITEM_PRODUCT);
       }
+      seenItemIds.add(item.saleItemId);
       seenProducts.add(item.productId);
     }
   }

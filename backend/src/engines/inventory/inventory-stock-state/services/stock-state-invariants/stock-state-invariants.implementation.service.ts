@@ -1,8 +1,6 @@
 import { InvalidStockStateError } from '../../errors/inventory-stock-state.errors.js';
-import {
-  StockState,
-  StockStateErrorCode,
-} from '../../types/inventory-stock-state.types.js';
+import { StockState } from '../../types/stock-state.type.js';
+import { StockStateErrorCode } from '../../types/stock-state-error-code.enum.js';
 import {
   assertNonEmptyIdentifier,
   assertValidQuantity,

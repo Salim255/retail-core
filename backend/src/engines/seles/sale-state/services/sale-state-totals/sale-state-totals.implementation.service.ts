@@ -1,6 +1,8 @@
-import { SaleItemTotal, SaleState } from '../../types/sale-state.types.js';
+import { SaleItemTotal } from '../../types/sale-item-total.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
 import {
   calculateItemTotalInMinorUnits,
+  copySaleItem,
   fromMinorUnits,
 } from '../../utils/sale-state.utils.js';
 import { SaleStateInvariantsService } from '../sale-state-invariants/sale-state-invariants.interface.service.js';
@@ -16,9 +18,7 @@ export class SaleStateTotalsServiceImpl extends SaleStateTotalsService {
     return Object.freeze(
       state.items.map((item) =>
         Object.freeze({
-          productId: item.productId,
-          quantity: item.quantity,
-          unitPrice: item.unitPrice,
+          ...copySaleItem(item),
           itemTotal: fromMinorUnits(calculateItemTotalInMinorUnits(item)),
         }),
       ),

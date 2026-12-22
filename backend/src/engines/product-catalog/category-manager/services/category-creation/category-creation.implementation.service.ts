@@ -1,10 +1,8 @@
 import { INITIAL_CATEGORY_STATUS } from '../../constants/category-manager.constants.js';
 import { InvalidCategoryError } from '../../errors/category-manager.errors.js';
-import {
-  Category,
-  CategoryErrorCode,
-  NewCategoryDefinition,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryErrorCode } from '../../types/category-error-code.enum.js';
+import { NewCategoryDefinition } from '../../types/new-category-definition.type.js';
 import { CategoryInvariantsService } from '../category-invariants/category-invariants.interface.service.js';
 import { CategoryCreationService } from './category-creation.interface.service.js';
 

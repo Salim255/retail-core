@@ -1,5 +1,5 @@
-import { ProductState } from '../../product-state/types/product-state.types.js';
-import { PriceAdjustment } from '../types/pricing-manager.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
+import { PriceAdjustment } from '../types/price-adjustment.type.js';
 import {
   applyPriceAdjustmentInMinorUnits,
   buildPriceChangeResult,

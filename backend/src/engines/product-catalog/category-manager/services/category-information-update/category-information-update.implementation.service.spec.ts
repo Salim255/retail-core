@@ -1,8 +1,6 @@
-import {
-  Category,
-  CategoryErrorCode,
-  CategoryStatus,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryErrorCode } from '../../types/category-error-code.enum.js';
+import { CategoryStatus } from '../../types/category-status.type.js';
 import { CategoryInvariantsServiceImpl } from '../category-invariants/category-invariants.implementation.service.js';
 import { CategoryInformationUpdateServiceImpl } from './category-information-update.implementation.service.js';
 

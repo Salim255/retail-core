@@ -1,8 +1,6 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
-import {
-  PriceAdjustment,
-  PriceChangeResult,
-} from '../../types/pricing-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { PriceAdjustment } from '../../types/price-adjustment.type.js';
+import { PriceChangeResult } from '../../types/price-change-result.type.js';
 import { PriceCalculationService } from '../price-calculation/price-calculation.interface.service.js';
 import { PricingInvariantsService } from '../pricing-invariants/pricing-invariants.interface.service.js';
 import { SellingPriceChangeService } from '../selling-price-change/selling-price-change.interface.service.js';

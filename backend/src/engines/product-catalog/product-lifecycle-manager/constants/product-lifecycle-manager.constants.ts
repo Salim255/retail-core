@@ -1,9 +1,7 @@
-import { ProductStatus } from '../../product-state/types/product-state.types.js';
-import {
-  ProductLifecycleAction,
-  ProductLifecycleErrorCode,
-  ProductLifecycleRule,
-} from '../types/product-lifecycle-manager.types.js';
+import { ProductStatus } from '../../product-state/types/product-status.type.js';
+import { ProductLifecycleAction } from '../types/product-lifecycle-action.type.js';
+import { ProductLifecycleErrorCode } from '../types/product-lifecycle-error-code.enum.js';
+import { ProductLifecycleRule } from '../types/product-lifecycle-rule.type.js';
 
 /** A frozen rule: the statuses an action starts from and where it leads. */
 function lifecycleRule(

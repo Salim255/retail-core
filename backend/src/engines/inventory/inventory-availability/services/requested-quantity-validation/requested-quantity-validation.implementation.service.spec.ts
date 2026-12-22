@@ -1,5 +1,5 @@
 import { InvalidAvailabilityRequestError } from '../../errors/inventory-availability.errors.js';
-import { AvailabilityErrorCode } from '../../types/inventory-availability.types.js';
+import { AvailabilityErrorCode } from '../../types/availability-error-code.enum.js';
 import { RequestedQuantityValidationServiceImpl } from './requested-quantity-validation.implementation.service.js';
 
 describe('RequestedQuantityValidationServiceImpl', () => {

@@ -1,4 +1,4 @@
-import { TransferErrorCode } from '../types/inventory-transfer.types.js';
+import { TransferErrorCode } from '../types/transfer-error-code.enum.js';
 
 export const TRANSFER_ERROR_MESSAGES: Readonly<
   Record<TransferErrorCode, string>

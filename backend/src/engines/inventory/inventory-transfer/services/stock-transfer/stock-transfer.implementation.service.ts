@@ -1,13 +1,11 @@
 import { InventoryAvailabilityService } from '../../../inventory-availability/services/inventory-availability.interface.service.js';
 import { InventoryStockStateService } from '../../../inventory-stock-state/services/inventory-stock-state.interface.service.js';
 import { StockStateTransitionService } from '../../../inventory-stock-state/services/stock-state-transition/stock-state-transition.interface.service.js';
-import { StockState } from '../../../inventory-stock-state/types/inventory-stock-state.types.js';
+import { StockState } from '../../../inventory-stock-state/types/stock-state.type.js';
 import { InvalidTransferError } from '../../errors/inventory-transfer.errors.js';
-import {
-  TransferErrorCode,
-  TransferRequest,
-  TransferResult,
-} from '../../types/inventory-transfer.types.js';
+import { TransferErrorCode } from '../../types/transfer-error-code.enum.js';
+import { TransferRequest } from '../../types/transfer-request.type.js';
+import { TransferResult } from '../../types/transfer-result.type.js';
 import { buildTransferResult } from '../../utils/inventory-transfer.utils.js';
 import { TransferInvariantsService } from '../transfer-invariants/transfer-invariants.interface.service.js';
 import { StockTransferService } from './stock-transfer.interface.service.js';

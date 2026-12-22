@@ -1,4 +1,4 @@
-import { SaleStateErrorCode } from '../../types/sale-state.types.js';
+import { SaleStateErrorCode } from '../../types/sale-state-error-code.enum.js';
 import { SaleStateInvariantsServiceImpl } from '../sale-state-invariants/sale-state-invariants.implementation.service.js';
 import { SaleStateCreationServiceImpl } from './sale-state-creation.implementation.service.js';
 
@@ -24,7 +24,16 @@ describe('SaleStateCreationServiceImpl', () => {
     const sale = creation.createSaleState({
       ...definition,
       status: 'COMPLETED',
-      items: [{ productId: 'X', quantity: 1, unitPrice: 1 }],
+      items: [
+        {
+          saleItemId: 'ITEM-X',
+          productId: 'X',
+          productName: 'X',
+          sku: 'X-SKU',
+          quantity: 1,
+          unitPrice: 1,
+        },
+      ],
     } as never);
     expect(sale.status).toBe('OPEN');
     expect(sale.items).toEqual([]);

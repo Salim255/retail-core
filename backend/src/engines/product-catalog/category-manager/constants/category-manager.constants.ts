@@ -1,8 +1,6 @@
-import {
-  CategoryErrorCode,
-  CategoryInformationUpdate,
-  CategoryStatus,
-} from '../types/category-manager.types.js';
+import { CategoryErrorCode } from '../types/category-error-code.enum.js';
+import { CategoryInformationUpdate } from '../types/category-information-update.type.js';
+import { CategoryStatus } from '../types/category-status.type.js';
 
 export const CATEGORY_STATUSES: readonly CategoryStatus[] = Object.freeze([
   'ACTIVE',

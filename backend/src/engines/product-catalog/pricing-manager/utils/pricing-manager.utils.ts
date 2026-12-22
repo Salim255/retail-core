@@ -1,4 +1,4 @@
-import { ProductState } from '../../product-state/types/product-state.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
 import { isValidSellingPrice } from '../../product-state/utils/product-state.utils.js';
 import {
   BASIS_POINTS_PER_PERCENT,
@@ -6,12 +6,10 @@ import {
   PRICE_ADJUSTMENT_DIRECTIONS,
   PRICE_ADJUSTMENT_METHODS,
 } from '../constants/pricing-manager.constants.js';
-import {
-  PriceAdjustment,
-  PriceAdjustmentDirection,
-  PriceAdjustmentMethod,
-  PriceChangeResult,
-} from '../types/pricing-manager.types.js';
+import { PriceAdjustment } from '../types/price-adjustment.type.js';
+import { PriceAdjustmentDirection } from '../types/price-adjustment-direction.type.js';
+import { PriceAdjustmentMethod } from '../types/price-adjustment-method.type.js';
+import { PriceChangeResult } from '../types/price-change-result.type.js';
 
 export function isPriceAdjustmentMethod(
   value: unknown,

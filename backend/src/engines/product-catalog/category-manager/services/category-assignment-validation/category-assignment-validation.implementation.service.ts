@@ -1,8 +1,6 @@
 import { InvalidCategoryError } from '../../errors/category-manager.errors.js';
-import {
-  Category,
-  CategoryErrorCode,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryErrorCode } from '../../types/category-error-code.enum.js';
 import {
   findCategoryById,
   isNonBlankString,

@@ -1,9 +1,7 @@
-import { StockState } from '../../inventory-stock-state/types/inventory-stock-state.types.js';
-import {
-  Reservation,
-  ReservationResult,
-  ReservationStatus,
-} from '../types/inventory-reservation.types.js';
+import { StockState } from '../../inventory-stock-state/types/stock-state.type.js';
+import { Reservation } from '../types/reservation.type.js';
+import { ReservationResult } from '../types/reservation-result.type.js';
+import { ReservationStatus } from '../types/reservation-status.enum.js';
 
 /** True for strings with at least one non-whitespace character. */
 export function isNonEmptyString(value: unknown): value is string {

@@ -1,9 +1,7 @@
-import { ProductStatus } from '../../product-state/types/product-state.types.js';
-import {
-  PriceAdjustmentDirection,
-  PriceAdjustmentMethod,
-  PricingErrorCode,
-} from '../types/pricing-manager.types.js';
+import { ProductStatus } from '../../product-state/types/product-status.type.js';
+import { PriceAdjustmentDirection } from '../types/price-adjustment-direction.type.js';
+import { PriceAdjustmentMethod } from '../types/price-adjustment-method.type.js';
+import { PricingErrorCode } from '../types/pricing-error-code.enum.js';
 
 export const PRICE_ADJUSTMENT_METHODS: readonly PriceAdjustmentMethod[] =
   Object.freeze(['PERCENTAGE', 'FIXED_AMOUNT']);

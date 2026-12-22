@@ -5,11 +5,9 @@ import {
   MAX_CATEGORY_DEPTH,
 } from '../../constants/category-manager.constants.js';
 import { InvalidCategoryError } from '../../errors/category-manager.errors.js';
-import {
-  Category,
-  CategoryErrorCode,
-  CategoryInformationUpdate,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryErrorCode } from '../../types/category-error-code.enum.js';
+import { CategoryInformationUpdate } from '../../types/category-information-update.type.js';
 import {
   collectAncestorIds,
   findCategoryById,

@@ -1,7 +1,5 @@
-import {
-  Category,
-  NewCategoryDefinition,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { NewCategoryDefinition } from '../../types/new-category-definition.type.js';
 
 /**
  * Category Creation: adds a root category, or a subcategory under an

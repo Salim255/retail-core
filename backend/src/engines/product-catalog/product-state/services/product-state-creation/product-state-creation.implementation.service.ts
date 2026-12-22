@@ -2,10 +2,8 @@ import {
   DEFAULT_PRODUCT_UNIT,
   INITIAL_PRODUCT_STATUS,
 } from '../../constants/product-state.constants.js';
-import {
-  NewProductDefinition,
-  ProductState,
-} from '../../types/product-state.types.js';
+import { NewProductDefinition } from '../../types/new-product-definition.type.js';
+import { ProductState } from '../../types/product-state.type.js';
 import { ProductStateInvariantsService } from '../product-state-invariants/product-state-invariants.interface.service.js';
 import { ProductStateCreationService } from './product-state-creation.interface.service.js';
 

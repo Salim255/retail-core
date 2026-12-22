@@ -1,8 +1,6 @@
-import {
-  StockIdentity,
-  StockState,
-  StockStatus,
-} from '../../types/inventory-stock-state.types.js';
+import { StockIdentity } from '../../types/stock-identity.type.js';
+import { StockState } from '../../types/stock-state.type.js';
+import { StockStatus } from '../../types/stock-status.enum.js';
 import { StockStateInvariantsService } from '../stock-state-invariants/stock-state-invariants.interface.service.js';
 import { StockStateDerivedPropertiesService } from './stock-state-derived-properties.interface.service.js';
 

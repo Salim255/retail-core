@@ -1,4 +1,4 @@
-import { SaleState } from '../../types/sale-state.types.js';
+import { SaleState } from '../../types/sale-state.type.js';
 
 /**
  * Sale State Invariants: the single place where the structural and
@@ -7,17 +7,17 @@ import { SaleState } from '../../types/sale-state.types.js';
  * Structure:
  * - saleId, locationId and cashierId are non-blank strings
  * - currency is a 3-letter ISO 4217 code
- * - status is OPEN, COMPLETED or CANCELLED
+ * - status is OPEN, PENDING_PAYMENT, COMPLETED or CANCELLED
  * - items is a list
  *
  * Items:
- * - each item has a non-blank productId
+ * - each item has a non-blank saleItemId, productId, productName and sku
  * - quantity is a positive whole number
  * - unitPrice is a non-negative amount with at most 2 decimals
- * - at most one item per product
+ * - saleItemIds are unique, and there is at most one item per product
  *
  * Status:
- * - a COMPLETED sale has at least one item
+ * - a sale PENDING_PAYMENT or COMPLETED has at least one item
  */
 export abstract class SaleStateInvariantsService {
   /**

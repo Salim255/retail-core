@@ -1,5 +1,5 @@
 import { PRICING_ERROR_MESSAGES } from '../constants/pricing-manager.constants.js';
-import { PricingErrorCode } from '../types/pricing-manager.types.js';
+import { PricingErrorCode } from '../types/pricing-error-code.enum.js';
 
 /** Thrown when a pricing operation breaks a rule. */
 export class InvalidPricingError extends Error {

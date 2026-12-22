@@ -1,5 +1,5 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
-import { ProductIdentifierChange } from '../../types/product-identifier-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductIdentifierChange } from '../../types/product-identifier-change.type.js';
 
 /**
  * Product Identifier Barcode Assignment: gives a product a barcode (or a

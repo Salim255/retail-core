@@ -1,9 +1,7 @@
-import {
-  NewProductDefinition,
-  ProductCapabilities,
-  ProductIdentity,
-  ProductState,
-} from '../types/product-state.types.js';
+import { NewProductDefinition } from '../types/new-product-definition.type.js';
+import { ProductCapabilities } from '../types/product-capabilities.type.js';
+import { ProductIdentity } from '../types/product-identity.type.js';
+import { ProductState } from '../types/product-state.type.js';
 
 /**
  * Product State: represents the current business definition of a product

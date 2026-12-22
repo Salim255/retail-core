@@ -4,12 +4,10 @@ import { ProductStateIdentityServiceImpl } from '../../../product-state/services
 import { ProductStateInvariantsServiceImpl } from '../../../product-state/services/product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateTransitionServiceImpl } from '../../../product-state/services/product-state-transition/product-state-transition.implementation.service.js';
 import { ProductStateServiceImpl } from '../../../product-state/services/product-state.implementation.service.js';
-import {
-  ProductState,
-  ProductStateErrorCode,
-  ProductStatus,
-} from '../../../product-state/types/product-state.types.js';
-import { ProductLifecycleErrorCode } from '../../types/product-lifecycle-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductStateErrorCode } from '../../../product-state/types/product-state-error-code.enum.js';
+import { ProductStatus } from '../../../product-state/types/product-status.type.js';
+import { ProductLifecycleErrorCode } from '../../types/product-lifecycle-error-code.enum.js';
 import { ProductLifecycleInvariantsServiceImpl } from '../product-lifecycle-invariants/product-lifecycle-invariants.implementation.service.js';
 import { ProductLifecycleTransitionServiceImpl } from '../product-lifecycle-transition/product-lifecycle-transition.implementation.service.js';
 import { ProductLifecycleDeactivationServiceImpl } from './product-lifecycle-deactivation.implementation.service.js';

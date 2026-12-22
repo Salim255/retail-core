@@ -7,10 +7,8 @@ import { StockStateCreationServiceImpl } from '../../inventory-stock-state/servi
 import { StockStateDerivedPropertiesServiceImpl } from '../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateTransitionServiceImpl } from '../../inventory-stock-state/services/stock-state-transition/stock-state-transition.implementation.service.js';
 import { StockStateInvariantsServiceImpl } from '../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
-import {
-  ReservationErrorCode,
-  ReservationStatus,
-} from '../types/inventory-reservation.types.js';
+import { ReservationErrorCode } from '../types/reservation-error-code.enum.js';
+import { ReservationStatus } from '../types/reservation-status.enum.js';
 import { InventoryReservationServiceImpl } from './inventory-reservation.implementation.service.js';
 import { ReservationFulfillmentServiceImpl } from './reservation-fulfillment/reservation-fulfillment.implementation.service.js';
 import { ReservationReleaseServiceImpl } from './reservation-release/reservation-release.implementation.service.js';

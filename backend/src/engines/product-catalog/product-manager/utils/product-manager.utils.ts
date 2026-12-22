@@ -1,11 +1,7 @@
-import {
-  ProductState,
-  ProposedProductState,
-} from '../../product-state/types/product-state.types.js';
-import {
-  ProductManagedField,
-  ProductUpdateResult,
-} from '../types/product-manager.types.js';
+import { ProductState } from '../../product-state/types/product-state.type.js';
+import { ProposedProductState } from '../../product-state/types/proposed-product-state.type.js';
+import { ProductManagedField } from '../types/product-managed-field.type.js';
+import { ProductUpdateResult } from '../types/product-update-result.type.js';
 
 /** The fields of a request that are present (not undefined), in field order. */
 export function getRequestedFields<F extends ProductManagedField>(

@@ -1,5 +1,5 @@
-import { StockChangeResult } from '../../../inventory-stock-manager/types/inventory-stock-manager.types.js';
-import { StockMovementJournal } from '../../types/inventory-movement-journal.types.js';
+import { StockChangeResult } from '../../../inventory-stock-manager/types/stock-change-result.type.js';
+import { StockMovementJournal } from '../../types/stock-movement-journal.type.js';
 
 /**
  * Stock Change Recording: records a successful Stock Manager change

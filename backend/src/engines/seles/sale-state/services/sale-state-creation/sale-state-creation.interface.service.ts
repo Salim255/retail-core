@@ -1,4 +1,5 @@
-import { NewSaleDefinition, SaleState } from '../../types/sale-state.types.js';
+import { NewSaleDefinition } from '../../types/new-sale-definition.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
 
 /** Sale State Creation: starts a new, empty sale. */
 export abstract class SaleStateCreationService {

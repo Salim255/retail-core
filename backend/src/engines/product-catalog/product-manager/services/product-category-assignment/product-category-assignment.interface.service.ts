@@ -1,8 +1,6 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
-import {
-  ProductCategoryAssignment,
-  ProductUpdateResult,
-} from '../../types/product-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductCategoryAssignment } from '../../types/product-category-assignment.type.js';
+import { ProductUpdateResult } from '../../types/product-update-result.type.js';
 
 /**
  * Product Category Assignment: associates a product with a category, or

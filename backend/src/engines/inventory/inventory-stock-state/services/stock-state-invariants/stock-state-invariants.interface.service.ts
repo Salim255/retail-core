@@ -1,4 +1,4 @@
-import { StockState } from '../../types/inventory-stock-state.types.js';
+import { StockState } from '../../types/stock-state.type.js';
 
 /**
  * Stock State Invariants: the single place where stock state invariants

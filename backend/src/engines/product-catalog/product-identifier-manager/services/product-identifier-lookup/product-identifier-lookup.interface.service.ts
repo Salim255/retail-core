@@ -1,5 +1,5 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
-import { ProductIdentifierType } from '../../types/product-identifier-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductIdentifierType } from '../../types/product-identifier-type.type.js';
 
 /**
  * Product Identifier Lookup: finds the one product an identifier refers

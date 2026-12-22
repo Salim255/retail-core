@@ -1,9 +1,7 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
 import { InvalidProductIdentifierError } from '../../errors/product-identifier-manager.errors.js';
-import {
-  ProductIdentifierErrorCode,
-  ProductIdentifierType,
-} from '../../types/product-identifier-manager.types.js';
+import { ProductIdentifierErrorCode } from '../../types/product-identifier-error-code.enum.js';
+import { ProductIdentifierType } from '../../types/product-identifier-type.type.js';
 import {
   findProductWithIdentifier,
   isProductIdentifierType,

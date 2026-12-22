@@ -3,11 +3,9 @@ import {
   MODIFIABLE_SALE_STATUSES,
 } from '../../constants/sale-state.constants.js';
 import { InvalidSaleStateError } from '../../errors/sale-state.errors.js';
-import {
-  ProposedSaleState,
-  SaleState,
-  SaleStateErrorCode,
-} from '../../types/sale-state.types.js';
+import { ProposedSaleState } from '../../types/proposed-sale-state.type.js';
+import { SaleState } from '../../types/sale-state.type.js';
+import { SaleStateErrorCode } from '../../types/sale-state-error-code.enum.js';
 import {
   areSaleItemsEqual,
   freezeSaleItems,
@@ -57,7 +55,7 @@ export class SaleStateTransitionServiceImpl extends SaleStateTransitionService {
       !areSaleItemsEqual(current.items, next.items)
     ) {
       throw new InvalidSaleStateError(
-        SaleStateErrorCode.CLOSED_SALE_MODIFICATION_NOT_ALLOWED,
+        SaleStateErrorCode.ITEMS_CHANGE_NOT_ALLOWED,
       );
     }
     return Object.freeze({ ...next, items: freezeSaleItems(next.items) });

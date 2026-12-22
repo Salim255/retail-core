@@ -1,8 +1,6 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
-import {
-  ProductCategoryAssignment,
-  ProductDetailsUpdate,
-} from '../../types/product-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductCategoryAssignment } from '../../types/product-category-assignment.type.js';
+import { ProductDetailsUpdate } from '../../types/product-details-update.type.js';
 
 /**
  * Product Change Invariants: the single place where product management

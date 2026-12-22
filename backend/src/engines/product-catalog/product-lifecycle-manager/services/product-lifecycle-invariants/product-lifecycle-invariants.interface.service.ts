@@ -1,5 +1,5 @@
-import { ProductState } from '../../../product-state/types/product-state.types.js';
-import { ProductLifecycleAction } from '../../types/product-lifecycle-manager.types.js';
+import { ProductState } from '../../../product-state/types/product-state.type.js';
+import { ProductLifecycleAction } from '../../types/product-lifecycle-action.type.js';
 
 /**
  * Lifecycle Invariants: the single place where lifecycle rules are

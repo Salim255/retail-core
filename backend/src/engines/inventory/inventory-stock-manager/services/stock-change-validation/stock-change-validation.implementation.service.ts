@@ -1,12 +1,10 @@
 import { STOCK_CHANGE_REASONS_BY_TYPE } from '../../constants/inventory-stock-manager.constants.js';
 import { InvalidStockChangeError } from '../../errors/inventory-stock-manager.errors.js';
-import {
-  StockChangeErrorCode,
-  StockChangeReason,
-  StockChangeType,
-  StockCountRequest,
-  StockMovementRequest,
-} from '../../types/inventory-stock-manager.types.js';
+import { StockChangeErrorCode } from '../../types/stock-change-error-code.enum.js';
+import { StockChangeReason } from '../../types/stock-change-reason.enum.js';
+import { StockChangeType } from '../../types/stock-change-type.enum.js';
+import { StockCountRequest } from '../../types/stock-count-request.type.js';
+import { StockMovementRequest } from '../../types/stock-movement-request.type.js';
 import { StockChangeValidationService } from './stock-change-validation.interface.service.js';
 
 /**

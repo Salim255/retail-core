@@ -1,9 +1,7 @@
 import { CATEGORY_INFORMATION_FIELDS } from '../../constants/category-manager.constants.js';
-import {
-  Category,
-  CategoryChangeResult,
-  CategoryInformationUpdate,
-} from '../../types/category-manager.types.js';
+import { Category } from '../../types/category.type.js';
+import { CategoryChangeResult } from '../../types/category-change-result.type.js';
+import { CategoryInformationUpdate } from '../../types/category-information-update.type.js';
 import { buildCategoryChangeResult } from '../../utils/category-manager.utils.js';
 import { CategoryInvariantsService } from '../category-invariants/category-invariants.interface.service.js';
 import { CategoryInformationUpdateService } from './category-information-update.interface.service.js';

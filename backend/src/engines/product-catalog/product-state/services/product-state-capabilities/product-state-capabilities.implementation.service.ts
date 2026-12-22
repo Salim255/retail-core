@@ -1,8 +1,6 @@
 import { PRODUCT_CAPABILITIES_BY_STATUS } from '../../constants/product-state.constants.js';
-import {
-  ProductCapabilities,
-  ProductState,
-} from '../../types/product-state.types.js';
+import { ProductCapabilities } from '../../types/product-capabilities.type.js';
+import { ProductState } from '../../types/product-state.type.js';
 import { ProductStateInvariantsService } from '../product-state-invariants/product-state-invariants.interface.service.js';
 import { ProductStateCapabilitiesService } from './product-state-capabilities.interface.service.js';
 

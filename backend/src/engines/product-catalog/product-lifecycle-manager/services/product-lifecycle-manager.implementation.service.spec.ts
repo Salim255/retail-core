@@ -4,7 +4,7 @@ import { ProductStateIdentityServiceImpl } from '../../product-state/services/pr
 import { ProductStateInvariantsServiceImpl } from '../../product-state/services/product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateTransitionServiceImpl } from '../../product-state/services/product-state-transition/product-state-transition.implementation.service.js';
 import { ProductStateServiceImpl } from '../../product-state/services/product-state.implementation.service.js';
-import { ProductLifecycleErrorCode } from '../types/product-lifecycle-manager.types.js';
+import { ProductLifecycleErrorCode } from '../types/product-lifecycle-error-code.enum.js';
 import { ProductLifecycleActionsServiceImpl } from './product-lifecycle-actions/product-lifecycle-actions.implementation.service.js';
 import { ProductLifecycleInvariantsServiceImpl } from './product-lifecycle-invariants/product-lifecycle-invariants.implementation.service.js';
 import { ProductLifecycleTransitionServiceImpl } from './product-lifecycle-transition/product-lifecycle-transition.implementation.service.js';
