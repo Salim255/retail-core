@@ -1,5 +1,6 @@
 import { StockState } from '../../inventory-stock-state/types/stock-state.type.js';
 import { TransferResult } from '../types/transfer-result.type.js';
+import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 
 /** True for strings with at least one non-whitespace character. */
 export function isNonEmptyString(value: unknown): value is string {
@@ -18,15 +19,15 @@ export function buildTransferResult(
   source: StockState,
   destination: StockState,
 ): TransferResult {
-  return Object.freeze({
+  return deepFreeze({
     source,
     destination,
-    transfer: Object.freeze({
+    transfer: {
       transferId,
       productId: source.productId,
       sourceLocationId: source.locationId,
       destinationLocationId: destination.locationId,
       quantity,
-    }),
+    },
   });
 }

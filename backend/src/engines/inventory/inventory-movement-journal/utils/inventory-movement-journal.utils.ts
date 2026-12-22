@@ -1,5 +1,6 @@
 import { StockMovementEntryInput } from '../types/stock-movement-entry-input.type.js';
 import { StockMovementJournal } from '../types/stock-movement-journal.type.js';
+import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 
 /** True for strings with at least one non-whitespace character. */
 export function isNonEmptyString(value: unknown): value is string {
@@ -33,10 +34,10 @@ export function appendMovementEntry(
     sequenceNumber: journal.entries.length + 1,
     ...entry,
   });
-  return Object.freeze({
+  return deepFreeze({
     productId: journal.productId,
     locationId: journal.locationId,
     openingPhysicalQuantity: journal.openingPhysicalQuantity,
-    entries: Object.freeze([...journal.entries, newEntry]),
+    entries: [...journal.entries, newEntry],
   });
 }

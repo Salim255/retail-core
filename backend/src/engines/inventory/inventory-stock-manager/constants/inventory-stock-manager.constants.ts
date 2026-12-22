@@ -1,23 +1,22 @@
 import { StockChangeErrorCode } from '../types/stock-change-error-code.enum.js';
 import { StockChangeReason } from '../types/stock-change-reason.enum.js';
 import { StockChangeType } from '../types/stock-change-type.enum.js';
+import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 
 /** The reasons allowed for each type of stock change. */
 export const STOCK_CHANGE_REASONS_BY_TYPE: Readonly<
   Record<StockChangeType, readonly StockChangeReason[]>
-> = Object.freeze({
-  [StockChangeType.INCOMING]: Object.freeze([
+> = deepFreeze({
+  [StockChangeType.INCOMING]: [
     StockChangeReason.PURCHASE_RECEIPT,
     StockChangeReason.CUSTOMER_RETURN,
-  ]),
-  [StockChangeType.OUTGOING]: Object.freeze([
+  ],
+  [StockChangeType.OUTGOING]: [
     StockChangeReason.SALE,
     StockChangeReason.DAMAGE,
     StockChangeReason.LOSS,
-  ]),
-  [StockChangeType.ADJUSTMENT]: Object.freeze([
-    StockChangeReason.INVENTORY_COUNT,
-  ]),
+  ],
+  [StockChangeType.ADJUSTMENT]: [StockChangeReason.INVENTORY_COUNT],
 });
 
 export const STOCK_CHANGE_ERROR_MESSAGES: Readonly<

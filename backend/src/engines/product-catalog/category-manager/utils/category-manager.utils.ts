@@ -3,6 +3,7 @@ import { Category } from '../types/category.type.js';
 import { CategoryChangeResult } from '../types/category-change-result.type.js';
 import { CategoryManagedField } from '../types/category-managed-field.type.js';
 import { CategoryStatus } from '../types/category-status.type.js';
+import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 
 export function isNonBlankString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
@@ -76,10 +77,8 @@ export function buildCategoryChangeResult(
   after: Category,
   fields: readonly CategoryManagedField[],
 ): CategoryChangeResult {
-  return Object.freeze({
+  return deepFreeze({
     category: after,
-    changedFields: Object.freeze(
-      fields.filter((field) => before[field] !== after[field]),
-    ),
+    changedFields: fields.filter((field) => before[field] !== after[field]),
   });
 }

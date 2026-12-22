@@ -2,13 +2,14 @@ import { ProductStatus } from '../../product-state/types/product-status.type.js'
 import { ProductLifecycleAction } from '../types/product-lifecycle-action.type.js';
 import { ProductLifecycleErrorCode } from '../types/product-lifecycle-error-code.enum.js';
 import { ProductLifecycleRule } from '../types/product-lifecycle-rule.type.js';
+import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 
 /** A frozen rule: the statuses an action starts from and where it leads. */
 function lifecycleRule(
   from: ProductStatus[],
   to: ProductStatus,
 ): ProductLifecycleRule {
-  return Object.freeze({ from: Object.freeze(from), to });
+  return deepFreeze({ from, to });
 }
 
 /**

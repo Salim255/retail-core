@@ -1,5 +1,6 @@
 import { SaleStateErrorCode } from '../types/sale-state-error-code.enum.js';
 import { SaleStatus } from '../types/sale-status.type.js';
+import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 
 export const SALE_STATUSES: readonly SaleStatus[] = Object.freeze([
   'OPEN',
@@ -32,15 +33,11 @@ export const MINOR_UNITS_PER_MAJOR_UNIT = 100;
  */
 export const ALLOWED_SALE_STATUS_TRANSITIONS: Readonly<
   Record<SaleStatus, readonly SaleStatus[]>
-> = Object.freeze({
-  OPEN: Object.freeze(['PENDING_PAYMENT', 'CANCELLED'] as SaleStatus[]),
-  PENDING_PAYMENT: Object.freeze([
-    'OPEN',
-    'COMPLETED',
-    'CANCELLED',
-  ] as SaleStatus[]),
-  COMPLETED: Object.freeze([] as SaleStatus[]),
-  CANCELLED: Object.freeze([] as SaleStatus[]),
+> = deepFreeze({
+  OPEN: ['PENDING_PAYMENT', 'CANCELLED'] as SaleStatus[],
+  PENDING_PAYMENT: ['OPEN', 'COMPLETED', 'CANCELLED'] as SaleStatus[],
+  COMPLETED: [] as SaleStatus[],
+  CANCELLED: [] as SaleStatus[],
 });
 
 /** Statuses in which items may still change. */

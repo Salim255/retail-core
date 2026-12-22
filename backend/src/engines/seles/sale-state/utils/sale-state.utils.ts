@@ -5,6 +5,7 @@ import {
 } from '../constants/sale-state.constants.js';
 import { SaleItemState } from '../types/sale-item-state.type.js';
 import { SaleStatus } from '../types/sale-status.type.js';
+import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 
 /** True for strings with at least one non-whitespace character. */
 export function isNonBlankString(value: unknown): value is string {
@@ -87,5 +88,5 @@ export function areSaleItemsEqual(
 export function freezeSaleItems(
   items: readonly SaleItemState[],
 ): readonly SaleItemState[] {
-  return Object.freeze(items.map((item) => Object.freeze(copySaleItem(item))));
+  return deepFreeze(items.map((item) => copySaleItem(item)));
 }

@@ -2,6 +2,7 @@ import { ProductState } from '../../product-state/types/product-state.type.js';
 import { ProposedProductState } from '../../product-state/types/proposed-product-state.type.js';
 import { ProductManagedField } from '../types/product-managed-field.type.js';
 import { ProductUpdateResult } from '../types/product-update-result.type.js';
+import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 
 /** The fields of a request that are present (not undefined), in field order. */
 export function getRequestedFields<F extends ProductManagedField>(
@@ -33,10 +34,10 @@ export function buildProductUpdateResult(
   after: ProductState,
   requestedFields: readonly ProductManagedField[],
 ): ProductUpdateResult {
-  return Object.freeze({
+  return deepFreeze({
     state: after,
-    changedFields: Object.freeze(
-      requestedFields.filter((field) => before[field] !== after[field]),
+    changedFields: requestedFields.filter(
+      (field) => before[field] !== after[field],
     ),
   });
 }

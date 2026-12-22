@@ -7,6 +7,7 @@ import {
 } from '../../utils/sale-state.utils.js';
 import { SaleStateInvariantsService } from '../sale-state-invariants/sale-state-invariants.interface.service.js';
 import { SaleStateTotalsService } from './sale-state-totals.interface.service.js';
+import { deepFreeze } from '../../../../../shared/utils/deep-freeze.utils.js';
 
 export class SaleStateTotalsServiceImpl extends SaleStateTotalsService {
   constructor(private readonly invariants: SaleStateInvariantsService) {
@@ -15,13 +16,11 @@ export class SaleStateTotalsServiceImpl extends SaleStateTotalsService {
 
   calculateSaleItemTotals(state: SaleState): readonly SaleItemTotal[] {
     this.invariants.validateSaleState(state);
-    return Object.freeze(
-      state.items.map((item) =>
-        Object.freeze({
-          ...copySaleItem(item),
-          itemTotal: fromMinorUnits(calculateItemTotalInMinorUnits(item)),
-        }),
-      ),
+    return deepFreeze(
+      state.items.map((item) => ({
+        ...copySaleItem(item),
+        itemTotal: fromMinorUnits(calculateItemTotalInMinorUnits(item)),
+      })),
     );
   }
 

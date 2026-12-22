@@ -2,6 +2,7 @@ import { ProductCapabilities } from '../types/product-capabilities.type.js';
 import { ProductStateErrorCode } from '../types/product-state-error-code.enum.js';
 import { ProductStatus } from '../types/product-status.type.js';
 import { ProductUnit } from '../types/product-unit.type.js';
+import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 
 /** Every product status, in lifecycle order. */
 export const PRODUCT_STATUSES: readonly ProductStatus[] = Object.freeze([
@@ -42,11 +43,11 @@ export const MAX_PRODUCT_DESCRIPTION_LENGTH = 2000;
 /** Status changes the lifecycle allows (staying in the same status is always allowed). */
 export const ALLOWED_PRODUCT_STATUS_TRANSITIONS: Readonly<
   Record<ProductStatus, readonly ProductStatus[]>
-> = Object.freeze({
-  DRAFT: Object.freeze<ProductStatus[]>(['ACTIVE', 'ARCHIVED']),
-  ACTIVE: Object.freeze<ProductStatus[]>(['INACTIVE', 'ARCHIVED']),
-  INACTIVE: Object.freeze<ProductStatus[]>(['ACTIVE', 'ARCHIVED']),
-  ARCHIVED: Object.freeze<ProductStatus[]>([]),
+> = deepFreeze({
+  DRAFT: ['ACTIVE', 'ARCHIVED'],
+  ACTIVE: ['INACTIVE', 'ARCHIVED'],
+  INACTIVE: ['ACTIVE', 'ARCHIVED'],
+  ARCHIVED: [],
 });
 
 /** The statuses in which the SKU may still change. */
@@ -57,27 +58,27 @@ export const SKU_EDITABLE_STATUSES: readonly ProductStatus[] = Object.freeze([
 /** What the business may do with a product in each status. */
 export const PRODUCT_CAPABILITIES_BY_STATUS: Readonly<
   Record<ProductStatus, ProductCapabilities>
-> = Object.freeze({
-  DRAFT: Object.freeze({
+> = deepFreeze({
+  DRAFT: {
     canBeStocked: false,
     canBeSold: false,
     canBePurchased: false,
-  }),
-  ACTIVE: Object.freeze({
+  },
+  ACTIVE: {
     canBeStocked: true,
     canBeSold: true,
     canBePurchased: true,
-  }),
-  INACTIVE: Object.freeze({
+  },
+  INACTIVE: {
     canBeStocked: true,
     canBeSold: false,
     canBePurchased: false,
-  }),
-  ARCHIVED: Object.freeze({
+  },
+  ARCHIVED: {
     canBeStocked: false,
     canBeSold: false,
     canBePurchased: false,
-  }),
+  },
 });
 
 export const PRODUCT_STATE_ERROR_MESSAGES: Readonly<
