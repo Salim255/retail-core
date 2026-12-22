@@ -1,4 +1,7 @@
-import { INITIAL_PRODUCT_STATUS } from '../../constants/product-state.constants.js';
+import {
+  DEFAULT_PRODUCT_UNIT,
+  INITIAL_PRODUCT_STATUS,
+} from '../../constants/product-state.constants.js';
 import {
   NewProductDefinition,
   ProductState,
@@ -15,8 +18,13 @@ export class ProductStateCreationServiceImpl extends ProductStateCreationService
     const state: ProductState = {
       productId: definition?.productId,
       sku: definition?.sku,
+      barcode: definition?.barcode ?? null,
       name: definition?.name,
       description: definition?.description ?? '',
+      categoryId: definition?.categoryId ?? null,
+      unitOfMeasure: definition?.unitOfMeasure ?? DEFAULT_PRODUCT_UNIT,
+      sellingPrice: definition?.sellingPrice,
+      currency: definition?.currency,
       status: INITIAL_PRODUCT_STATUS,
     };
     this.invariants.validateProductState(state);

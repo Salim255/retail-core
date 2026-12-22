@@ -1,4 +1,6 @@
 import {
+  BARCODE_PATTERN,
+  CURRENCY_PATTERN,
   MAX_PRODUCT_DESCRIPTION_LENGTH,
   MAX_PRODUCT_NAME_LENGTH,
   SKU_PATTERN,
@@ -11,6 +13,8 @@ import {
 import {
   isNonBlankString,
   isProductStatus,
+  isProductUnit,
+  isValidSellingPrice,
 } from '../../utils/product-state.utils.js';
 import { ProductStateInvariantsService } from './product-state-invariants.interface.service.js';
 
@@ -22,8 +26,14 @@ export class ProductStateInvariantsServiceImpl extends ProductStateInvariantsSer
     if (!isNonBlankString(state.productId)) {
       this.fail(ProductStateErrorCode.INVALID_PRODUCT_ID);
     }
-    if (typeof state.sku !== 'string' || !SKU_PATTERN.test(state.sku)) {
+    if (!this.matches(state.sku, SKU_PATTERN)) {
       this.fail(ProductStateErrorCode.INVALID_SKU);
+    }
+    if (
+      state.barcode !== null &&
+      !this.matches(state.barcode, BARCODE_PATTERN)
+    ) {
+      this.fail(ProductStateErrorCode.INVALID_BARCODE);
     }
     if (
       !isNonBlankString(state.name) ||
@@ -38,9 +48,25 @@ export class ProductStateInvariantsServiceImpl extends ProductStateInvariantsSer
     ) {
       this.fail(ProductStateErrorCode.INVALID_DESCRIPTION);
     }
+    if (state.categoryId !== null && !isNonBlankString(state.categoryId)) {
+      this.fail(ProductStateErrorCode.INVALID_CATEGORY_ID);
+    }
+    if (!isProductUnit(state.unitOfMeasure)) {
+      this.fail(ProductStateErrorCode.INVALID_UNIT_OF_MEASURE);
+    }
+    if (!isValidSellingPrice(state.sellingPrice)) {
+      this.fail(ProductStateErrorCode.INVALID_SELLING_PRICE);
+    }
+    if (!this.matches(state.currency, CURRENCY_PATTERN)) {
+      this.fail(ProductStateErrorCode.INVALID_CURRENCY);
+    }
     if (!isProductStatus(state.status)) {
       this.fail(ProductStateErrorCode.INVALID_STATUS);
     }
+  }
+
+  private matches(value: unknown, pattern: RegExp): boolean {
+    return typeof value === 'string' && pattern.test(value);
   }
 
   private fail(code: ProductStateErrorCode): never {

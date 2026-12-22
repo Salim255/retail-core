@@ -12,7 +12,8 @@ import {
 export abstract class ProductStateCreationService {
   /**
    * Creates a new validated, immutable DRAFT product state.
-   * Description defaults to an empty string.
+   * Defaults: barcode null, description '', categoryId null,
+   * unitOfMeasure PIECE.
    * @throws InvalidProductStateError if the definition is invalid.
    */
   abstract createProductState(definition: NewProductDefinition): ProductState;

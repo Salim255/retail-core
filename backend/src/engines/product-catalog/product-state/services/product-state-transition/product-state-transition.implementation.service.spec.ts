@@ -16,81 +16,73 @@ describe('ProductStateTransitionServiceImpl', () => {
     Object.freeze({
       productId: 'PRODUCT-1',
       sku: 'LAPTOP-15-PRO',
+      barcode: null,
       name: 'Laptop 15 Pro',
       description: '',
+      categoryId: null,
+      unitOfMeasure: 'PIECE',
+      sellingPrice: 1299.99,
+      currency: 'EUR',
       status,
     });
+  /** The current state's fields, with some changed. */
   const proposal = (
     current: ProductState,
     changes: Partial<ProposedProductState>,
-  ): ProposedProductState => ({
-    sku: current.sku,
-    name: current.name,
-    description: current.description,
-    status: current.status,
-    ...changes,
-  });
+  ): ProposedProductState => {
+    const { productId: _productId, ...fields } = current;
+    return { ...fields, ...changes };
+  };
+  const move = (from: ProductStatus, to: ProductStatus) => {
+    const current = productIn(from);
+    return () =>
+      transition.transitionProductState(
+        current,
+        proposal(current, { status: to }),
+      );
+  };
   const errorWith = (code: ProductStateErrorCode) =>
     expect.objectContaining({ code });
 
   describe('status lifecycle', () => {
-    it.each([
-      [ProductStatus.DRAFT, ProductStatus.ACTIVE],
-      [ProductStatus.ACTIVE, ProductStatus.DISCONTINUED],
-      [ProductStatus.DISCONTINUED, ProductStatus.ACTIVE],
-      [ProductStatus.ACTIVE, ProductStatus.ACTIVE],
+    it.each<[ProductStatus, ProductStatus]>([
+      ['DRAFT', 'ACTIVE'],
+      ['DRAFT', 'ARCHIVED'],
+      ['ACTIVE', 'INACTIVE'],
+      ['ACTIVE', 'ARCHIVED'],
+      ['INACTIVE', 'ACTIVE'],
+      ['INACTIVE', 'ARCHIVED'],
+      ['ACTIVE', 'ACTIVE'],
+      ['ARCHIVED', 'ARCHIVED'],
     ])('allows %s -> %s', (from, to) => {
-      const current = productIn(from);
-      expect(
-        transition.transitionProductState(
-          current,
-          proposal(current, { status: to }),
-        ).status,
-      ).toBe(to);
+      expect(move(from, to)().status).toBe(to);
     });
 
-    it.each([
-      [ProductStatus.DRAFT, ProductStatus.DISCONTINUED],
-      [ProductStatus.ACTIVE, ProductStatus.DRAFT],
-      [ProductStatus.DISCONTINUED, ProductStatus.DRAFT],
+    it.each<[ProductStatus, ProductStatus]>([
+      ['DRAFT', 'INACTIVE'],
+      ['ACTIVE', 'DRAFT'],
+      ['INACTIVE', 'DRAFT'],
+      ['ARCHIVED', 'DRAFT'],
+      ['ARCHIVED', 'ACTIVE'],
+      ['ARCHIVED', 'INACTIVE'],
     ])('rejects %s -> %s', (from, to) => {
-      const current = productIn(from);
-      expect(() =>
-        transition.transitionProductState(
-          current,
-          proposal(current, { status: to }),
-        ),
-      ).toThrow(errorWith(ProductStateErrorCode.STATUS_TRANSITION_NOT_ALLOWED));
+      expect(move(from, to)).toThrow(
+        errorWith(ProductStateErrorCode.STATUS_TRANSITION_NOT_ALLOWED),
+      );
     });
   });
 
   describe('SKU changes', () => {
-    it('allows changing the SKU while DRAFT', () => {
-      const current = productIn(ProductStatus.DRAFT);
-      expect(
-        transition.transitionProductState(
-          current,
-          proposal(current, { sku: 'LAPTOP-16-PRO' }),
-        ).sku,
-      ).toBe('LAPTOP-16-PRO');
-    });
-
-    it('allows changing the SKU in the same step as activation', () => {
-      const current = productIn(ProductStatus.DRAFT);
+    it('allows changing the SKU while DRAFT, also when activating', () => {
+      const current = productIn('DRAFT');
       const next = transition.transitionProductState(
         current,
-        proposal(current, {
-          sku: 'LAPTOP-16-PRO',
-          status: ProductStatus.ACTIVE,
-        }),
+        proposal(current, { sku: 'LAPTOP-16-PRO', status: 'ACTIVE' }),
       );
-      expect(next).toMatchObject({
-        sku: 'LAPTOP-16-PRO',
-        status: ProductStatus.ACTIVE,
-      });
+      expect(next).toMatchObject({ sku: 'LAPTOP-16-PRO', status: 'ACTIVE' });
     });
 
-    it.each([ProductStatus.ACTIVE, ProductStatus.DISCONTINUED])(
+    it.each<ProductStatus>(['ACTIVE', 'INACTIVE', 'ARCHIVED'])(
       'rejects changing the SKU while %s',
       (status) => {
         const current = productIn(status);
@@ -105,36 +97,35 @@ describe('ProductStateTransitionServiceImpl', () => {
   });
 
   describe('definition changes', () => {
-    it.each([
-      ProductStatus.DRAFT,
-      ProductStatus.ACTIVE,
-      ProductStatus.DISCONTINUED,
-    ])('allows renaming and re-describing while %s', (status) => {
-      const current = productIn(status);
-      const next = transition.transitionProductState(
-        current,
-        proposal(current, { name: 'Laptop 15 Pro Max', description: 'New' }),
-      );
-      expect(next).toMatchObject({
+    it('allows updating the other fields of an active product', () => {
+      const current = productIn('ACTIVE');
+      const changes = {
+        barcode: '4006381333931',
         name: 'Laptop 15 Pro Max',
-        description: 'New',
-      });
+        description: 'Updated',
+        categoryId: 'LAPTOPS',
+        sellingPrice: 1199,
+        currency: 'USD',
+      };
+      expect(
+        transition.transitionProductState(current, proposal(current, changes)),
+      ).toMatchObject(changes);
     });
 
     it('rejects a proposal that breaks an invariant', () => {
-      const current = productIn(ProductStatus.ACTIVE);
+      const current = productIn('ACTIVE');
       expect(() =>
         transition.transitionProductState(
           current,
-          proposal(current, { name: '' }),
+          proposal(current, { sellingPrice: -5 }),
         ),
-      ).toThrow(errorWith(ProductStateErrorCode.INVALID_NAME));
+      ).toThrow(errorWith(ProductStateErrorCode.INVALID_SELLING_PRICE));
     });
   });
 
   describe('identity and immutability', () => {
     it('keeps the product id, even if the proposal carries another one', () => {
-      const current = productIn(ProductStatus.DRAFT);
+      const current = productIn('DRAFT');
       const sneaky = {
         ...proposal(current, {}),
         productId: 'OTHER',
@@ -145,18 +136,14 @@ describe('ProductStateTransitionServiceImpl', () => {
     });
 
     it('returns a new frozen state and leaves the current one unchanged', () => {
-      const current = productIn(ProductStatus.DRAFT);
-      const next = transition.transitionProductState(
-        current,
-        proposal(current, { status: ProductStatus.ACTIVE }),
-      );
-      expect(next).not.toBe(current);
+      const current = productIn('DRAFT');
+      const next = move('DRAFT', 'ACTIVE')();
       expect(Object.isFrozen(next)).toBe(true);
-      expect(current.status).toBe(ProductStatus.DRAFT);
+      expect(current.status).toBe<ProductStatus>('DRAFT');
     });
 
     it('rejects a transition from an invalid current state', () => {
-      const invalid = { ...productIn(ProductStatus.ACTIVE), sku: 'bad' };
+      const invalid = { ...productIn('ACTIVE'), sku: 'bad' };
       expect(() =>
         transition.transitionProductState(invalid, proposal(invalid, {})),
       ).toThrow(InvalidProductStateError);

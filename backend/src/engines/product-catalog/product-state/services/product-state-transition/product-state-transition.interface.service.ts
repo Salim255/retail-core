@@ -12,7 +12,10 @@ import {
  * Transition rules, checked in this order after both states are validated:
  * - product id never changes (it is always taken from the current state)
  * - status may stay the same or follow the lifecycle:
- *   DRAFT -> ACTIVE, ACTIVE -> DISCONTINUED, DISCONTINUED -> ACTIVE
+ *   DRAFT -> ACTIVE | ARCHIVED
+ *   ACTIVE -> INACTIVE | ARCHIVED
+ *   INACTIVE -> ACTIVE | ARCHIVED
+ *   ARCHIVED is final
  * - SKU may only change while the current status is DRAFT
  */
 export abstract class ProductStateTransitionService {

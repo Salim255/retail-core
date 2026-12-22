@@ -13,15 +13,21 @@ describe('ProductStateCapabilitiesServiceImpl', () => {
   const productIn = (status: ProductStatus): ProductState => ({
     productId: 'PRODUCT-1',
     sku: 'LAPTOP-15-PRO',
+    barcode: null,
     name: 'Laptop 15 Pro',
     description: '',
+    categoryId: null,
+    unitOfMeasure: 'PIECE',
+    sellingPrice: 1299.99,
+    currency: 'EUR',
     status,
   });
 
-  it.each([
-    [ProductStatus.DRAFT, false, false, false],
-    [ProductStatus.ACTIVE, true, true, true],
-    [ProductStatus.DISCONTINUED, true, true, false],
+  it.each<[ProductStatus, boolean, boolean, boolean]>([
+    ['DRAFT', false, false, false],
+    ['ACTIVE', true, true, true],
+    ['INACTIVE', true, false, false],
+    ['ARCHIVED', false, false, false],
   ])(
     '%s -> stock %s, sell %s, purchase %s',
     (status, canBeStocked, canBeSold, canBePurchased) => {
@@ -39,14 +45,12 @@ describe('ProductStateCapabilitiesServiceImpl', () => {
 
   it('returns frozen capabilities', () => {
     expect(
-      Object.isFrozen(
-        capabilities.getProductCapabilities(productIn(ProductStatus.ACTIVE)),
-      ),
+      Object.isFrozen(capabilities.getProductCapabilities(productIn('ACTIVE'))),
     ).toBe(true);
   });
 
   it('rejects an invalid state', () => {
-    const invalid = { ...productIn(ProductStatus.ACTIVE), sku: 'bad sku' };
+    const invalid = { ...productIn('ACTIVE'), currency: 'euro' };
     expect(() => capabilities.canSellProduct(invalid)).toThrow(
       InvalidProductStateError,
     );

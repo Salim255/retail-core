@@ -7,11 +7,12 @@ import {
  * Product State Capabilities: answers what the business may do with a
  * product. Capabilities are derived from the status, never stored.
  *
- * | Status       | Stock | Sell | Purchase |
- * |--------------|-------|------|----------|
- * | DRAFT        | no    | no   | no       |
- * | ACTIVE       | yes   | yes  | yes      |
- * | DISCONTINUED | yes   | yes  | no       |
+ * | Status   | Stock | Sell | Purchase |
+ * |----------|-------|------|----------|
+ * | DRAFT    | no    | no   | no       |
+ * | ACTIVE   | yes   | yes  | yes      |
+ * | INACTIVE | yes   | no   | no       |
+ * | ARCHIVED | no    | no   | no       |
  *
  * Each operation validates the state first.
  */

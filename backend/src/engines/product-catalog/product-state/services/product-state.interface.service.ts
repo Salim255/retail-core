@@ -1,6 +1,7 @@
 import {
   NewProductDefinition,
   ProductCapabilities,
+  ProductIdentity,
   ProductState,
 } from '../types/product-state.types.js';
 
@@ -15,11 +16,13 @@ import {
  * sub-services, one folder each:
  * - product-state-invariants    enforces the product invariants
  * - product-state-creation      defines new products (always DRAFT)
+ * - product-state-identity      the permanent product identity
  * - product-state-capabilities  can it be stocked / sold / purchased?
  * - product-state-transition    internal: moves a state to a new definition
  *
- * Not responsible for: pricing, categories, storing or listing products,
- * generating ids, or inventory quantities (Inventory Engine).
+ * Not responsible for: managing categories, price history or promotions,
+ * storing or listing products, generating ids, or inventory quantities
+ * (Inventory Engine).
  *
  * Every operation is synchronous, deterministic and framework-independent.
  * Invalid input is rejected with an InvalidProductStateError.
@@ -31,6 +34,9 @@ export abstract class ProductStateService {
 
   /** @see ProductStateInvariantsService.validateProductState */
   abstract validateProductState(state: ProductState): void;
+
+  /** @see ProductStateIdentityService.getProductIdentity */
+  abstract getProductIdentity(state: ProductState): ProductIdentity;
 
   /** @see ProductStateCapabilitiesService.getProductCapabilities */
   abstract getProductCapabilities(state: ProductState): ProductCapabilities;

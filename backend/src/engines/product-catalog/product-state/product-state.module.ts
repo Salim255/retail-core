@@ -3,6 +3,8 @@ import { ProductStateCapabilitiesServiceImpl } from './services/product-state-ca
 import { ProductStateCapabilitiesService } from './services/product-state-capabilities/product-state-capabilities.interface.service.js';
 import { ProductStateCreationServiceImpl } from './services/product-state-creation/product-state-creation.implementation.service.js';
 import { ProductStateCreationService } from './services/product-state-creation/product-state-creation.interface.service.js';
+import { ProductStateIdentityServiceImpl } from './services/product-state-identity/product-state-identity.implementation.service.js';
+import { ProductStateIdentityService } from './services/product-state-identity/product-state-identity.interface.service.js';
 import { ProductStateInvariantsServiceImpl } from './services/product-state-invariants/product-state-invariants.implementation.service.js';
 import { ProductStateInvariantsService } from './services/product-state-invariants/product-state-invariants.interface.service.js';
 import { ProductStateTransitionServiceImpl } from './services/product-state-transition/product-state-transition.implementation.service.js';
@@ -30,6 +32,12 @@ import { ProductStateService } from './services/product-state.interface.service.
       inject: [ProductStateInvariantsService],
     },
     {
+      provide: ProductStateIdentityService,
+      useFactory: (invariants: ProductStateInvariantsService) =>
+        new ProductStateIdentityServiceImpl(invariants),
+      inject: [ProductStateInvariantsService],
+    },
+    {
       provide: ProductStateCapabilitiesService,
       useFactory: (invariants: ProductStateInvariantsService) =>
         new ProductStateCapabilitiesServiceImpl(invariants),
@@ -46,11 +54,19 @@ import { ProductStateService } from './services/product-state.interface.service.
       useFactory: (
         invariants: ProductStateInvariantsService,
         creation: ProductStateCreationService,
+        identity: ProductStateIdentityService,
         capabilities: ProductStateCapabilitiesService,
-      ) => new ProductStateServiceImpl(invariants, creation, capabilities),
+      ) =>
+        new ProductStateServiceImpl(
+          invariants,
+          creation,
+          identity,
+          capabilities,
+        ),
       inject: [
         ProductStateInvariantsService,
         ProductStateCreationService,
+        ProductStateIdentityService,
         ProductStateCapabilitiesService,
       ],
     },

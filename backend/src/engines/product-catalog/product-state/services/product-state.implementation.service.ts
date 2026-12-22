@@ -1,10 +1,12 @@
 import {
   NewProductDefinition,
   ProductCapabilities,
+  ProductIdentity,
   ProductState,
 } from '../types/product-state.types.js';
 import { ProductStateCapabilitiesService } from './product-state-capabilities/product-state-capabilities.interface.service.js';
 import { ProductStateCreationService } from './product-state-creation/product-state-creation.interface.service.js';
+import { ProductStateIdentityService } from './product-state-identity/product-state-identity.interface.service.js';
 import { ProductStateInvariantsService } from './product-state-invariants/product-state-invariants.interface.service.js';
 import { ProductStateService } from './product-state.interface.service.js';
 
@@ -13,6 +15,7 @@ export class ProductStateServiceImpl extends ProductStateService {
   constructor(
     private readonly invariants: ProductStateInvariantsService,
     private readonly creation: ProductStateCreationService,
+    private readonly identity: ProductStateIdentityService,
     private readonly capabilities: ProductStateCapabilitiesService,
   ) {
     super();
@@ -24,6 +27,10 @@ export class ProductStateServiceImpl extends ProductStateService {
 
   validateProductState(state: ProductState): void {
     this.invariants.validateProductState(state);
+  }
+
+  getProductIdentity(state: ProductState): ProductIdentity {
+    return this.identity.getProductIdentity(state);
   }
 
   getProductCapabilities(state: ProductState): ProductCapabilities {

@@ -24,8 +24,13 @@ export class ProductStateTransitionServiceImpl extends ProductStateTransitionSer
     const next: ProductState = {
       productId: current.productId,
       sku: proposed?.sku,
+      barcode: proposed?.barcode,
       name: proposed?.name,
       description: proposed?.description,
+      categoryId: proposed?.categoryId,
+      unitOfMeasure: proposed?.unitOfMeasure,
+      sellingPrice: proposed?.sellingPrice,
+      currency: proposed?.currency,
       status: proposed?.status,
     };
     this.invariants.validateProductState(next);
