@@ -1,0 +1,28 @@
+import { ProposedSaleState, SaleState } from '../../types/sale-state.types.js';
+
+/**
+ * Sale State Transition: the only way to move a sale to a new state. It
+ * guarantees the result is valid and the change itself is allowed.
+ *
+ * Transition rules:
+ * - saleId, locationId and cashierId never change (always kept from the
+ *   current state)
+ * - the currency never changes
+ * - status follows ALLOWED_SALE_STATUS_TRANSITIONS: OPEN -> COMPLETED or
+ *   CANCELLED; COMPLETED and CANCELLED are final
+ * - items change only while the sale is OPEN
+ *
+ * Internal to the sales engine: used by the sale operation components,
+ * which decide what changes and why.
+ */
+export abstract class SaleStateTransitionService {
+  /**
+   * Validates the current state, then returns the proposed one as a new,
+   * immutable state.
+   * @throws InvalidSaleStateError naming the first violated rule.
+   */
+  abstract transitionSaleState(
+    current: SaleState,
+    proposed: ProposedSaleState,
+  ): SaleState;
+}

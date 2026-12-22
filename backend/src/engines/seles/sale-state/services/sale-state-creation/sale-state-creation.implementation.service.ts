@@ -1,0 +1,31 @@
+import { INITIAL_SALE_STATUS } from '../../constants/sale-state.constants.js';
+import { InvalidSaleStateError } from '../../errors/sale-state.errors.js';
+import {
+  NewSaleDefinition,
+  SaleState,
+  SaleStateErrorCode,
+} from '../../types/sale-state.types.js';
+import { SaleStateInvariantsService } from '../sale-state-invariants/sale-state-invariants.interface.service.js';
+import { SaleStateCreationService } from './sale-state-creation.interface.service.js';
+
+export class SaleStateCreationServiceImpl extends SaleStateCreationService {
+  constructor(private readonly invariants: SaleStateInvariantsService) {
+    super();
+  }
+
+  createSaleState(definition: NewSaleDefinition): SaleState {
+    if (typeof definition !== 'object' || definition === null) {
+      throw new InvalidSaleStateError(SaleStateErrorCode.INVALID_SALE_STATE);
+    }
+    const state: SaleState = Object.freeze({
+      saleId: definition.saleId,
+      locationId: definition.locationId,
+      cashierId: definition.cashierId,
+      currency: definition.currency,
+      status: INITIAL_SALE_STATUS,
+      items: Object.freeze([]),
+    });
+    this.invariants.validateSaleState(state);
+    return state;
+  }
+}
