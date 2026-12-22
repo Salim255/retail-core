@@ -3,6 +3,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { InventoryAvailabilityModule } from './engines/inventory/inventory-availability/inventory-availability.module.js';
+import { InventoryReservationModule } from './engines/inventory/inventory-reservation/inventory-reservation.module.js';
 import { InventoryStockManagerModule } from './engines/inventory/inventory-stock-manager/inventory-stock-manager.module.js';
 import { InventoryStockStateModule } from './engines/inventory/inventory-stock-state/inventory-stock-state.module.js';
 
@@ -21,6 +22,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     InventoryStockStateModule,
     InventoryStockManagerModule,
     InventoryAvailabilityModule,
+    InventoryReservationModule,
   ],
   controllers: [AppController],
   providers: [AppService],
