@@ -1,10 +1,43 @@
+import { PaymentAmountInvariantsServiceImpl } from '../../../payment-amount-validator/services/payment-amount-invariants/payment-amount-invariants.implementation.service.js';
+import { PaymentAmountValidationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-validation/payment-amount-validation.implementation.service.js';
+import { PaymentAmountSufficiencyServiceImpl } from '../../../payment-amount-validator/services/payment-amount-sufficiency/payment-amount-sufficiency.implementation.service.js';
+import { PaymentAmountCashCalculationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-cash-calculation/payment-amount-cash-calculation.implementation.service.js';
+import { PaymentAmountCardValidationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-card-validation/payment-amount-card-validation.implementation.service.js';
+import { PaymentAmountConsistencyServiceImpl } from '../../../payment-amount-validator/services/payment-amount-consistency/payment-amount-consistency.implementation.service.js';
+import { PaymentAmountValidatorServiceImpl } from '../../../payment-amount-validator/services/payment-amount-validator.implementation.service.js';
 import { PaymentState } from '../../types/payment-state.type.js';
 import { PaymentStateErrorCode } from '../../types/payment-state-error-code.enum.js';
 import { PaymentStatus } from '../../types/payment-status.type.js';
 import { PaymentStateInvariantsServiceImpl } from './payment-state-invariants.implementation.service.js';
 
 describe('PaymentStateInvariantsServiceImpl', () => {
-  const invariants = new PaymentStateInvariantsServiceImpl();
+  // Payment Amount Validator
+  const paymentAmountInvariants = new PaymentAmountInvariantsServiceImpl();
+  const paymentAmountValidation = new PaymentAmountValidationServiceImpl(
+    paymentAmountInvariants,
+  );
+  const paymentAmountValidator = new PaymentAmountValidatorServiceImpl(
+    paymentAmountValidation,
+    new PaymentAmountSufficiencyServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+    new PaymentAmountCashCalculationServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+    new PaymentAmountCardValidationServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+    new PaymentAmountConsistencyServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+  );
+  const invariants = new PaymentStateInvariantsServiceImpl(
+    paymentAmountValidator,
+  );
 
   /** PAY-001 for SAL-001 / CHK-001: EUR 12.10, cash, PENDING. */
   const pending: PaymentState = Object.freeze({

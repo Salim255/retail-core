@@ -1,11 +1,7 @@
 import { PAYMENT_METHOD_OUTCOMES } from '../constants/payment-method-handler.constants.js';
 import { PaymentMethodOutcome } from '../types/payment-method-outcome.type.js';
 
-export {
-  isNonBlankString,
-  isNonNegativeSafeInteger,
-  isPositiveSafeInteger,
-} from '../../payment-state/utils/payment-state.utils.js';
+export { isNonBlankString } from '../../payment-state/utils/payment-state.utils.js';
 
 export function isObject(value: unknown): value is object {
   return typeof value === 'object' && value !== null;
@@ -31,15 +27,4 @@ export function isKnownOutcome<T extends string>(
   value: unknown,
 ): value is T {
   return typeof value === 'string' && Object.hasOwn(table, value);
-}
-
-/**
- * Change due on a cash tender, in cents: C = T - R. A temporary home:
- * the Payment Amount Validator will own the reusable calculations.
- */
-export function calculateCashChange(
-  tenderedAmount: number,
-  requiredAmount: number,
-): number {
-  return tenderedAmount - requiredAmount;
 }

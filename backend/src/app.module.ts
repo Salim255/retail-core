@@ -14,6 +14,7 @@ import { SaleItemManagerModule } from './engines/seles/sale-item-manager/sale-it
 import { SalePricingCalculatorModule } from './engines/seles/sale-pricing-calculator/sale-pricing-calculator.module.js';
 import { SaleLifecycleManagerModule } from './engines/seles/sale-lifecycle-manager/sale-lifecycle-manager.module.js';
 import { CheckoutManagerModule } from './engines/seles/checkout-manager/checkout-manager.module.js';
+import { PaymentAmountValidatorModule } from './engines/payment/payment-amount-validator/payment-amount-validator.module.js';
 import { PaymentStateModule } from './engines/payment/payment-state/payment-state.module.js';
 import { PaymentManagerModule } from './engines/payment/payment-manager/payment-manager.module.js';
 import { PaymentMethodHandlerModule } from './engines/payment/payment-method-handler/payment-method-handler.module.js';
@@ -54,6 +55,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SalePricingCalculatorModule,
     SaleLifecycleManagerModule,
     CheckoutManagerModule,
+    PaymentAmountValidatorModule,
     PaymentStateModule,
     PaymentManagerModule,
     PaymentMethodHandlerModule,

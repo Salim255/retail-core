@@ -3,13 +3,10 @@ import {
   applyPaymentStateChanges,
   arePaymentStatesEqual,
   canReturnChange,
-  hasNoConfirmedAmounts,
   isChangeablePaymentField,
   isNonBlankString,
-  isNonNegativeSafeInteger,
   isPaymentMethod,
   isPaymentStatus,
-  isPositiveSafeInteger,
   isSupportedPaymentCurrency,
   isTerminalPaymentStatus,
 } from './payment-state.utils.js';
@@ -32,19 +29,6 @@ describe('payment state utils', () => {
     expect(isNonBlankString('PAY-001')).toBe(true);
     expect(isNonBlankString(' ')).toBe(false);
     expect(isNonBlankString(1)).toBe(false);
-  });
-
-  it.each<[unknown, boolean, boolean]>([
-    [1210, true, true],
-    [0, false, true],
-    [-1, false, false],
-    [0.5, false, false],
-    [Number.NaN, false, false],
-    [Number.POSITIVE_INFINITY, false, false],
-    [Number.MAX_SAFE_INTEGER + 1, false, false],
-  ])('%p: positive %p, non-negative %p', (value, positive, nonNegative) => {
-    expect(isPositiveSafeInteger(value)).toBe(positive);
-    expect(isNonNegativeSafeInteger(value)).toBe(nonNegative);
   });
 
   it('recognises methods, statuses and supported currencies', () => {
@@ -72,11 +56,6 @@ describe('payment state utils', () => {
   it('only cash returns change', () => {
     expect(canReturnChange('CASH')).toBe(true);
     expect(canReturnChange('CARD')).toBe(false);
-  });
-
-  it('hasNoConfirmedAmounts', () => {
-    expect(hasNoConfirmedAmounts(pending)).toBe(true);
-    expect(hasNoConfirmedAmounts({ ...pending, changeAmount: 1 })).toBe(false);
   });
 
   it('isChangeablePaymentField', () => {

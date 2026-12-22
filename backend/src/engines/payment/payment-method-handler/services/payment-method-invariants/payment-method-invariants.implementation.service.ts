@@ -1,7 +1,10 @@
+import { InvalidPaymentAmountError } from '../../../payment-amount-validator/errors/payment-amount-validator.errors.js';
+import { PaymentAmountValidatorService } from '../../../payment-amount-validator/services/payment-amount-validator.interface.service.js';
 import { PaymentStateService } from '../../../payment-state/services/payment-state.interface.service.js';
 import { PaymentMethod } from '../../../payment-state/types/payment-method.type.js';
 import { PaymentState } from '../../../payment-state/types/payment-state.type.js';
 import {
+  CARD_CHARGE_DISCREPANCY_REASONS,
   CARD_EVIDENCE_FIELDS,
   CARD_PAYMENT_COMMAND_FIELDS,
   CASH_EVIDENCE_FIELDS,
@@ -9,9 +12,8 @@ import {
   EXECUTABLE_PAYMENT_STATUS,
   HANDLED_PAYMENT_METHODS,
   PAYMENT_METHOD_INPUT_FIELDS,
+  RESULT_AMOUNT_ERROR_CODES,
   SUCCESSFUL_PAYMENT_METHOD_OUTCOME,
-  UNCONFIRMED_AMOUNT,
-  CARD_CHANGE_AMOUNT,
 } from '../../constants/payment-method-handler.constants.js';
 import { InvalidPaymentMethodHandlingError } from '../../errors/payment-method-handler.errors.js';
 import { CardExecutionEvidence } from '../../types/card-execution-evidence.type.js';
@@ -20,22 +22,24 @@ import { CashExecutionEvidence } from '../../types/cash-execution-evidence.type.
 import { CashPaymentCommand } from '../../types/cash-payment-command.type.js';
 import { PaymentMethodHandlerErrorCode } from '../../types/payment-method-handler-error-code.enum.js';
 import { PaymentMethodInput } from '../../types/payment-method-input.type.js';
+import { PaymentMethodResultReason } from '../../types/payment-method-result-reason.enum.js';
 import { PaymentMethodResult } from '../../types/payment-method-result.type.js';
 import {
   hasOnlyFields,
   isKnownOutcome,
   isNonBlankString,
-  isNonNegativeSafeInteger,
   isObject,
   isPaymentMethodOutcome,
-  isPositiveSafeInteger,
 } from '../../utils/payment-method-handler.utils.js';
 import { PaymentMethodInvariantsService } from './payment-method-invariants.interface.service.js';
 
 type ExecutionEvidence = CashExecutionEvidence | CardExecutionEvidence;
 
 export class PaymentMethodInvariantsServiceImpl extends PaymentMethodInvariantsService {
-  constructor(private readonly paymentState: PaymentStateService) {
+  constructor(
+    private readonly paymentState: PaymentStateService,
+    private readonly paymentAmounts: PaymentAmountValidatorService,
+  ) {
     super();
   }
 
@@ -115,7 +119,11 @@ export class PaymentMethodInvariantsServiceImpl extends PaymentMethodInvariantsS
   }
 
   validateTenderedAmount(tenderedAmount: number): void {
-    if (!isPositiveSafeInteger(tenderedAmount)) {
+    this.withHandlerCode(
+      PaymentMethodHandlerErrorCode.INVALID_TENDERED_AMOUNT,
+      () => this.paymentAmounts.validateMonetaryAmount(tenderedAmount),
+    );
+    if (tenderedAmount === 0) {
       this.fail(PaymentMethodHandlerErrorCode.INVALID_TENDERED_AMOUNT);
     }
   }
@@ -124,7 +132,12 @@ export class PaymentMethodInvariantsServiceImpl extends PaymentMethodInvariantsS
     payment: PaymentState,
     tenderedAmount: number,
   ): void {
-    if (tenderedAmount < payment.requiredAmount) {
+    if (
+      !this.paymentAmounts.hasSufficientAmount(
+        payment.requiredAmount,
+        tenderedAmount,
+      )
+    ) {
       this.fail(PaymentMethodHandlerErrorCode.INSUFFICIENT_TENDERED_AMOUNT);
     }
   }
@@ -174,9 +187,10 @@ export class PaymentMethodInvariantsServiceImpl extends PaymentMethodInvariantsS
   }
 
   validateConfirmedAmount(amount: number): void {
-    if (!isNonNegativeSafeInteger(amount)) {
-      this.fail(PaymentMethodHandlerErrorCode.INVALID_EVIDENCE_AMOUNT);
-    }
+    this.withHandlerCode(
+      PaymentMethodHandlerErrorCode.INVALID_EVIDENCE_AMOUNT,
+      () => this.paymentAmounts.validateMonetaryAmount(amount),
+    );
   }
 
   validateConfirmedCurrency(currency: string): void {
@@ -202,12 +216,27 @@ export class PaymentMethodInvariantsServiceImpl extends PaymentMethodInvariantsS
     return returnedChange === requiredChange;
   }
 
-  confirmsChargedCurrency(currency: string, payment: PaymentState): boolean {
-    return currency === payment.currency;
-  }
-
-  confirmsChargedAmount(chargedAmount: number, payment: PaymentState): boolean {
-    return chargedAmount === payment.requiredAmount;
+  findCardChargeDiscrepancy(
+    chargedAmount: number,
+    chargedCurrency: string,
+    payment: PaymentState,
+  ): PaymentMethodResultReason | null {
+    try {
+      this.paymentAmounts.validateCardPaymentAmount({
+        requiredAmount: payment.requiredAmount,
+        requiredCurrency: payment.currency,
+        chargedAmount,
+        chargedCurrency,
+      });
+      return null;
+    } catch (error) {
+      const reason =
+        error instanceof InvalidPaymentAmountError
+          ? CARD_CHARGE_DISCREPANCY_REASONS[error.code]
+          : undefined;
+      if (reason === undefined) throw error;
+      return reason;
+    }
   }
 
   // ---------- normalized result
@@ -233,43 +262,19 @@ export class PaymentMethodInvariantsServiceImpl extends PaymentMethodInvariantsS
     }
   }
 
-  validateResultAmounts(result: PaymentMethodResult): void {
-    if (
-      !isNonNegativeSafeInteger(result.receivedAmount) ||
-      !isNonNegativeSafeInteger(result.appliedAmount) ||
-      !isNonNegativeSafeInteger(result.changeAmount)
-    ) {
-      this.fail(PaymentMethodHandlerErrorCode.INVALID_RESULT_AMOUNT);
-    }
-  }
-
-  validateSuccessfulResultAmounts(result: PaymentMethodResult): void {
-    if (result.outcome !== SUCCESSFUL_PAYMENT_METHOD_OUTCOME) return;
-    if (
-      result.appliedAmount !== result.requiredAmount ||
-      result.receivedAmount !== result.appliedAmount + result.changeAmount
-    ) {
-      this.fail(PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS);
-    }
-  }
-
-  validateCardResultHasNoChange(result: PaymentMethodResult): void {
-    if (
-      result.method === 'CARD' &&
-      result.changeAmount !== CARD_CHANGE_AMOUNT
-    ) {
-      this.fail(PaymentMethodHandlerErrorCode.CARD_CHANGE_NOT_ALLOWED);
-    }
-  }
-
-  validateUnsuccessfulResultHasNoAmounts(result: PaymentMethodResult): void {
-    if (result.outcome === SUCCESSFUL_PAYMENT_METHOD_OUTCOME) return;
-    if (
-      result.receivedAmount !== UNCONFIRMED_AMOUNT ||
-      result.appliedAmount !== UNCONFIRMED_AMOUNT ||
-      result.changeAmount !== UNCONFIRMED_AMOUNT
-    ) {
-      this.fail(PaymentMethodHandlerErrorCode.UNCONFIRMED_RESULT_AMOUNT);
+  validateResultAmountConsistency(result: PaymentMethodResult): void {
+    try {
+      this.paymentAmounts.validatePaymentAmountConsistency({
+        method: result.method,
+        status: result.outcome,
+        requiredAmount: result.requiredAmount,
+        receivedAmount: result.receivedAmount,
+        appliedAmount: result.appliedAmount,
+        changeAmount: result.changeAmount,
+      });
+    } catch (error) {
+      if (!(error instanceof InvalidPaymentAmountError)) throw error;
+      this.fail(RESULT_AMOUNT_ERROR_CODES[error.code]);
     }
   }
 
@@ -280,6 +285,19 @@ export class PaymentMethodInvariantsServiceImpl extends PaymentMethodInvariantsS
         : isNonBlankString(result.reason);
     if (!valid) {
       this.fail(PaymentMethodHandlerErrorCode.INVALID_RESULT_REASON);
+    }
+  }
+
+  /** Runs a monetary check, reporting its failure with the given code. */
+  private withHandlerCode(
+    code: PaymentMethodHandlerErrorCode,
+    check: () => void,
+  ): void {
+    try {
+      check();
+    } catch (error) {
+      if (!(error instanceof InvalidPaymentAmountError)) throw error;
+      this.fail(code);
     }
   }
 

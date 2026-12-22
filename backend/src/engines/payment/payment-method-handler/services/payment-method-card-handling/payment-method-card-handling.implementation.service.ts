@@ -1,8 +1,7 @@
 import { PaymentState } from '../../../payment-state/types/payment-state.type.js';
-import { CARD_CHANGE_AMOUNT } from '../../constants/payment-method-handler.constants.js';
+import { CARD_CHANGE_AMOUNT } from '../../../payment-amount-validator/constants/payment-amount-validator.constants.js';
 import { CardExecutionEvidence } from '../../types/card-execution-evidence.type.js';
 import { CardPaymentCommand } from '../../types/card-payment-command.type.js';
-import { PaymentMethodResultReason } from '../../types/payment-method-result-reason.enum.js';
 import { PaymentMethodResult } from '../../types/payment-method-result.type.js';
 import { PaymentMethodInvariantsService } from '../payment-method-invariants/payment-method-invariants.interface.service.js';
 import { PaymentMethodResultNormalizationService } from '../payment-method-result-normalization/payment-method-result-normalization.interface.service.js';
@@ -71,19 +70,13 @@ export class PaymentMethodCardHandlingServiceImpl extends PaymentMethodCardHandl
     payment: PaymentState,
     evidence: Extract<CardExecutionEvidence, { outcome: 'APPROVED' }>,
   ): PaymentMethodResult {
-    if (!this.invariants.confirmsChargedCurrency(evidence.currency, payment)) {
-      return this.normalization.normalizeUncertain(
-        payment,
-        PaymentMethodResultReason.CARD_CHARGE_CURRENCY_MISMATCH,
-      );
-    }
-    if (
-      !this.invariants.confirmsChargedAmount(evidence.chargedAmount, payment)
-    ) {
-      return this.normalization.normalizeUncertain(
-        payment,
-        PaymentMethodResultReason.CARD_CHARGE_AMOUNT_MISMATCH,
-      );
+    const discrepancy = this.invariants.findCardChargeDiscrepancy(
+      evidence.chargedAmount,
+      evidence.currency,
+      payment,
+    );
+    if (discrepancy !== null) {
+      return this.normalization.normalizeUncertain(payment, discrepancy);
     }
     // CARD-05: the requested charge is the required amount.
     const requestedCharge = payment.requiredAmount;

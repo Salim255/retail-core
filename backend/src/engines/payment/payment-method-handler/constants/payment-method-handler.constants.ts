@@ -1,3 +1,4 @@
+import { PaymentAmountErrorCode } from '../../payment-amount-validator/types/payment-amount-error-code.enum.js';
 import { PaymentMethod } from '../../payment-state/types/payment-method.type.js';
 import { PaymentStatus } from '../../payment-state/types/payment-status.type.js';
 import { CardExecutionOutcome } from '../types/card-execution-outcome.type.js';
@@ -7,6 +8,7 @@ import { CashPaymentCommand } from '../types/cash-payment-command.type.js';
 import { PaymentMethodHandlerErrorCode } from '../types/payment-method-handler-error-code.enum.js';
 import { PaymentMethodInput } from '../types/payment-method-input.type.js';
 import { PaymentMethodOutcome } from '../types/payment-method-outcome.type.js';
+import { PaymentMethodResultReason } from '../types/payment-method-result-reason.enum.js';
 
 export const PAYMENT_METHOD_OUTCOMES: readonly PaymentMethodOutcome[] =
   Object.freeze(['SUCCEEDED', 'FAILED', 'UNCERTAIN']);
@@ -22,12 +24,6 @@ export const HANDLED_PAYMENT_METHODS: readonly PaymentMethod[] = Object.freeze([
   'CASH',
   'CARD',
 ]);
-
-/** Card payments never return change (CARD-08, PMH-09). */
-export const CARD_CHANGE_AMOUNT = 0;
-
-/** FAILED and UNCERTAIN results confirm no money (PMH-10). */
-export const UNCONFIRMED_AMOUNT = 0;
 
 export const PAYMENT_METHOD_INPUT_FIELDS: readonly (keyof PaymentMethodInput)[] =
   Object.freeze(['method', 'command', 'evidence']);
@@ -64,6 +60,68 @@ export const CARD_EVIDENCE_FIELDS: Readonly<
   ]),
   DECLINED: Object.freeze(['paymentId', 'outcome', 'reason']),
   UNKNOWN: Object.freeze(['paymentId', 'outcome', 'reason']),
+});
+
+/**
+ * Card charge discrepancies the Payment Amount Validator reports, and the
+ * reason the UNCERTAIN result records. Any other validator error is a
+ * genuine error, not a discrepancy.
+ */
+export const CARD_CHARGE_DISCREPANCY_REASONS: Readonly<
+  Partial<Record<PaymentAmountErrorCode, PaymentMethodResultReason>>
+> = Object.freeze({
+  [PaymentAmountErrorCode.PAYMENT_CURRENCY_MISMATCH]:
+    PaymentMethodResultReason.CARD_CHARGE_CURRENCY_MISMATCH,
+  [PaymentAmountErrorCode.PAYMENT_AMOUNT_MISMATCH]:
+    PaymentMethodResultReason.CARD_CHARGE_AMOUNT_MISMATCH,
+});
+
+/**
+ * How a Payment Amount Validator rule is reported for a normalized
+ * result (PMH-06..10). Codes that cannot arise from a result built from a
+ * valid payment fall back to the nearest result code.
+ */
+export const RESULT_AMOUNT_ERROR_CODES: Readonly<
+  Record<PaymentAmountErrorCode, PaymentMethodHandlerErrorCode>
+> = Object.freeze({
+  [PaymentAmountErrorCode.NON_NUMERIC_AMOUNT]:
+    PaymentMethodHandlerErrorCode.INVALID_RESULT_AMOUNT,
+  [PaymentAmountErrorCode.FRACTIONAL_AMOUNT]:
+    PaymentMethodHandlerErrorCode.INVALID_RESULT_AMOUNT,
+  [PaymentAmountErrorCode.UNSAFE_AMOUNT]:
+    PaymentMethodHandlerErrorCode.INVALID_RESULT_AMOUNT,
+  [PaymentAmountErrorCode.NEGATIVE_AMOUNT]:
+    PaymentMethodHandlerErrorCode.INVALID_RESULT_AMOUNT,
+  [PaymentAmountErrorCode.INVALID_REQUIRED_AMOUNT]:
+    PaymentMethodHandlerErrorCode.INVALID_RESULT_AMOUNT,
+  [PaymentAmountErrorCode.UNSUPPORTED_CURRENCY]:
+    PaymentMethodHandlerErrorCode.RESULT_PAYMENT_MISMATCH,
+  [PaymentAmountErrorCode.MONETARY_OVERFLOW]:
+    PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS,
+  [PaymentAmountErrorCode.INSUFFICIENT_PAYMENT_AMOUNT]:
+    PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS,
+  [PaymentAmountErrorCode.INVALID_CARD_AMOUNT_INPUT]:
+    PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS,
+  [PaymentAmountErrorCode.PAYMENT_CURRENCY_MISMATCH]:
+    PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS,
+  [PaymentAmountErrorCode.PAYMENT_AMOUNT_MISMATCH]:
+    PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS,
+  [PaymentAmountErrorCode.INVALID_CONSISTENCY_INPUT]:
+    PaymentMethodHandlerErrorCode.INVALID_RESULT_AMOUNT,
+  [PaymentAmountErrorCode.INVALID_PAYMENT_METHOD]:
+    PaymentMethodHandlerErrorCode.RESULT_PAYMENT_MISMATCH,
+  [PaymentAmountErrorCode.INVALID_PAYMENT_STATUS]:
+    PaymentMethodHandlerErrorCode.INVALID_RESULT_OUTCOME,
+  [PaymentAmountErrorCode.EXCESSIVE_APPLIED_AMOUNT]:
+    PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS,
+  [PaymentAmountErrorCode.INCONSISTENT_PAYMENT_AMOUNTS]:
+    PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS,
+  [PaymentAmountErrorCode.CARD_CHANGE_NOT_ALLOWED]:
+    PaymentMethodHandlerErrorCode.CARD_CHANGE_NOT_ALLOWED,
+  [PaymentAmountErrorCode.INCOMPLETE_PAYMENT_AMOUNT]:
+    PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS,
+  [PaymentAmountErrorCode.UNCONFIRMED_AMOUNTS_NOT_ALLOWED]:
+    PaymentMethodHandlerErrorCode.UNCONFIRMED_RESULT_AMOUNT,
 });
 
 export const PAYMENT_METHOD_HANDLER_ERROR_MESSAGES: Readonly<

@@ -15,16 +15,6 @@ export function isNonBlankString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-/** A whole number above 0 within the safe range; rejects NaN and Infinity. */
-export function isPositiveSafeInteger(value: unknown): value is number {
-  return Number.isSafeInteger(value) && (value as number) > 0;
-}
-
-/** A whole number of 0 or more within the safe range. */
-export function isNonNegativeSafeInteger(value: unknown): value is number {
-  return Number.isSafeInteger(value) && (value as number) >= 0;
-}
-
 export function isPaymentMethod(value: unknown): value is PaymentMethod {
   return PAYMENT_METHODS.includes(value as PaymentMethod);
 }
@@ -43,15 +33,6 @@ export function isTerminalPaymentStatus(status: PaymentStatus): boolean {
 
 export function canReturnChange(method: PaymentMethod): boolean {
   return CHANGE_GIVING_PAYMENT_METHODS.includes(method);
-}
-
-/** True if no money is confirmed: received, applied and change all 0. */
-export function hasNoConfirmedAmounts(state: PaymentState): boolean {
-  return (
-    state.receivedAmount === 0 &&
-    state.appliedAmount === 0 &&
-    state.changeAmount === 0
-  );
 }
 
 export function isChangeablePaymentField(

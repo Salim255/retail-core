@@ -28,8 +28,8 @@ import { PaymentMethodResult } from '../types/payment-method-result.type.js';
  * - payment-method-result-normalization   the common result
  *
  * The handler does not create payments, change their status, decide on
- * retries, complete purchases or own the reusable monetary calculations
- * (Payment Amount Validator). Every operation is synchronous,
+ * retries, complete purchases or own the monetary rules and calculations:
+ * it relies on the Payment Amount Validator for them. Every operation is synchronous,
  * deterministic and framework-independent.
  */
 export abstract class PaymentMethodHandlerService {

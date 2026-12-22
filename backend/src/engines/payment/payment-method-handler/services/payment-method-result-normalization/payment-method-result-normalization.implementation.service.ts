@@ -1,5 +1,5 @@
 import { PaymentState } from '../../../payment-state/types/payment-state.type.js';
-import { UNCONFIRMED_AMOUNT } from '../../constants/payment-method-handler.constants.js';
+import { UNCONFIRMED_AMOUNT } from '../../../payment-amount-validator/constants/payment-amount-validator.constants.js';
 import { PaymentMethodOutcome } from '../../types/payment-method-outcome.type.js';
 import { PaymentMethodResult } from '../../types/payment-method-result.type.js';
 import { PaymentMethodInvariantsService } from '../payment-method-invariants/payment-method-invariants.interface.service.js';
@@ -58,10 +58,7 @@ export class PaymentMethodResultNormalizationServiceImpl extends PaymentMethodRe
     });
     this.invariants.validateResultMatchesPayment(payment, result);
     this.invariants.validateResultOutcome(result);
-    this.invariants.validateResultAmounts(result);
-    this.invariants.validateSuccessfulResultAmounts(result);
-    this.invariants.validateCardResultHasNoChange(result);
-    this.invariants.validateUnsuccessfulResultHasNoAmounts(result);
+    this.invariants.validateResultAmountConsistency(result);
     this.invariants.validateResultReason(result);
     return result;
   }

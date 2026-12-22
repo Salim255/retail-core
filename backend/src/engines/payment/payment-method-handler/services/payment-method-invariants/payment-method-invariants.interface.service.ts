@@ -5,6 +5,7 @@ import { CardPaymentCommand } from '../../types/card-payment-command.type.js';
 import { CashExecutionEvidence } from '../../types/cash-execution-evidence.type.js';
 import { CashPaymentCommand } from '../../types/cash-payment-command.type.js';
 import { PaymentMethodInput } from '../../types/payment-method-input.type.js';
+import { PaymentMethodResultReason } from '../../types/payment-method-result-reason.enum.js';
 import { PaymentMethodResult } from '../../types/payment-method-result.type.js';
 
 /** Evidence of either method, as far as their shared fields go. */
@@ -21,9 +22,13 @@ type ExecutionEvidence = CashExecutionEvidence | CardExecutionEvidence;
  * becomes a success or a failure: it is UNCERTAIN, because money may
  * already have moved.
  *
+ * Every monetary rule (amount validity, sufficiency, card charge,
+ * result amount consistency) comes from the Payment Amount Validator; its
+ * errors are reported here with handler codes.
+ *
  * validate* methods throw InvalidPaymentMethodHandlingError naming the
- * violated rule, except where noted; confirms* methods answer a question
- * about the evidence and never throw.
+ * violated rule, except where noted; confirms* and find* methods answer a
+ * question about the evidence and never throw for a discrepancy.
  */
 export abstract class PaymentMethodInvariantsService {
   // ---------- method selection
@@ -133,17 +138,15 @@ export abstract class PaymentMethodInvariantsService {
     requiredChange: number,
   ): boolean;
 
-  /** CARD-06: the charge is in the payment currency. */
-  abstract confirmsChargedCurrency(
-    currency: string,
-    payment: PaymentState,
-  ): boolean;
-
-  /** CARD-05, CARD-07: the charge is exactly the required amount. */
-  abstract confirmsChargedAmount(
+  /**
+   * CARD-05..07: why an approved charge does not match the payment (a
+   * currency, then an amount discrepancy), or null if it matches exactly.
+   */
+  abstract findCardChargeDiscrepancy(
     chargedAmount: number,
+    chargedCurrency: string,
     payment: PaymentState,
-  ): boolean;
+  ): PaymentMethodResultReason | null;
 
   // ---------- normalized result
   /**
@@ -158,22 +161,13 @@ export abstract class PaymentMethodInvariantsService {
   /** The outcome is SUCCEEDED, FAILED or UNCERTAIN. */
   abstract validateResultOutcome(result: PaymentMethodResult): void;
 
-  /** PMH-06: every amount is a non-negative safe integer. */
-  abstract validateResultAmounts(result: PaymentMethodResult): void;
-
   /**
-   * PMH-07, PMH-08, CASH-10: a successful result applies the required
-   * amount and receives applied plus change.
+   * PMH-06..10, CASH-10, CARD-08: the result's amounts are consistent for
+   * its method and outcome (valid amounts; received = applied + change; a
+   * success applies the required amount; no card change; FAILED and
+   * UNCERTAIN confirm no money).
    */
-  abstract validateSuccessfulResultAmounts(result: PaymentMethodResult): void;
-
-  /** PMH-09, CARD-08: a card result returns no change. */
-  abstract validateCardResultHasNoChange(result: PaymentMethodResult): void;
-
-  /** PMH-10: a FAILED or UNCERTAIN result confirms no money. */
-  abstract validateUnsuccessfulResultHasNoAmounts(
-    result: PaymentMethodResult,
-  ): void;
+  abstract validateResultAmountConsistency(result: PaymentMethodResult): void;
 
   /** A successful result has a null reason; any other a non-blank one. */
   abstract validateResultReason(result: PaymentMethodResult): void;

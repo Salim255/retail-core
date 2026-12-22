@@ -13,7 +13,8 @@ import { PaymentMethodResult } from '../../types/payment-method-result.type.js';
  *   1210      2000      790     overpayment, change returned
  *   1210      1000      -       rejected before any cash is collected
  *
- * Calculating change proves nothing: the evidence must confirm that the
+ * The change comes from the Payment Amount Validator's cash breakdown.
+ * Calculating it proves nothing: the evidence must confirm that the
  * tender was received and the change returned.
  *
  * Rejection is not failure: a tender that does not cover the purchase is

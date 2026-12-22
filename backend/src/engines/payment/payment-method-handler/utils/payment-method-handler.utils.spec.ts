@@ -1,6 +1,5 @@
 import { CASH_EVIDENCE_FIELDS } from '../constants/payment-method-handler.constants.js';
 import {
-  calculateCashChange,
   hasOnlyFields,
   isKnownOutcome,
   isObject,
@@ -30,10 +29,5 @@ describe('payment method handler utils', () => {
     expect(isKnownOutcome(CASH_EVIDENCE_FIELDS, 'COMPLETED')).toBe(true);
     expect(isKnownOutcome(CASH_EVIDENCE_FIELDS, 'toString')).toBe(false);
     expect(isKnownOutcome(CASH_EVIDENCE_FIELDS, 7)).toBe(false);
-  });
-
-  it('calculateCashChange: C = T - R', () => {
-    expect(calculateCashChange(2000, 1210)).toBe(790);
-    expect(calculateCashChange(1210, 1210)).toBe(0);
   });
 });

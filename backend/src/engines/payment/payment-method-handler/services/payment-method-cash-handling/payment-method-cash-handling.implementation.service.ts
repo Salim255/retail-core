@@ -1,9 +1,9 @@
+import { PaymentAmountValidatorService } from '../../../payment-amount-validator/services/payment-amount-validator.interface.service.js';
 import { PaymentState } from '../../../payment-state/types/payment-state.type.js';
 import { CashExecutionEvidence } from '../../types/cash-execution-evidence.type.js';
 import { CashPaymentCommand } from '../../types/cash-payment-command.type.js';
 import { PaymentMethodResultReason } from '../../types/payment-method-result-reason.enum.js';
 import { PaymentMethodResult } from '../../types/payment-method-result.type.js';
-import { calculateCashChange } from '../../utils/payment-method-handler.utils.js';
 import { PaymentMethodInvariantsService } from '../payment-method-invariants/payment-method-invariants.interface.service.js';
 import { PaymentMethodResultNormalizationService } from '../payment-method-result-normalization/payment-method-result-normalization.interface.service.js';
 import { PaymentMethodCashHandlingService } from './payment-method-cash-handling.interface.service.js';
@@ -12,6 +12,7 @@ export class PaymentMethodCashHandlingServiceImpl extends PaymentMethodCashHandl
   constructor(
     private readonly invariants: PaymentMethodInvariantsService,
     private readonly normalization: PaymentMethodResultNormalizationService,
+    private readonly paymentAmounts: PaymentAmountValidatorService,
   ) {
     super();
   }
@@ -82,9 +83,9 @@ export class PaymentMethodCashHandlingServiceImpl extends PaymentMethodCashHandl
     command: CashPaymentCommand,
     evidence: Extract<CashExecutionEvidence, { outcome: 'COMPLETED' }>,
   ): PaymentMethodResult {
-    const requiredChange = calculateCashChange(
-      command.tenderedAmount,
+    const breakdown = this.paymentAmounts.calculateCashAmountBreakdown(
       payment.requiredAmount,
+      command.tenderedAmount,
     );
     if (
       !this.invariants.confirmsCashReceipt(
@@ -100,7 +101,7 @@ export class PaymentMethodCashHandlingServiceImpl extends PaymentMethodCashHandl
     if (
       !this.invariants.confirmsReturnedChange(
         evidence.returnedChange,
-        requiredChange,
+        breakdown.requiredChangeAmount,
       )
     ) {
       return this.normalization.normalizeUncertain(
@@ -109,9 +110,9 @@ export class PaymentMethodCashHandlingServiceImpl extends PaymentMethodCashHandl
       );
     }
     return this.normalization.normalizeSucceeded(payment, {
-      receivedAmount: command.tenderedAmount,
-      appliedAmount: payment.requiredAmount,
-      changeAmount: requiredChange,
+      receivedAmount: breakdown.tenderedAmount,
+      appliedAmount: breakdown.expectedAppliedAmount,
+      changeAmount: breakdown.requiredChangeAmount,
     });
   }
 }

@@ -1,3 +1,10 @@
+import { PaymentAmountInvariantsServiceImpl } from '../../../payment-amount-validator/services/payment-amount-invariants/payment-amount-invariants.implementation.service.js';
+import { PaymentAmountValidationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-validation/payment-amount-validation.implementation.service.js';
+import { PaymentAmountSufficiencyServiceImpl } from '../../../payment-amount-validator/services/payment-amount-sufficiency/payment-amount-sufficiency.implementation.service.js';
+import { PaymentAmountCashCalculationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-cash-calculation/payment-amount-cash-calculation.implementation.service.js';
+import { PaymentAmountCardValidationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-card-validation/payment-amount-card-validation.implementation.service.js';
+import { PaymentAmountConsistencyServiceImpl } from '../../../payment-amount-validator/services/payment-amount-consistency/payment-amount-consistency.implementation.service.js';
+import { PaymentAmountValidatorServiceImpl } from '../../../payment-amount-validator/services/payment-amount-validator.implementation.service.js';
 import { PaymentStateErrorCode } from '../../../payment-state/types/payment-state-error-code.enum.js';
 import { SaleItemState } from '../../../../seles/sale-state/types/sale-item-state.type.js';
 import { SaleState } from '../../../../seles/sale-state/types/sale-state.type.js';
@@ -33,6 +40,30 @@ import { PaymentAttemptValidationServiceImpl } from '../payment-attempt-validati
 import { PaymentCreationServiceImpl } from '../payment-creation/payment-creation.implementation.service.js';
 
 describe('PaymentCreationServiceImpl', () => {
+  // Payment Amount Validator
+  const paymentAmountInvariants = new PaymentAmountInvariantsServiceImpl();
+  const paymentAmountValidation = new PaymentAmountValidationServiceImpl(
+    paymentAmountInvariants,
+  );
+  const paymentAmountValidator = new PaymentAmountValidatorServiceImpl(
+    paymentAmountValidation,
+    new PaymentAmountSufficiencyServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+    new PaymentAmountCashCalculationServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+    new PaymentAmountCardValidationServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+    new PaymentAmountConsistencyServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+  );
   // Sale State
   const saleInvariants = new SaleStateInvariantsServiceImpl();
   const saleState = new SaleStateServiceImpl(
@@ -51,7 +82,9 @@ describe('PaymentCreationServiceImpl', () => {
     new SalePricingSummaryServiceImpl(pricingInvariants),
   );
   // Payment State
-  const paymentStateInvariants = new PaymentStateInvariantsServiceImpl();
+  const paymentStateInvariants = new PaymentStateInvariantsServiceImpl(
+    paymentAmountValidator,
+  );
   const paymentState = new PaymentStateServiceImpl(
     paymentStateInvariants,
     new PaymentStateCreationServiceImpl(paymentStateInvariants),

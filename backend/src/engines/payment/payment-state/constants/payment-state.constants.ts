@@ -1,3 +1,4 @@
+import { PaymentAmountErrorCode } from '../../payment-amount-validator/types/payment-amount-error-code.enum.js';
 import { PaymentMethod } from '../types/payment-method.type.js';
 import { PaymentState } from '../types/payment-state.type.js';
 import { PaymentStateChanges } from '../types/payment-state-changes.type.js';
@@ -102,4 +103,53 @@ export const PAYMENT_STATE_ERROR_MESSAGES: Readonly<
     'The required amount of a payment cannot change',
   [PaymentStateErrorCode.TERMINAL_PAYMENT_CHANGE_NOT_ALLOWED]:
     'A succeeded, failed or cancelled payment cannot change',
+});
+
+/**
+ * How a Payment Amount Validator rule is reported by Payment State.
+ * Field-level amount codes are reported per field before consistency is
+ * checked, so they cannot reach this table; they fall back to
+ * INVALID_PAYMENT_STATE.
+ */
+export const PAYMENT_AMOUNT_STATE_ERROR_CODES: Readonly<
+  Record<PaymentAmountErrorCode, PaymentStateErrorCode>
+> = Object.freeze({
+  [PaymentAmountErrorCode.NON_NUMERIC_AMOUNT]:
+    PaymentStateErrorCode.INVALID_PAYMENT_STATE,
+  [PaymentAmountErrorCode.FRACTIONAL_AMOUNT]:
+    PaymentStateErrorCode.INVALID_PAYMENT_STATE,
+  [PaymentAmountErrorCode.UNSAFE_AMOUNT]:
+    PaymentStateErrorCode.INVALID_PAYMENT_STATE,
+  [PaymentAmountErrorCode.NEGATIVE_AMOUNT]:
+    PaymentStateErrorCode.INVALID_PAYMENT_STATE,
+  [PaymentAmountErrorCode.INVALID_REQUIRED_AMOUNT]:
+    PaymentStateErrorCode.INVALID_REQUIRED_AMOUNT,
+  [PaymentAmountErrorCode.UNSUPPORTED_CURRENCY]:
+    PaymentStateErrorCode.UNSUPPORTED_CURRENCY,
+  [PaymentAmountErrorCode.MONETARY_OVERFLOW]:
+    PaymentStateErrorCode.RECEIVED_AMOUNT_MISMATCH,
+  [PaymentAmountErrorCode.INSUFFICIENT_PAYMENT_AMOUNT]:
+    PaymentStateErrorCode.INVALID_PAYMENT_STATE,
+  [PaymentAmountErrorCode.INVALID_CARD_AMOUNT_INPUT]:
+    PaymentStateErrorCode.INVALID_PAYMENT_STATE,
+  [PaymentAmountErrorCode.PAYMENT_CURRENCY_MISMATCH]:
+    PaymentStateErrorCode.INVALID_PAYMENT_STATE,
+  [PaymentAmountErrorCode.PAYMENT_AMOUNT_MISMATCH]:
+    PaymentStateErrorCode.CARD_AMOUNT_MISMATCH,
+  [PaymentAmountErrorCode.INVALID_CONSISTENCY_INPUT]:
+    PaymentStateErrorCode.INVALID_PAYMENT_STATE,
+  [PaymentAmountErrorCode.INVALID_PAYMENT_METHOD]:
+    PaymentStateErrorCode.INVALID_PAYMENT_METHOD,
+  [PaymentAmountErrorCode.INVALID_PAYMENT_STATUS]:
+    PaymentStateErrorCode.INVALID_PAYMENT_STATUS,
+  [PaymentAmountErrorCode.EXCESSIVE_APPLIED_AMOUNT]:
+    PaymentStateErrorCode.APPLIED_EXCEEDS_REQUIRED,
+  [PaymentAmountErrorCode.INCONSISTENT_PAYMENT_AMOUNTS]:
+    PaymentStateErrorCode.RECEIVED_AMOUNT_MISMATCH,
+  [PaymentAmountErrorCode.CARD_CHANGE_NOT_ALLOWED]:
+    PaymentStateErrorCode.CARD_CHANGE_NOT_ALLOWED,
+  [PaymentAmountErrorCode.INCOMPLETE_PAYMENT_AMOUNT]:
+    PaymentStateErrorCode.REQUIRED_AMOUNT_NOT_SATISFIED,
+  [PaymentAmountErrorCode.UNCONFIRMED_AMOUNTS_NOT_ALLOWED]:
+    PaymentStateErrorCode.UNCONFIRMED_AMOUNTS_NOT_ALLOWED,
 });

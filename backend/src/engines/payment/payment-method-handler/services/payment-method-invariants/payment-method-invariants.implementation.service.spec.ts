@@ -1,3 +1,10 @@
+import { PaymentAmountInvariantsServiceImpl } from '../../../payment-amount-validator/services/payment-amount-invariants/payment-amount-invariants.implementation.service.js';
+import { PaymentAmountValidationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-validation/payment-amount-validation.implementation.service.js';
+import { PaymentAmountSufficiencyServiceImpl } from '../../../payment-amount-validator/services/payment-amount-sufficiency/payment-amount-sufficiency.implementation.service.js';
+import { PaymentAmountCashCalculationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-cash-calculation/payment-amount-cash-calculation.implementation.service.js';
+import { PaymentAmountCardValidationServiceImpl } from '../../../payment-amount-validator/services/payment-amount-card-validation/payment-amount-card-validation.implementation.service.js';
+import { PaymentAmountConsistencyServiceImpl } from '../../../payment-amount-validator/services/payment-amount-consistency/payment-amount-consistency.implementation.service.js';
+import { PaymentAmountValidatorServiceImpl } from '../../../payment-amount-validator/services/payment-amount-validator.implementation.service.js';
 import { PaymentState } from '../../../payment-state/types/payment-state.type.js';
 import { PaymentMethod } from '../../../payment-state/types/payment-method.type.js';
 import { PaymentStatus } from '../../../payment-state/types/payment-status.type.js';
@@ -13,18 +20,48 @@ import { CardExecutionEvidence } from '../../types/card-execution-evidence.type.
 import { PaymentMethodInput } from '../../types/payment-method-input.type.js';
 import { PaymentMethodResult } from '../../types/payment-method-result.type.js';
 import { PaymentMethodHandlerErrorCode } from '../../types/payment-method-handler-error-code.enum.js';
+import { PaymentMethodResultReason } from '../../types/payment-method-result-reason.enum.js';
 import { PaymentMethodInvariantsServiceImpl } from '../payment-method-invariants/payment-method-invariants.implementation.service.js';
 
 describe('PaymentMethodInvariantsServiceImpl', () => {
+  // Payment Amount Validator
+  const paymentAmountInvariants = new PaymentAmountInvariantsServiceImpl();
+  const paymentAmountValidation = new PaymentAmountValidationServiceImpl(
+    paymentAmountInvariants,
+  );
+  const paymentAmountValidator = new PaymentAmountValidatorServiceImpl(
+    paymentAmountValidation,
+    new PaymentAmountSufficiencyServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+    new PaymentAmountCashCalculationServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+    new PaymentAmountCardValidationServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+    new PaymentAmountConsistencyServiceImpl(
+      paymentAmountInvariants,
+      paymentAmountValidation,
+    ),
+  );
   // Payment State
-  const paymentStateInvariants = new PaymentStateInvariantsServiceImpl();
+  const paymentStateInvariants = new PaymentStateInvariantsServiceImpl(
+    paymentAmountValidator,
+  );
   const paymentState = new PaymentStateServiceImpl(
     paymentStateInvariants,
     new PaymentStateCreationServiceImpl(paymentStateInvariants),
     new PaymentStateIdentityServiceImpl(paymentStateInvariants),
   );
   // Payment Method Handler
-  const invariants = new PaymentMethodInvariantsServiceImpl(paymentState);
+  const invariants = new PaymentMethodInvariantsServiceImpl(
+    paymentState,
+    paymentAmountValidator,
+  );
 
   const errorWith = (code: string) => expect.objectContaining({ code });
   /** Casts an invalid value past the type checker. */
@@ -366,17 +403,34 @@ describe('PaymentMethodInvariantsServiceImpl', () => {
         errorWith(PaymentMethodHandlerErrorCode.INVALID_EVIDENCE_REASON),
       );
     });
-    it('confirms receipt, change, currency and charge only on an exact match', () => {
+    it('confirms receipt and change only on an exact match', () => {
       expect(invariants.confirmsCashReceipt(2000, 2000)).toBe(true);
       expect(invariants.confirmsCashReceipt(1990, 2000)).toBe(false);
       expect(invariants.confirmsReturnedChange(790, 790)).toBe(true);
       expect(invariants.confirmsReturnedChange(800, 790)).toBe(false);
-      expect(invariants.confirmsChargedCurrency('EUR', cardPayment)).toBe(true);
-      expect(invariants.confirmsChargedCurrency('eur', cardPayment)).toBe(
-        false,
-      );
-      expect(invariants.confirmsChargedAmount(1210, cardPayment)).toBe(true);
-      expect(invariants.confirmsChargedAmount(1000, cardPayment)).toBe(false);
+    });
+    it('finds no discrepancy in an exact card charge', () => {
+      expect(
+        invariants.findCardChargeDiscrepancy(1210, 'EUR', cardPayment),
+      ).toBeNull();
+    });
+    it.each([1209, 1211, 2000, 0])(
+      'reports a charge of %s as an amount discrepancy',
+      (charged) => {
+        expect(
+          invariants.findCardChargeDiscrepancy(charged, 'EUR', cardPayment),
+        ).toBe(PaymentMethodResultReason.CARD_CHARGE_AMOUNT_MISMATCH);
+      },
+    );
+    it('reports another currency first, case-sensitively', () => {
+      expect(
+        invariants.findCardChargeDiscrepancy(1000, 'eur', cardPayment),
+      ).toBe(PaymentMethodResultReason.CARD_CHARGE_CURRENCY_MISMATCH);
+    });
+    it('lets a genuinely invalid charge through as an error', () => {
+      expect(() =>
+        invariants.findCardChargeDiscrepancy(-1, 'EUR', cardPayment),
+      ).toThrow(expect.objectContaining({ name: 'InvalidPaymentAmountError' }));
     });
   });
 
@@ -418,13 +472,30 @@ describe('PaymentMethodInvariantsServiceImpl', () => {
         errorWith(PaymentMethodHandlerErrorCode.INVALID_RESULT_OUTCOME),
       );
     });
-    it('PMH-06 rejects negative or fractional amounts', () => {
-      expect(() => invariants.validateResultAmounts(cashSuccess)).not.toThrow();
+    it('accepts consistent cash, card and unsuccessful results', () => {
       expect(() =>
-        invariants.validateResultAmounts({ ...cashSuccess, changeAmount: -1 }),
+        invariants.validateResultAmountConsistency(cashSuccess),
+      ).not.toThrow();
+      expect(() =>
+        invariants.validateResultAmountConsistency(
+          resultOf('CARD', { receivedAmount: 1210, appliedAmount: 1210 }),
+        ),
+      ).not.toThrow();
+      expect(() =>
+        invariants.validateResultAmountConsistency(
+          resultOf('CARD', { outcome: 'UNCERTAIN', reason: 'X' }),
+        ),
+      ).not.toThrow();
+    });
+    it('PMH-06 rejects negative or fractional amounts', () => {
+      expect(() =>
+        invariants.validateResultAmountConsistency({
+          ...cashSuccess,
+          changeAmount: -1,
+        }),
       ).toThrow(errorWith(PaymentMethodHandlerErrorCode.INVALID_RESULT_AMOUNT));
       expect(() =>
-        invariants.validateResultAmounts({
+        invariants.validateResultAmountConsistency({
           ...cashSuccess,
           receivedAmount: 0.5,
         }),
@@ -432,10 +503,7 @@ describe('PaymentMethodInvariantsServiceImpl', () => {
     });
     it('PMH-07 / PMH-08 rejects inconsistent successful amounts', () => {
       expect(() =>
-        invariants.validateSuccessfulResultAmounts(cashSuccess),
-      ).not.toThrow();
-      expect(() =>
-        invariants.validateSuccessfulResultAmounts({
+        invariants.validateResultAmountConsistency({
           ...cashSuccess,
           changeAmount: 700,
         }),
@@ -443,7 +511,7 @@ describe('PaymentMethodInvariantsServiceImpl', () => {
         errorWith(PaymentMethodHandlerErrorCode.INCONSISTENT_RESULT_AMOUNTS),
       );
       expect(() =>
-        invariants.validateSuccessfulResultAmounts({
+        invariants.validateResultAmountConsistency({
           ...cashSuccess,
           appliedAmount: 1000,
           changeAmount: 1000,
@@ -454,12 +522,7 @@ describe('PaymentMethodInvariantsServiceImpl', () => {
     });
     it('PMH-09 rejects change on a card result', () => {
       expect(() =>
-        invariants.validateCardResultHasNoChange(
-          resultOf('CARD', { receivedAmount: 1210, appliedAmount: 1210 }),
-        ),
-      ).not.toThrow();
-      expect(() =>
-        invariants.validateCardResultHasNoChange(
+        invariants.validateResultAmountConsistency(
           resultOf('CARD', {
             receivedAmount: 2000,
             appliedAmount: 1210,
@@ -474,13 +537,13 @@ describe('PaymentMethodInvariantsServiceImpl', () => {
       'PMH-10 rejects confirmed money on a %s result',
       (outcome) => {
         expect(() =>
-          invariants.validateUnsuccessfulResultHasNoAmounts(
-            resultOf('CASH', { outcome, reason: 'X' }),
-          ),
-        ).not.toThrow();
-        expect(() =>
-          invariants.validateUnsuccessfulResultHasNoAmounts(
-            resultOf('CASH', { outcome, reason: 'X', receivedAmount: 2000 }),
+          invariants.validateResultAmountConsistency(
+            resultOf('CASH', {
+              outcome,
+              reason: 'X',
+              receivedAmount: 1210,
+              appliedAmount: 1210,
+            }),
           ),
         ).toThrow(
           errorWith(PaymentMethodHandlerErrorCode.UNCONFIRMED_RESULT_AMOUNT),

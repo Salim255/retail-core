@@ -12,7 +12,8 @@ import { PaymentState } from '../../types/payment-state.type.js';
  * - PS-07 currency is supported (SUPPORTED_PAYMENT_CURRENCIES)
  * - PS-16 status is recognised
  *
- * Monetary (whole minor units):
+ * Monetary (whole minor units), checked by the Payment Amount Validator,
+ * the single source of monetary rules, and reported with these codes:
  * - PS-08 required is a positive safe integer
  * - PS-10 received, PS-11 applied, PS-12 change are non-negative safe
  *   integers (rejects fractions, NaN, Infinity, unsafe values)
@@ -20,7 +21,7 @@ import { PaymentState } from '../../types/payment-state.type.js';
  * - PS-14 received = applied + change
  * - PS-15 a card payment has no change
  *
- * Status:
+ * Status (also through the Payment Amount Validator):
  * - PS-18 a SUCCEEDED card payment received exactly the required amount
  * - PS-17 a SUCCEEDED payment applied the entire required amount
  * - PS-19 any other status has no confirmed amounts (received, applied

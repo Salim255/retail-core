@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { PaymentAmountValidatorModule } from '../payment-amount-validator/payment-amount-validator.module.js';
+import { PaymentAmountValidatorService } from '../payment-amount-validator/services/payment-amount-validator.interface.service.js';
 import { PaymentStateModule } from '../payment-state/payment-state.module.js';
 import { PaymentStateService } from '../payment-state/services/payment-state.interface.service.js';
 import { PaymentMethodCardHandlingServiceImpl } from './services/payment-method-card-handling/payment-method-card-handling.implementation.service.js';
@@ -20,13 +22,15 @@ import { PaymentMethodSelectionService } from './services/payment-method-selecti
  * Only the public contract is exported.
  */
 @Module({
-  imports: [PaymentStateModule],
+  imports: [PaymentStateModule, PaymentAmountValidatorModule],
   providers: [
     {
       provide: PaymentMethodInvariantsService,
-      useFactory: (paymentState: PaymentStateService) =>
-        new PaymentMethodInvariantsServiceImpl(paymentState),
-      inject: [PaymentStateService],
+      useFactory: (
+        paymentState: PaymentStateService,
+        paymentAmounts: PaymentAmountValidatorService,
+      ) => new PaymentMethodInvariantsServiceImpl(paymentState, paymentAmounts),
+      inject: [PaymentStateService, PaymentAmountValidatorService],
     },
     {
       provide: PaymentMethodResultNormalizationService,
@@ -39,10 +43,17 @@ import { PaymentMethodSelectionService } from './services/payment-method-selecti
       useFactory: (
         invariants: PaymentMethodInvariantsService,
         normalization: PaymentMethodResultNormalizationService,
-      ) => new PaymentMethodCashHandlingServiceImpl(invariants, normalization),
+        paymentAmounts: PaymentAmountValidatorService,
+      ) =>
+        new PaymentMethodCashHandlingServiceImpl(
+          invariants,
+          normalization,
+          paymentAmounts,
+        ),
       inject: [
         PaymentMethodInvariantsService,
         PaymentMethodResultNormalizationService,
+        PaymentAmountValidatorService,
       ],
     },
     {

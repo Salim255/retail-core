@@ -15,6 +15,7 @@ import { PaymentMethodResult } from '../../types/payment-method-result.type.js';
  *   1210      1000     UNCERTAIN (money collected, wrong amount)
  *   1210      2000     UNCERTAIN
  *
+ * The Payment Amount Validator checks the charge against the obligation.
  * An approved charge for the wrong amount or currency is never FAILED:
  * money may already have been collected, so it stays unresolved.
  *
