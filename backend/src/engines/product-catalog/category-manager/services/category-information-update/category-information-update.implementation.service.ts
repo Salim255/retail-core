@@ -1,26 +1,26 @@
-import { CATEGORY_DETAIL_FIELDS } from '../../constants/category-manager.constants.js';
+import { CATEGORY_INFORMATION_FIELDS } from '../../constants/category-manager.constants.js';
 import {
   Category,
   CategoryChangeResult,
-  CategoryDetailsUpdate,
+  CategoryInformationUpdate,
 } from '../../types/category-manager.types.js';
 import { buildCategoryChangeResult } from '../../utils/category-manager.utils.js';
 import { CategoryInvariantsService } from '../category-invariants/category-invariants.interface.service.js';
-import { CategoryDetailsUpdateService } from './category-details-update.interface.service.js';
+import { CategoryInformationUpdateService } from './category-information-update.interface.service.js';
 
-export class CategoryDetailsUpdateServiceImpl extends CategoryDetailsUpdateService {
+export class CategoryInformationUpdateServiceImpl extends CategoryInformationUpdateService {
   constructor(private readonly invariants: CategoryInvariantsService) {
     super();
   }
 
-  /** Request -> modifiable -> new fields -> sibling name. */
-  updateCategoryDetails(
+  /** Request -> registered -> new fields -> sibling name. */
+  updateCategoryInformation(
     category: Category,
-    request: CategoryDetailsUpdate,
+    request: CategoryInformationUpdate,
     categories: readonly Category[],
   ): CategoryChangeResult {
-    this.invariants.validateCategoryDetailsUpdate(request);
-    this.invariants.validateCategoryIsModifiable(category, categories);
+    this.invariants.validateCategoryInformationUpdate(request);
+    this.invariants.validateCategoryIsRegistered(category, categories);
 
     const next: Category = Object.freeze({
       ...category,
@@ -29,6 +29,10 @@ export class CategoryDetailsUpdateServiceImpl extends CategoryDetailsUpdateServi
     });
     this.invariants.validateCategory(next);
     this.invariants.validateCategoryNameIsUniqueAmongSiblings(next, categories);
-    return buildCategoryChangeResult(category, next, CATEGORY_DETAIL_FIELDS);
+    return buildCategoryChangeResult(
+      category,
+      next,
+      CATEGORY_INFORMATION_FIELDS,
+    );
   }
 }

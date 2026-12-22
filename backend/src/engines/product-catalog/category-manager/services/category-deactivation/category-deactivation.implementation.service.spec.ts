@@ -4,10 +4,10 @@ import {
   CategoryStatus,
 } from '../../types/category-manager.types.js';
 import { CategoryInvariantsServiceImpl } from '../category-invariants/category-invariants.implementation.service.js';
-import { CategoryArchivalServiceImpl } from './category-archival.implementation.service.js';
+import { CategoryDeactivationServiceImpl } from './category-deactivation.implementation.service.js';
 
-describe('CategoryArchivalServiceImpl', () => {
-  const archival = new CategoryArchivalServiceImpl(
+describe('CategoryDeactivationServiceImpl', () => {
+  const deactivation = new CategoryDeactivationServiceImpl(
     new CategoryInvariantsServiceImpl(),
   );
   const category = (
@@ -28,8 +28,9 @@ describe('CategoryArchivalServiceImpl', () => {
   const laptops = category('LAPTOPS', 'Laptops', 'COMPUTERS');
   const phones = category('PHONES', 'Phones', 'ELECTRONICS');
   const clothing = category('CLOTHING', 'Clothing');
-  const furniture = category('FURNITURE', 'Furniture', null, 'ARCHIVED');
-  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture (archived). */
+  const furniture = category('FURNITURE', 'Furniture', null, 'INACTIVE');
+  const sofas = category('SOFAS', 'Sofas', 'FURNITURE', 'INACTIVE');
+  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture > Sofas (inactive). */
   const catalog: readonly Category[] = Object.freeze([
     electronics,
     computers,
@@ -37,36 +38,35 @@ describe('CategoryArchivalServiceImpl', () => {
     phones,
     clothing,
     furniture,
+    sofas,
   ]);
   const errorWith = (code: CategoryErrorCode) =>
     expect.objectContaining({ code });
 
-  it('archives a category without active sub-categories', () => {
-    const { category: archived, changedFields } = archival.archiveCategory(
-      laptops,
-      catalog,
-    );
-    expect(archived).toEqual({ ...laptops, status: 'ARCHIVED' });
+  it('deactivates a category without active subcategories', () => {
+    const { category: deactivated, changedFields } =
+      deactivation.deactivateCategory(laptops, catalog);
+    expect(deactivated).toEqual({ ...laptops, status: 'INACTIVE' });
     expect(changedFields).toEqual(['status']);
-    expect(Object.isFrozen(archived)).toBe(true);
+    expect(Object.isFrozen(deactivated)).toBe(true);
     expect(laptops.status).toBe('ACTIVE');
   });
 
-  it('rejects an already archived category', () => {
-    expect(() => archival.archiveCategory(furniture, catalog)).toThrow(
-      errorWith(CategoryErrorCode.CATEGORY_ARCHIVED),
+  it('reports no change for an already inactive category', () => {
+    expect(
+      deactivation.deactivateCategory(furniture, catalog).changedFields,
+    ).toEqual([]);
+  });
+
+  it('rejects a category with active subcategories', () => {
+    expect(() => deactivation.deactivateCategory(computers, catalog)).toThrow(
+      errorWith(CategoryErrorCode.CATEGORY_HAS_ACTIVE_CHILDREN),
     );
   });
 
   it('rejects a category that is not registered', () => {
     expect(() =>
-      archival.archiveCategory(category('TABLETS', 'Tablets'), catalog),
+      deactivation.deactivateCategory(category('TABLETS', 'Tablets'), catalog),
     ).toThrow(errorWith(CategoryErrorCode.CATEGORY_NOT_FOUND));
-  });
-
-  it('rejects a category with active sub-categories', () => {
-    expect(() => archival.archiveCategory(computers, catalog)).toThrow(
-      errorWith(CategoryErrorCode.CATEGORY_HAS_ACTIVE_CHILDREN),
-    );
   });
 });

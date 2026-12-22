@@ -1,13 +1,14 @@
 import {
   Category,
   CategoryChangeResult,
-  CategoryDetailsUpdate,
+  CategoryInformationUpdate,
   NewCategoryDefinition,
 } from '../types/category-manager.types.js';
-import { CategoryArchivalService } from './category-archival/category-archival.interface.service.js';
+import { CategoryActivationService } from './category-activation/category-activation.interface.service.js';
+import { CategoryAssignmentValidationService } from './category-assignment-validation/category-assignment-validation.interface.service.js';
 import { CategoryCreationService } from './category-creation/category-creation.interface.service.js';
-import { CategoryDetailsUpdateService } from './category-details-update/category-details-update.interface.service.js';
-import { CategoryHierarchyService } from './category-hierarchy/category-hierarchy.interface.service.js';
+import { CategoryDeactivationService } from './category-deactivation/category-deactivation.interface.service.js';
+import { CategoryInformationUpdateService } from './category-information-update/category-information-update.interface.service.js';
 import { CategoryManagerService } from './category-manager.interface.service.js';
 import { CategoryRelocationService } from './category-relocation/category-relocation.interface.service.js';
 
@@ -15,10 +16,11 @@ import { CategoryRelocationService } from './category-relocation/category-reloca
 export class CategoryManagerServiceImpl extends CategoryManagerService {
   constructor(
     private readonly creation: CategoryCreationService,
-    private readonly detailsUpdate: CategoryDetailsUpdateService,
+    private readonly informationUpdate: CategoryInformationUpdateService,
     private readonly relocation: CategoryRelocationService,
-    private readonly archival: CategoryArchivalService,
-    private readonly hierarchy: CategoryHierarchyService,
+    private readonly activation: CategoryActivationService,
+    private readonly deactivation: CategoryDeactivationService,
+    private readonly assignmentValidation: CategoryAssignmentValidationService,
   ) {
     super();
   }
@@ -30,12 +32,12 @@ export class CategoryManagerServiceImpl extends CategoryManagerService {
     return this.creation.createCategory(definition, categories);
   }
 
-  updateCategoryDetails(
+  updateCategoryInformation(
     category: Category,
-    request: CategoryDetailsUpdate,
+    request: CategoryInformationUpdate,
     categories: readonly Category[],
   ): CategoryChangeResult {
-    return this.detailsUpdate.updateCategoryDetails(
+    return this.informationUpdate.updateCategoryInformation(
       category,
       request,
       categories,
@@ -50,24 +52,27 @@ export class CategoryManagerServiceImpl extends CategoryManagerService {
     return this.relocation.moveCategory(category, parentCategoryId, categories);
   }
 
-  archiveCategory(
+  activateCategory(
     category: Category,
     categories: readonly Category[],
   ): CategoryChangeResult {
-    return this.archival.archiveCategory(category, categories);
+    return this.activation.activateCategory(category, categories);
   }
 
-  getCategoryPath(
+  deactivateCategory(
     category: Category,
     categories: readonly Category[],
-  ): readonly Category[] {
-    return this.hierarchy.getCategoryPath(category, categories);
+  ): CategoryChangeResult {
+    return this.deactivation.deactivateCategory(category, categories);
   }
 
-  getChildCategories(
-    category: Category,
+  validateCategoryAssignment(
+    categoryId: string,
     categories: readonly Category[],
-  ): readonly Category[] {
-    return this.hierarchy.getChildCategories(category, categories);
+  ): void {
+    this.assignmentValidation.validateCategoryAssignment(
+      categoryId,
+      categories,
+    );
   }
 }

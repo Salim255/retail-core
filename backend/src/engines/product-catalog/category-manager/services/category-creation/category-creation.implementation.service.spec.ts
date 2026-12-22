@@ -28,8 +28,9 @@ describe('CategoryCreationServiceImpl', () => {
   const laptops = category('LAPTOPS', 'Laptops', 'COMPUTERS');
   const phones = category('PHONES', 'Phones', 'ELECTRONICS');
   const clothing = category('CLOTHING', 'Clothing');
-  const furniture = category('FURNITURE', 'Furniture', null, 'ARCHIVED');
-  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture (archived). */
+  const furniture = category('FURNITURE', 'Furniture', null, 'INACTIVE');
+  const sofas = category('SOFAS', 'Sofas', 'FURNITURE', 'INACTIVE');
+  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture > Sofas (inactive). */
   const catalog: readonly Category[] = Object.freeze([
     electronics,
     computers,
@@ -37,18 +38,19 @@ describe('CategoryCreationServiceImpl', () => {
     phones,
     clothing,
     furniture,
+    sofas,
   ]);
   const errorWith = (code: CategoryErrorCode) =>
     expect.objectContaining({ code });
 
-  it('creates a frozen ACTIVE top-level category with defaults', () => {
+  it('creates a frozen ACTIVE root category with defaults', () => {
     const created = creation.createCategory(
-      { categoryId: 'FURNISHINGS', name: 'Furnishings' },
+      { categoryId: 'TOYS', name: 'Toys' },
       catalog,
     );
     expect(created).toEqual({
-      categoryId: 'FURNISHINGS',
-      name: 'Furnishings',
+      categoryId: 'TOYS',
+      name: 'Toys',
       description: '',
       parentCategoryId: null,
       status: 'ACTIVE',
@@ -56,7 +58,7 @@ describe('CategoryCreationServiceImpl', () => {
     expect(Object.isFrozen(created)).toBe(true);
   });
 
-  it('creates a sub-category under an active parent', () => {
+  it('creates a subcategory under an active parent', () => {
     const created = creation.createCategory(
       {
         categoryId: 'GAMING-LAPTOPS',
@@ -110,10 +112,10 @@ describe('CategoryCreationServiceImpl', () => {
     it('then the parent', () => {
       expect(() =>
         creation.createCategory(
-          { categoryId: 'NEW', name: 'Sofas', parentCategoryId: 'FURNITURE' },
+          { categoryId: 'NEW', name: 'Tables', parentCategoryId: 'FURNITURE' },
           catalog,
         ),
-      ).toThrow(errorWith(CategoryErrorCode.PARENT_CATEGORY_ARCHIVED));
+      ).toThrow(errorWith(CategoryErrorCode.PARENT_CATEGORY_INACTIVE));
     });
 
     it('then the sibling name', () => {

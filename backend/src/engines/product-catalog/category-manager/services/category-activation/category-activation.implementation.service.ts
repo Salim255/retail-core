@@ -4,22 +4,22 @@ import {
 } from '../../types/category-manager.types.js';
 import { buildCategoryChangeResult } from '../../utils/category-manager.utils.js';
 import { CategoryInvariantsService } from '../category-invariants/category-invariants.interface.service.js';
-import { CategoryArchivalService } from './category-archival.interface.service.js';
+import { CategoryActivationService } from './category-activation.interface.service.js';
 
-export class CategoryArchivalServiceImpl extends CategoryArchivalService {
+export class CategoryActivationServiceImpl extends CategoryActivationService {
   constructor(private readonly invariants: CategoryInvariantsService) {
     super();
   }
 
-  /** Modifiable -> no active sub-categories. */
-  archiveCategory(
+  /** Registered -> parent is ACTIVE (via placement of the active category). */
+  activateCategory(
     category: Category,
     categories: readonly Category[],
   ): CategoryChangeResult {
-    this.invariants.validateCategoryIsModifiable(category, categories);
-    this.invariants.validateCategoryCanBeArchived(category, categories);
+    this.invariants.validateCategoryIsRegistered(category, categories);
 
-    const next: Category = Object.freeze({ ...category, status: 'ARCHIVED' });
+    const next: Category = Object.freeze({ ...category, status: 'ACTIVE' });
+    this.invariants.validateCategoryPlacement(next, categories);
     return buildCategoryChangeResult(category, next, ['status']);
   }
 }

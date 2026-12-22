@@ -26,8 +26,8 @@ describe('category manager utils', () => {
   const laptops = category('LAPTOPS', 'Laptops', 'COMPUTERS');
   const phones = category('PHONES', 'Phones', 'ELECTRONICS');
   const clothing = category('CLOTHING', 'Clothing');
-  const furniture = category('FURNITURE', 'Furniture', null, 'ARCHIVED');
-  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture (archived). */
+  const furniture = category('FURNITURE', 'Furniture', null, 'INACTIVE');
+  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture (inactive). */
   const catalog: readonly Category[] = Object.freeze([
     electronics,
     computers,

@@ -1,7 +1,7 @@
 import {
   Category,
   CategoryChangeResult,
-  CategoryDetailsUpdate,
+  CategoryInformationUpdate,
   NewCategoryDefinition,
 } from '../types/category-manager.types.js';
 
@@ -13,12 +13,13 @@ import {
  *
  * This is the public contract. Its work is split across focused
  * sub-services, one folder each:
- * - category-invariants      every category and hierarchy rule
- * - category-creation        new top-level or sub-categories
- * - category-details-update  rename, describe
- * - category-relocation      move a category (and its sub-tree)
- * - category-archival        retire a category
- * - category-hierarchy       path and sub-categories of a category
+ * - category-invariants             every category and hierarchy rule
+ * - category-creation               root categories and subcategories
+ * - category-information-update     name and description
+ * - category-relocation             change a category's parent
+ * - category-activation             enable for business use
+ * - category-deactivation           disable for new assignments
+ * - category-assignment-validation  can a product go in this category?
  *
  * Every operation receives the existing categories it must check against
  * and never modifies them; changes return a new immutable category and the
@@ -33,10 +34,10 @@ export abstract class CategoryManagerService {
     categories: readonly Category[],
   ): Category;
 
-  /** @see CategoryDetailsUpdateService.updateCategoryDetails */
-  abstract updateCategoryDetails(
+  /** @see CategoryInformationUpdateService.updateCategoryInformation */
+  abstract updateCategoryInformation(
     category: Category,
-    request: CategoryDetailsUpdate,
+    request: CategoryInformationUpdate,
     categories: readonly Category[],
   ): CategoryChangeResult;
 
@@ -47,21 +48,21 @@ export abstract class CategoryManagerService {
     categories: readonly Category[],
   ): CategoryChangeResult;
 
-  /** @see CategoryArchivalService.archiveCategory */
-  abstract archiveCategory(
+  /** @see CategoryActivationService.activateCategory */
+  abstract activateCategory(
     category: Category,
     categories: readonly Category[],
   ): CategoryChangeResult;
 
-  /** @see CategoryHierarchyService.getCategoryPath */
-  abstract getCategoryPath(
+  /** @see CategoryDeactivationService.deactivateCategory */
+  abstract deactivateCategory(
     category: Category,
     categories: readonly Category[],
-  ): readonly Category[];
+  ): CategoryChangeResult;
 
-  /** @see CategoryHierarchyService.getChildCategories */
-  abstract getChildCategories(
-    category: Category,
+  /** @see CategoryAssignmentValidationService.validateCategoryAssignment */
+  abstract validateCategoryAssignment(
+    categoryId: string,
     categories: readonly Category[],
-  ): readonly Category[];
+  ): void;
 }

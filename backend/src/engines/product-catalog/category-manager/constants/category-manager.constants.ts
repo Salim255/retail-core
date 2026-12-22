@@ -1,28 +1,28 @@
 import {
-  CategoryDetailsUpdate,
   CategoryErrorCode,
+  CategoryInformationUpdate,
   CategoryStatus,
 } from '../types/category-manager.types.js';
 
 export const CATEGORY_STATUSES: readonly CategoryStatus[] = Object.freeze([
   'ACTIVE',
-  'ARCHIVED',
+  'INACTIVE',
 ]);
 
-/** Every new category starts ACTIVE. */
+/** Every new category starts ACTIVE, ready for business use. */
 export const INITIAL_CATEGORY_STATUS: CategoryStatus = 'ACTIVE';
 
 export const CATEGORY_NAME_MAX_LENGTH = 100;
 export const CATEGORY_DESCRIPTION_MAX_LENGTH = 500;
 
 /**
- * The deepest a category may sit; a top-level category is level 1
+ * The deepest a category may sit; a root category is level 1
  * (Electronics > Computers > Laptops > Gaming > 17-inch is level 5).
  */
 export const MAX_CATEGORY_DEPTH = 5;
 
-/** The fields updateCategoryDetails may change. */
-export const CATEGORY_DETAIL_FIELDS: readonly (keyof CategoryDetailsUpdate)[] =
+/** The fields updateCategoryInformation may change. */
+export const CATEGORY_INFORMATION_FIELDS: readonly (keyof CategoryInformationUpdate)[] =
   Object.freeze(['name', 'description']);
 
 export const CATEGORY_ERROR_MESSAGES: Readonly<
@@ -45,17 +45,17 @@ export const CATEGORY_ERROR_MESSAGES: Readonly<
     'A category with this id already exists',
   [CategoryErrorCode.CATEGORY_NOT_FOUND]:
     'Category is not among the existing categories',
-  [CategoryErrorCode.CATEGORY_ARCHIVED]:
-    'Archived categories are read-only and cannot be changed',
   [CategoryErrorCode.DUPLICATE_SIBLING_CATEGORY_NAME]:
-    'An active category with this name already exists under the same parent',
+    'A category with this name already exists under the same parent',
   [CategoryErrorCode.PARENT_CATEGORY_NOT_FOUND]:
     'Parent category is not among the existing categories',
-  [CategoryErrorCode.PARENT_CATEGORY_ARCHIVED]:
-    'Categories cannot be placed under an archived category',
+  [CategoryErrorCode.PARENT_CATEGORY_INACTIVE]:
+    'An active category cannot sit under an inactive category',
   [CategoryErrorCode.CATEGORY_CYCLE_NOT_ALLOWED]:
-    'A category cannot be placed under itself or one of its sub-categories',
+    'A category cannot be placed under itself or one of its subcategories',
   [CategoryErrorCode.MAX_CATEGORY_DEPTH_EXCEEDED]: `Categories cannot be nested more than ${MAX_CATEGORY_DEPTH} levels deep`,
   [CategoryErrorCode.CATEGORY_HAS_ACTIVE_CHILDREN]:
-    'A category with active sub-categories cannot be archived',
+    'A category with active subcategories cannot be deactivated',
+  [CategoryErrorCode.CATEGORY_INACTIVE]:
+    'Products cannot be assigned to an inactive category',
 });

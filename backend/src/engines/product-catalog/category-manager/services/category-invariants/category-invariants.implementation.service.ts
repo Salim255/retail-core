@@ -1,14 +1,14 @@
 import {
   CATEGORY_DESCRIPTION_MAX_LENGTH,
-  CATEGORY_DETAIL_FIELDS,
+  CATEGORY_INFORMATION_FIELDS,
   CATEGORY_NAME_MAX_LENGTH,
   MAX_CATEGORY_DEPTH,
 } from '../../constants/category-manager.constants.js';
 import { InvalidCategoryError } from '../../errors/category-manager.errors.js';
 import {
   Category,
-  CategoryDetailsUpdate,
   CategoryErrorCode,
+  CategoryInformationUpdate,
 } from '../../types/category-manager.types.js';
 import {
   collectAncestorIds,
@@ -58,11 +58,13 @@ export class CategoryInvariantsServiceImpl extends CategoryInvariantsService {
     }
   }
 
-  validateCategoryDetailsUpdate(request: CategoryDetailsUpdate): void {
+  validateCategoryInformationUpdate(request: CategoryInformationUpdate): void {
     if (typeof request !== 'object' || request === null) {
       this.reject(CategoryErrorCode.INVALID_REQUEST);
     }
-    if (CATEGORY_DETAIL_FIELDS.every((field) => request[field] === undefined)) {
+    if (
+      CATEGORY_INFORMATION_FIELDS.every((field) => request[field] === undefined)
+    ) {
       this.reject(CategoryErrorCode.NO_FIELDS_TO_UPDATE);
     }
   }
@@ -75,16 +77,6 @@ export class CategoryInvariantsServiceImpl extends CategoryInvariantsService {
     this.validateCategory(category);
     if (!findCategoryById(categories, category.categoryId)) {
       this.reject(CategoryErrorCode.CATEGORY_NOT_FOUND);
-    }
-  }
-
-  validateCategoryIsModifiable(
-    category: Category,
-    categories: readonly Category[],
-  ): void {
-    this.validateCategoryIsRegistered(category, categories);
-    if (category.status === 'ARCHIVED') {
-      this.reject(CategoryErrorCode.CATEGORY_ARCHIVED);
     }
   }
 
@@ -107,8 +99,8 @@ export class CategoryInvariantsServiceImpl extends CategoryInvariantsService {
     if (!parent) {
       this.reject(CategoryErrorCode.PARENT_CATEGORY_NOT_FOUND);
     }
-    if (parent.status === 'ARCHIVED') {
-      this.reject(CategoryErrorCode.PARENT_CATEGORY_ARCHIVED);
+    if (category.status === 'ACTIVE' && parent.status !== 'ACTIVE') {
+      this.reject(CategoryErrorCode.PARENT_CATEGORY_INACTIVE);
     }
     const ancestorIds = collectAncestorIds(
       category.parentCategoryId,
@@ -133,7 +125,6 @@ export class CategoryInvariantsServiceImpl extends CategoryInvariantsService {
     const nameTaken = categories.some(
       (other) =>
         other.categoryId !== category.categoryId &&
-        other.status === 'ACTIVE' &&
         other.parentCategoryId === category.parentCategoryId &&
         normalizeCategoryName(other.name) === name,
     );
@@ -142,7 +133,7 @@ export class CategoryInvariantsServiceImpl extends CategoryInvariantsService {
     }
   }
 
-  validateCategoryCanBeArchived(
+  validateCategoryCanBeDeactivated(
     category: Category,
     categories: readonly Category[],
   ): void {
@@ -152,6 +143,12 @@ export class CategoryInvariantsServiceImpl extends CategoryInvariantsService {
     ).some((child) => child.status === 'ACTIVE');
     if (hasActiveChildren) {
       this.reject(CategoryErrorCode.CATEGORY_HAS_ACTIVE_CHILDREN);
+    }
+  }
+
+  validateCategoryAcceptsProducts(category: Category): void {
+    if (category.status !== 'ACTIVE') {
+      this.reject(CategoryErrorCode.CATEGORY_INACTIVE);
     }
   }
 

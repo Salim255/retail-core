@@ -4,10 +4,10 @@ import {
   CategoryStatus,
 } from '../../types/category-manager.types.js';
 import { CategoryInvariantsServiceImpl } from '../category-invariants/category-invariants.implementation.service.js';
-import { CategoryDetailsUpdateServiceImpl } from './category-details-update.implementation.service.js';
+import { CategoryInformationUpdateServiceImpl } from './category-information-update.implementation.service.js';
 
-describe('CategoryDetailsUpdateServiceImpl', () => {
-  const detailsUpdate = new CategoryDetailsUpdateServiceImpl(
+describe('CategoryInformationUpdateServiceImpl', () => {
+  const informationUpdate = new CategoryInformationUpdateServiceImpl(
     new CategoryInvariantsServiceImpl(),
   );
   const category = (
@@ -28,8 +28,9 @@ describe('CategoryDetailsUpdateServiceImpl', () => {
   const laptops = category('LAPTOPS', 'Laptops', 'COMPUTERS');
   const phones = category('PHONES', 'Phones', 'ELECTRONICS');
   const clothing = category('CLOTHING', 'Clothing');
-  const furniture = category('FURNITURE', 'Furniture', null, 'ARCHIVED');
-  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture (archived). */
+  const furniture = category('FURNITURE', 'Furniture', null, 'INACTIVE');
+  const sofas = category('SOFAS', 'Sofas', 'FURNITURE', 'INACTIVE');
+  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture > Sofas (inactive). */
   const catalog: readonly Category[] = Object.freeze([
     electronics,
     computers,
@@ -37,13 +38,14 @@ describe('CategoryDetailsUpdateServiceImpl', () => {
     phones,
     clothing,
     furniture,
+    sofas,
   ]);
   const errorWith = (code: CategoryErrorCode) =>
     expect.objectContaining({ code });
 
   it('renames a category and keeps everything else', () => {
     const { category: renamed, changedFields } =
-      detailsUpdate.updateCategoryDetails(
+      informationUpdate.updateCategoryInformation(
         laptops,
         { name: 'Notebooks' },
         catalog,
@@ -54,17 +56,26 @@ describe('CategoryDetailsUpdateServiceImpl', () => {
     expect(laptops.name).toBe('Laptops');
   });
 
-  it('changes the description', () => {
-    const { changedFields } = detailsUpdate.updateCategoryDetails(
+  it('changes name and description together', () => {
+    const { changedFields } = informationUpdate.updateCategoryInformation(
       phones,
-      { description: 'Smartphones and accessories' },
+      { name: 'Mobile phones', description: 'Smartphones and accessories' },
       catalog,
     );
-    expect(changedFields).toEqual(['description']);
+    expect(changedFields).toEqual(['name', 'description']);
+  });
+
+  it('updates an inactive category too', () => {
+    const { category: updated } = informationUpdate.updateCategoryInformation(
+      furniture,
+      { description: 'Seasonal range' },
+      catalog,
+    );
+    expect(updated).toEqual({ ...furniture, description: 'Seasonal range' });
   });
 
   it('allows changing only the case of its own name', () => {
-    const { category: renamed } = detailsUpdate.updateCategoryDetails(
+    const { category: renamed } = informationUpdate.updateCategoryInformation(
       phones,
       { name: 'PHONES' },
       catalog,
@@ -73,7 +84,7 @@ describe('CategoryDetailsUpdateServiceImpl', () => {
   });
 
   it('reports no change when the values are the same', () => {
-    const { changedFields } = detailsUpdate.updateCategoryDetails(
+    const { changedFields } = informationUpdate.updateCategoryInformation(
       phones,
       { name: 'Phones' },
       catalog,
@@ -85,9 +96,9 @@ describe('CategoryDetailsUpdateServiceImpl', () => {
     const request = {
       name: 'Notebooks',
       parentCategoryId: null,
-      status: 'ARCHIVED',
+      status: 'INACTIVE',
     } as never;
-    const { category: renamed } = detailsUpdate.updateCategoryDetails(
+    const { category: renamed } = informationUpdate.updateCategoryInformation(
       laptops,
       request,
       catalog,
@@ -98,25 +109,37 @@ describe('CategoryDetailsUpdateServiceImpl', () => {
   describe('check order', () => {
     it('checks the request before the category', () => {
       expect(() =>
-        detailsUpdate.updateCategoryDetails(furniture, {}, catalog),
+        informationUpdate.updateCategoryInformation(
+          category('TABLETS', 'Tablets'),
+          {},
+          catalog,
+        ),
       ).toThrow(errorWith(CategoryErrorCode.NO_FIELDS_TO_UPDATE));
     });
 
-    it('rejects an archived category', () => {
+    it('rejects a category that is not registered', () => {
       expect(() =>
-        detailsUpdate.updateCategoryDetails(furniture, { name: 'X' }, catalog),
-      ).toThrow(errorWith(CategoryErrorCode.CATEGORY_ARCHIVED));
+        informationUpdate.updateCategoryInformation(
+          category('TABLETS', 'Tablets'),
+          { name: 'X' },
+          catalog,
+        ),
+      ).toThrow(errorWith(CategoryErrorCode.CATEGORY_NOT_FOUND));
     });
 
     it('rejects an invalid new name', () => {
       expect(() =>
-        detailsUpdate.updateCategoryDetails(laptops, { name: '  ' }, catalog),
+        informationUpdate.updateCategoryInformation(
+          laptops,
+          { name: '  ' },
+          catalog,
+        ),
       ).toThrow(errorWith(CategoryErrorCode.INVALID_CATEGORY_NAME));
     });
 
-    it('rejects a name taken by an active sibling', () => {
+    it('rejects a name taken by a sibling', () => {
       expect(() =>
-        detailsUpdate.updateCategoryDetails(
+        informationUpdate.updateCategoryInformation(
           computers,
           { name: 'Phones' },
           catalog,

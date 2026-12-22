@@ -1,18 +1,21 @@
-/** ACTIVE categories accept products and sub-categories; ARCHIVED are read-only. */
-export type CategoryStatus = 'ACTIVE' | 'ARCHIVED';
+/**
+ * ACTIVE categories can receive products and new sub-categories;
+ * INACTIVE ones are kept but disabled for new assignments.
+ */
+export type CategoryStatus = 'ACTIVE' | 'INACTIVE';
 
 /**
- * A product classification. Categories form a tree: a category with no
- * parent is a top-level category (e.g. Electronics), others sit under a
- * parent (Electronics > Computers > Laptops).
+ * A product classification. Categories form a tree: a root category has no
+ * parent (e.g. Electronics), a subcategory sits under a parent
+ * (Electronics > Computers > Laptops).
  */
 export interface Category {
   /** Permanent identity; products reference it as their categoryId. */
   readonly categoryId: string;
-  /** Unique among the ACTIVE categories under the same parent. */
+  /** Unique among the categories under the same parent. */
   readonly name: string;
   readonly description: string;
-  /** The parent category, or null for a top-level category. */
+  /** The parent category, or null for a root category. */
   readonly parentCategoryId: string | null;
   readonly status: CategoryStatus;
 }
@@ -23,19 +26,19 @@ export interface NewCategoryDefinition {
   readonly name: string;
   /** Defaults to ''. */
   readonly description?: string;
-  /** Defaults to null (top-level). */
+  /** Defaults to null (root category). */
   readonly parentCategoryId?: string | null;
 }
 
-/** Descriptive information that can be updated together. */
-export interface CategoryDetailsUpdate {
+/** Category information that can be updated together. */
+export interface CategoryInformationUpdate {
   readonly name?: string;
   readonly description?: string;
 }
 
 /** A category field the Category Manager may change. */
 export type CategoryManagedField =
-  keyof CategoryDetailsUpdate | 'parentCategoryId' | 'status';
+  keyof CategoryInformationUpdate | 'parentCategoryId' | 'status';
 
 /** The outcome of a change: the new category and which fields changed. */
 export interface CategoryChangeResult {
@@ -60,12 +63,13 @@ export enum CategoryErrorCode {
   // catalog
   DUPLICATE_CATEGORY_ID = 'DUPLICATE_CATEGORY_ID',
   CATEGORY_NOT_FOUND = 'CATEGORY_NOT_FOUND',
-  CATEGORY_ARCHIVED = 'CATEGORY_ARCHIVED',
   DUPLICATE_SIBLING_CATEGORY_NAME = 'DUPLICATE_SIBLING_CATEGORY_NAME',
   // hierarchy
   PARENT_CATEGORY_NOT_FOUND = 'PARENT_CATEGORY_NOT_FOUND',
-  PARENT_CATEGORY_ARCHIVED = 'PARENT_CATEGORY_ARCHIVED',
+  PARENT_CATEGORY_INACTIVE = 'PARENT_CATEGORY_INACTIVE',
   CATEGORY_CYCLE_NOT_ALLOWED = 'CATEGORY_CYCLE_NOT_ALLOWED',
   MAX_CATEGORY_DEPTH_EXCEEDED = 'MAX_CATEGORY_DEPTH_EXCEEDED',
+  // status
   CATEGORY_HAS_ACTIVE_CHILDREN = 'CATEGORY_HAS_ACTIVE_CHILDREN',
+  CATEGORY_INACTIVE = 'CATEGORY_INACTIVE',
 }

@@ -28,8 +28,9 @@ describe('CategoryRelocationServiceImpl', () => {
   const laptops = category('LAPTOPS', 'Laptops', 'COMPUTERS');
   const phones = category('PHONES', 'Phones', 'ELECTRONICS');
   const clothing = category('CLOTHING', 'Clothing');
-  const furniture = category('FURNITURE', 'Furniture', null, 'ARCHIVED');
-  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture (archived). */
+  const furniture = category('FURNITURE', 'Furniture', null, 'INACTIVE');
+  const sofas = category('SOFAS', 'Sofas', 'FURNITURE', 'INACTIVE');
+  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture > Sofas (inactive). */
   const catalog: readonly Category[] = Object.freeze([
     electronics,
     computers,
@@ -37,6 +38,7 @@ describe('CategoryRelocationServiceImpl', () => {
     phones,
     clothing,
     furniture,
+    sofas,
   ]);
   const errorWith = (code: CategoryErrorCode) =>
     expect.objectContaining({ code });
@@ -52,13 +54,22 @@ describe('CategoryRelocationServiceImpl', () => {
     expect(Object.isFrozen(moved)).toBe(true);
   });
 
-  it('moves a category to the top level', () => {
+  it('moves a category to the root level', () => {
     const { category: moved } = relocation.moveCategory(
       computers,
       null,
       catalog,
     );
     expect(moved.parentCategoryId).toBeNull();
+  });
+
+  it('moves an inactive category under an inactive parent', () => {
+    const lamps = category('LAMPS', 'Lamps', null, 'INACTIVE');
+    const { category: moved } = relocation.moveCategory(lamps, 'FURNITURE', [
+      ...catalog,
+      lamps,
+    ]);
+    expect(moved.parentCategoryId).toBe('FURNITURE');
   });
 
   it('reports no change when it is already there', () => {
@@ -71,10 +82,10 @@ describe('CategoryRelocationServiceImpl', () => {
   });
 
   describe('check order', () => {
-    it('rejects an archived category before checking the parent', () => {
+    it('rejects a category that is not registered before checking the parent', () => {
       expect(() =>
-        relocation.moveCategory(furniture, 'UNKNOWN', catalog),
-      ).toThrow(errorWith(CategoryErrorCode.CATEGORY_ARCHIVED));
+        relocation.moveCategory(category('TABLETS', 'Tablets'), '', catalog),
+      ).toThrow(errorWith(CategoryErrorCode.CATEGORY_NOT_FOUND));
     });
 
     it.each([[''], [undefined], [42]])('rejects the parent id %j', (parent) => {
@@ -85,7 +96,7 @@ describe('CategoryRelocationServiceImpl', () => {
 
     it.each<[string, CategoryErrorCode]>([
       ['UNKNOWN', CategoryErrorCode.PARENT_CATEGORY_NOT_FOUND],
-      ['FURNITURE', CategoryErrorCode.PARENT_CATEGORY_ARCHIVED],
+      ['FURNITURE', CategoryErrorCode.PARENT_CATEGORY_INACTIVE],
       ['COMPUTERS', CategoryErrorCode.CATEGORY_CYCLE_NOT_ALLOWED],
       ['LAPTOPS', CategoryErrorCode.CATEGORY_CYCLE_NOT_ALLOWED],
     ])('rejects moving Computers under %s', (parent, code) => {
@@ -94,7 +105,7 @@ describe('CategoryRelocationServiceImpl', () => {
       );
     });
 
-    it('rejects a name taken by an active sibling at the destination', () => {
+    it('rejects a name taken by a sibling at the destination', () => {
       const otherPhones = category('MOBILE', 'Phones', 'CLOTHING');
       expect(() =>
         relocation.moveCategory(otherPhones, 'ELECTRONICS', [

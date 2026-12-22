@@ -30,8 +30,9 @@ describe('CategoryInvariantsServiceImpl', () => {
   const laptops = category('LAPTOPS', 'Laptops', 'COMPUTERS');
   const phones = category('PHONES', 'Phones', 'ELECTRONICS');
   const clothing = category('CLOTHING', 'Clothing');
-  const furniture = category('FURNITURE', 'Furniture', null, 'ARCHIVED');
-  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture (archived). */
+  const furniture = category('FURNITURE', 'Furniture', null, 'INACTIVE');
+  const sofas = category('SOFAS', 'Sofas', 'FURNITURE', 'INACTIVE');
+  /** Electronics > (Computers > Laptops, Phones); Clothing; Furniture > Sofas (inactive). */
   const catalog: readonly Category[] = Object.freeze([
     electronics,
     computers,
@@ -39,13 +40,14 @@ describe('CategoryInvariantsServiceImpl', () => {
     phones,
     clothing,
     furniture,
+    sofas,
   ]);
   const errorWith = (code: CategoryErrorCode) =>
     expect.objectContaining({ code });
 
   describe('validateCategory', () => {
-    it('accepts a valid category', () => {
-      expect(() => invariants.validateCategory(laptops)).not.toThrow();
+    it.each([laptops, furniture])('accepts %o', (valid) => {
+      expect(() => invariants.validateCategory(valid)).not.toThrow();
     });
 
     it('rejects a non-object as INVALID_CATEGORY', () => {
@@ -71,7 +73,7 @@ describe('CategoryInvariantsServiceImpl', () => {
         { parentCategoryId: undefined },
         CategoryErrorCode.INVALID_PARENT_CATEGORY_ID,
       ],
-      [{ status: 'DELETED' }, CategoryErrorCode.INVALID_CATEGORY_STATUS],
+      [{ status: 'ARCHIVED' }, CategoryErrorCode.INVALID_CATEGORY_STATUS],
     ])('rejects %o', (fields, code) => {
       expect(() =>
         invariants.validateCategory({ ...laptops, ...fields } as never),
@@ -98,53 +100,49 @@ describe('CategoryInvariantsServiceImpl', () => {
     );
   });
 
-  describe('validateCategoryDetailsUpdate', () => {
+  describe('validateCategoryInformationUpdate', () => {
     it('accepts a request with a name or description', () => {
       expect(() =>
-        invariants.validateCategoryDetailsUpdate({ description: '' }),
+        invariants.validateCategoryInformationUpdate({ description: '' }),
       ).not.toThrow();
     });
 
     it('rejects a non-object as INVALID_REQUEST', () => {
       expect(() =>
-        invariants.validateCategoryDetailsUpdate(null as never),
+        invariants.validateCategoryInformationUpdate(null as never),
       ).toThrow(errorWith(CategoryErrorCode.INVALID_REQUEST));
     });
 
     it('rejects a request without fields as NO_FIELDS_TO_UPDATE', () => {
       const request = { parentCategoryId: 'X' } as never;
-      expect(() => invariants.validateCategoryDetailsUpdate(request)).toThrow(
-        errorWith(CategoryErrorCode.NO_FIELDS_TO_UPDATE),
-      );
+      expect(() =>
+        invariants.validateCategoryInformationUpdate(request),
+      ).toThrow(errorWith(CategoryErrorCode.NO_FIELDS_TO_UPDATE));
     });
   });
 
-  describe('validateCategoryIsModifiable', () => {
-    it('accepts a registered ACTIVE category', () => {
+  describe('validateCategoryIsRegistered', () => {
+    it.each([laptops, furniture])('accepts the registered %o', (known) => {
       expect(() =>
-        invariants.validateCategoryIsModifiable(laptops, catalog),
+        invariants.validateCategoryIsRegistered(known, catalog),
       ).not.toThrow();
     });
 
     it('rejects a category that is not registered', () => {
-      const unknown = category('TABLETS', 'Tablets');
       expect(() =>
-        invariants.validateCategoryIsModifiable(unknown, catalog),
+        invariants.validateCategoryIsRegistered(
+          category('TABLETS', 'Tablets'),
+          catalog,
+        ),
       ).toThrow(errorWith(CategoryErrorCode.CATEGORY_NOT_FOUND));
-    });
-
-    it('rejects an ARCHIVED category', () => {
-      expect(() =>
-        invariants.validateCategoryIsModifiable(furniture, catalog),
-      ).toThrow(errorWith(CategoryErrorCode.CATEGORY_ARCHIVED));
     });
 
     it('checks the collection, then the category, then registration', () => {
       expect(() =>
-        invariants.validateCategoryIsModifiable(null as never, null as never),
+        invariants.validateCategoryIsRegistered(null as never, null as never),
       ).toThrow(errorWith(CategoryErrorCode.INVALID_CATEGORY_COLLECTION));
       expect(() =>
-        invariants.validateCategoryIsModifiable({ ...furniture, name: '' }, []),
+        invariants.validateCategoryIsRegistered({ ...laptops, name: '' }, []),
       ).toThrow(errorWith(CategoryErrorCode.INVALID_CATEGORY_NAME));
     });
   });
@@ -157,7 +155,7 @@ describe('CategoryInvariantsServiceImpl', () => {
 
   describe('validateCategoryPlacement', () => {
     it.each<[string | null]>([[null], ['ELECTRONICS'], ['LAPTOPS']])(
-      'accepts placing a new category under %s',
+      'accepts an active category under %s',
       (parent) => {
         expect(() =>
           invariants.validateCategoryPlacement(
@@ -177,18 +175,27 @@ describe('CategoryInvariantsServiceImpl', () => {
       ).toThrow(errorWith(CategoryErrorCode.PARENT_CATEGORY_NOT_FOUND));
     });
 
-    it('rejects an archived parent', () => {
+    it('rejects an active category under an inactive parent', () => {
       expect(() =>
         invariants.validateCategoryPlacement(
           category('NEW', 'New', 'FURNITURE'),
           catalog,
         ),
-      ).toThrow(errorWith(CategoryErrorCode.PARENT_CATEGORY_ARCHIVED));
+      ).toThrow(errorWith(CategoryErrorCode.PARENT_CATEGORY_INACTIVE));
+    });
+
+    it('accepts an inactive category under an inactive parent', () => {
+      expect(() =>
+        invariants.validateCategoryPlacement(
+          category('NEW', 'New', 'FURNITURE', 'INACTIVE'),
+          catalog,
+        ),
+      ).not.toThrow();
     });
 
     it.each([
       ['itself', 'COMPUTERS'],
-      ['its own sub-category', 'LAPTOPS'],
+      ['its own subcategory', 'LAPTOPS'],
     ])('rejects placing a category under %s', (_label, parent) => {
       expect(() =>
         invariants.validateCategoryPlacement(
@@ -226,7 +233,7 @@ describe('CategoryInvariantsServiceImpl', () => {
         ).toThrow(errorWith(CategoryErrorCode.MAX_CATEGORY_DEPTH_EXCEEDED));
       });
 
-      it('counts the sub-categories that move along', () => {
+      it('counts the subcategories that move along', () => {
         expect(() =>
           invariants.validateCategoryPlacement(
             { ...computers, parentCategoryId: 'L4' },
@@ -239,7 +246,7 @@ describe('CategoryInvariantsServiceImpl', () => {
 
   describe('validateCategoryNameIsUniqueAmongSiblings', () => {
     it.each(['Phones', '  PHONES '])(
-      'rejects %j next to an active sibling named Phones',
+      'rejects %j next to a sibling named Phones',
       (name) => {
         expect(() =>
           invariants.validateCategoryNameIsUniqueAmongSiblings(
@@ -250,14 +257,19 @@ describe('CategoryInvariantsServiceImpl', () => {
       },
     );
 
-    it.each<[string, string | null]>([
-      ['the same name under another parent', 'COMPUTERS'],
-      ['the name of an archived sibling', null],
-    ])('accepts %s', (_label, parent) => {
-      const name = parent === null ? 'Furniture' : 'Phones';
+    it('rejects the name of an inactive sibling too', () => {
       expect(() =>
         invariants.validateCategoryNameIsUniqueAmongSiblings(
-          category('NEW', name, parent),
+          category('NEW', 'Furniture'),
+          catalog,
+        ),
+      ).toThrow(errorWith(CategoryErrorCode.DUPLICATE_SIBLING_CATEGORY_NAME));
+    });
+
+    it('accepts the same name under another parent', () => {
+      expect(() =>
+        invariants.validateCategoryNameIsUniqueAmongSiblings(
+          category('NEW', 'Phones', 'COMPUTERS'),
           catalog,
         ),
       ).not.toThrow();
@@ -270,21 +282,34 @@ describe('CategoryInvariantsServiceImpl', () => {
     });
   });
 
-  describe('validateCategoryCanBeArchived', () => {
-    it('accepts a category without active sub-categories', () => {
-      const archivedChild = category('OLD', 'Old', 'CLOTHING', 'ARCHIVED');
+  describe('validateCategoryCanBeDeactivated', () => {
+    it.each([laptops, furniture])(
+      'accepts %o, which has no active subcategories',
+      (subject) => {
+        expect(() =>
+          invariants.validateCategoryCanBeDeactivated(subject, catalog),
+        ).not.toThrow();
+      },
+    );
+
+    it('rejects a category with active subcategories', () => {
       expect(() =>
-        invariants.validateCategoryCanBeArchived(clothing, [
-          ...catalog,
-          archivedChild,
-        ]),
+        invariants.validateCategoryCanBeDeactivated(computers, catalog),
+      ).toThrow(errorWith(CategoryErrorCode.CATEGORY_HAS_ACTIVE_CHILDREN));
+    });
+  });
+
+  describe('validateCategoryAcceptsProducts', () => {
+    it('accepts an active category', () => {
+      expect(() =>
+        invariants.validateCategoryAcceptsProducts(laptops),
       ).not.toThrow();
     });
 
-    it('rejects a category with active sub-categories', () => {
+    it('rejects an inactive category', () => {
       expect(() =>
-        invariants.validateCategoryCanBeArchived(computers, catalog),
-      ).toThrow(errorWith(CategoryErrorCode.CATEGORY_HAS_ACTIVE_CHILDREN));
+        invariants.validateCategoryAcceptsProducts(furniture),
+      ).toThrow(errorWith(CategoryErrorCode.CATEGORY_INACTIVE));
     });
   });
 });

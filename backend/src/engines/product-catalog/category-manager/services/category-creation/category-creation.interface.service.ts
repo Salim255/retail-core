@@ -4,8 +4,8 @@ import {
 } from '../../types/category-manager.types.js';
 
 /**
- * Category Creation: adds a new category to the catalog, either top-level
- * or under an existing ACTIVE parent. New categories start ACTIVE.
+ * Category Creation: adds a root category, or a subcategory under an
+ * existing ACTIVE parent. New categories start ACTIVE.
  */
 export abstract class CategoryCreationService {
   /**

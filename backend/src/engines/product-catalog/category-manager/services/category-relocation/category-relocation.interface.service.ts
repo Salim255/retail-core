@@ -4,13 +4,14 @@ import {
 } from '../../types/category-manager.types.js';
 
 /**
- * Category Relocation: reorganizes the tree by moving a category, together
- * with its sub-categories, under another parent or to the top level.
+ * Category Relocation: changes a category's parent, moving it together with
+ * its subcategories under another parent or to the root level.
  */
 export abstract class CategoryRelocationService {
   /**
-   * Moves the category under `parentCategoryId`, or to the top level when
-   * it is null. Its sub-categories move with it.
+   * Moves the category under `parentCategoryId`, or to the root level when
+   * it is null. Its subcategories move with it. An ACTIVE category can only
+   * move under an ACTIVE parent.
    * @param categories the existing categories, used to check the parent,
    *   cycles, depth and sibling names.
    * @returns the new immutable category and ['parentCategoryId'] if it

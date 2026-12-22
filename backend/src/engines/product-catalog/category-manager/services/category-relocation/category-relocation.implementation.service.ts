@@ -11,13 +11,13 @@ export class CategoryRelocationServiceImpl extends CategoryRelocationService {
     super();
   }
 
-  /** Modifiable -> new parent field -> placement -> sibling name. */
+  /** Registered -> new parent field -> placement -> sibling name. */
   moveCategory(
     category: Category,
     parentCategoryId: string | null,
     categories: readonly Category[],
   ): CategoryChangeResult {
-    this.invariants.validateCategoryIsModifiable(category, categories);
+    this.invariants.validateCategoryIsRegistered(category, categories);
 
     const next: Category = Object.freeze({ ...category, parentCategoryId });
     this.invariants.validateCategory(next);
