@@ -7,12 +7,12 @@ import {
 import { InventoryStockStateService } from './inventory-stock-state.interface.service.js';
 import { StockStateCreationService } from './stock-state-creation/stock-state-creation.interface.service.js';
 import { StockStateDerivedPropertiesService } from './stock-state-derived-properties/stock-state-derived-properties.interface.service.js';
-import { StockStateValidationService } from './stock-state-validation/stock-state-validation.interface.service.js';
+import { StockStateInvariantsService } from './stock-state-invariants/stock-state-invariants.interface.service.js';
 
 /** Public entry point: delegates each operation to its sub-service. */
 export class InventoryStockStateServiceImpl extends InventoryStockStateService {
   constructor(
-    private readonly validation: StockStateValidationService,
+    private readonly invariants: StockStateInvariantsService,
     private readonly creation: StockStateCreationService,
     private readonly derivedProperties: StockStateDerivedPropertiesService,
   ) {
@@ -27,7 +27,7 @@ export class InventoryStockStateServiceImpl extends InventoryStockStateService {
   }
 
   validateStockState(state: StockState): void {
-    this.validation.validateStockState(state);
+    this.invariants.validateStockState(state);
   }
 
   getStockIdentity(state: StockState): StockIdentity {

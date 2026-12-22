@@ -7,8 +7,8 @@ import { StockStateDerivedPropertiesServiceImpl } from './services/stock-state-d
 import { StockStateDerivedPropertiesService } from './services/stock-state-derived-properties/stock-state-derived-properties.interface.service.js';
 import { StockStateTransitionServiceImpl } from './services/stock-state-transition/stock-state-transition.implementation.service.js';
 import { StockStateTransitionService } from './services/stock-state-transition/stock-state-transition.interface.service.js';
-import { StockStateValidationServiceImpl } from './services/stock-state-validation/stock-state-validation.implementation.service.js';
-import { StockStateValidationService } from './services/stock-state-validation/stock-state-validation.interface.service.js';
+import { StockStateInvariantsServiceImpl } from './services/stock-state-invariants/stock-state-invariants.implementation.service.js';
+import { StockStateInvariantsService } from './services/stock-state-invariants/stock-state-invariants.interface.service.js';
 
 /**
  * NestJS wiring only; the stock state services themselves are
@@ -21,43 +21,43 @@ import { StockStateValidationService } from './services/stock-state-validation/s
 @Module({
   providers: [
     {
-      provide: StockStateValidationService,
-      useClass: StockStateValidationServiceImpl,
+      provide: StockStateInvariantsService,
+      useClass: StockStateInvariantsServiceImpl,
     },
     {
       provide: StockStateCreationService,
-      useFactory: (validation: StockStateValidationService) =>
-        new StockStateCreationServiceImpl(validation),
-      inject: [StockStateValidationService],
+      useFactory: (invariants: StockStateInvariantsService) =>
+        new StockStateCreationServiceImpl(invariants),
+      inject: [StockStateInvariantsService],
     },
     {
       provide: StockStateDerivedPropertiesService,
-      useFactory: (validation: StockStateValidationService) =>
-        new StockStateDerivedPropertiesServiceImpl(validation),
-      inject: [StockStateValidationService],
+      useFactory: (invariants: StockStateInvariantsService) =>
+        new StockStateDerivedPropertiesServiceImpl(invariants),
+      inject: [StockStateInvariantsService],
     },
     {
       provide: StockStateTransitionService,
       useFactory: (
-        validation: StockStateValidationService,
+        invariants: StockStateInvariantsService,
         creation: StockStateCreationService,
-      ) => new StockStateTransitionServiceImpl(validation, creation),
-      inject: [StockStateValidationService, StockStateCreationService],
+      ) => new StockStateTransitionServiceImpl(invariants, creation),
+      inject: [StockStateInvariantsService, StockStateCreationService],
     },
     {
       provide: InventoryStockStateService,
       useFactory: (
-        validation: StockStateValidationService,
+        invariants: StockStateInvariantsService,
         creation: StockStateCreationService,
         derivedProperties: StockStateDerivedPropertiesService,
       ) =>
         new InventoryStockStateServiceImpl(
-          validation,
+          invariants,
           creation,
           derivedProperties,
         ),
       inject: [
-        StockStateValidationService,
+        StockStateInvariantsService,
         StockStateCreationService,
         StockStateDerivedPropertiesService,
       ],

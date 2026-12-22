@@ -1,11 +1,11 @@
 import { InvalidStockStateError } from '../../errors/inventory-stock-state.errors.js';
-import { StockStateValidationServiceImpl } from '../stock-state-validation/stock-state-validation.implementation.service.js';
+import { StockStateInvariantsServiceImpl } from '../stock-state-invariants/stock-state-invariants.implementation.service.js';
 import { StockStateCreationServiceImpl } from './stock-state-creation.implementation.service.js';
 
 describe('StockStateCreationServiceImpl', () => {
   const identity = { productId: 'PRODUCT-1', locationId: 'WH-1' };
   const creation = new StockStateCreationServiceImpl(
-    new StockStateValidationServiceImpl(),
+    new StockStateInvariantsServiceImpl(),
   );
 
   it('creates an empty stock state', () => {

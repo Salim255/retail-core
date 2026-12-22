@@ -15,7 +15,7 @@ import {
  *
  * This is the public contract. Its work is split across focused
  * sub-services, one folder each:
- * - transfer-validation  checks the request and the route
+ * - transfer-invariants  enforces the request and route invariants
  * - stock-transfer       moves the stock, all or nothing
  *
  * Not responsible for (handled elsewhere):

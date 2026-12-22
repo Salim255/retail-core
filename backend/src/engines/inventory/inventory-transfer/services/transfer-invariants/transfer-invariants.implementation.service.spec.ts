@@ -4,14 +4,14 @@ import {
   TransferErrorCode,
   TransferRequest,
 } from '../../types/inventory-transfer.types.js';
-import { TransferValidationServiceImpl } from './transfer-validation.implementation.service.js';
+import { TransferInvariantsServiceImpl } from './transfer-invariants.implementation.service.js';
 
-describe('TransferValidationServiceImpl', () => {
-  const validation = new TransferValidationServiceImpl();
+describe('TransferInvariantsServiceImpl', () => {
+  const invariants = new TransferInvariantsServiceImpl();
   const errorWith = (code: TransferErrorCode) =>
     expect.objectContaining({ name: InvalidTransferError.name, code });
   const request = (value: unknown) => () =>
-    validation.validateTransferRequest(value as TransferRequest);
+    invariants.validateTransferRequest(value as TransferRequest);
   const stateAt = (locationId: string, productId = 'LAPTOP'): StockState => ({
     productId,
     locationId,
@@ -63,13 +63,13 @@ describe('TransferValidationServiceImpl', () => {
   describe('validateTransferRoute', () => {
     it('accepts the same product at two locations', () => {
       expect(() =>
-        validation.validateTransferRoute(stateAt('WH-1'), stateAt('STORE-1')),
+        invariants.validateTransferRoute(stateAt('WH-1'), stateAt('STORE-1')),
       ).not.toThrow();
     });
 
     it('rejects different products', () => {
       expect(() =>
-        validation.validateTransferRoute(
+        invariants.validateTransferRoute(
           stateAt('WH-1'),
           stateAt('STORE-1', 'PHONE'),
         ),
@@ -78,13 +78,13 @@ describe('TransferValidationServiceImpl', () => {
 
     it('rejects the same location', () => {
       expect(() =>
-        validation.validateTransferRoute(stateAt('WH-1'), stateAt('WH-1')),
+        invariants.validateTransferRoute(stateAt('WH-1'), stateAt('WH-1')),
       ).toThrow(errorWith(TransferErrorCode.SAME_LOCATION));
     });
 
     it('checks the product before the location', () => {
       expect(() =>
-        validation.validateTransferRoute(
+        invariants.validateTransferRoute(
           stateAt('WH-1'),
           stateAt('WH-1', 'PHONE'),
         ),

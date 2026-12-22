@@ -1,7 +1,7 @@
 import { StockState } from '../../types/inventory-stock-state.types.js';
 
 /**
- * Stock State Validation: the single place where stock state invariants
+ * Stock State Invariants: the single place where stock state invariants
  * are enforced. Every other stock state service relies on it.
  *
  * Invariants:
@@ -11,7 +11,7 @@ import { StockState } from '../../types/inventory-stock-state.types.js';
  *
  * Invalid values are rejected, never trimmed, rounded or clamped.
  */
-export abstract class StockStateValidationService {
+export abstract class StockStateInvariantsService {
   /**
    * Verifies that a stock state satisfies every invariant.
    * @throws InvalidStockStateError naming the first violated invariant.

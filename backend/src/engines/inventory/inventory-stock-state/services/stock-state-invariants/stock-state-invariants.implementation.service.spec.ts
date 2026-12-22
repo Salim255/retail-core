@@ -3,10 +3,10 @@ import {
   StockState,
   StockStateErrorCode,
 } from '../../types/inventory-stock-state.types.js';
-import { StockStateValidationServiceImpl } from './stock-state-validation.implementation.service.js';
+import { StockStateInvariantsServiceImpl } from './stock-state-invariants.implementation.service.js';
 
-describe('StockStateValidationServiceImpl', () => {
-  const validation = new StockStateValidationServiceImpl();
+describe('StockStateInvariantsServiceImpl', () => {
+  const invariants = new StockStateInvariantsServiceImpl();
   const valid: StockState = {
     productId: 'PRODUCT-1',
     locationId: 'WH-1',
@@ -15,25 +15,25 @@ describe('StockStateValidationServiceImpl', () => {
   };
 
   const expectRejected = (state: unknown, code: StockStateErrorCode) =>
-    expect(() => validation.validateStockState(state as StockState)).toThrow(
+    expect(() => invariants.validateStockState(state as StockState)).toThrow(
       expect.objectContaining({ name: InvalidStockStateError.name, code }),
     );
 
   it('accepts a valid state', () => {
-    expect(() => validation.validateStockState(valid)).not.toThrow();
+    expect(() => invariants.validateStockState(valid)).not.toThrow();
   });
 
   it('accepts zero quantities and the largest safe integer', () => {
     const max = Number.MAX_SAFE_INTEGER;
     expect(() =>
-      validation.validateStockState({
+      invariants.validateStockState({
         ...valid,
         physicalQuantity: 0,
         reservedQuantity: 0,
       }),
     ).not.toThrow();
     expect(() =>
-      validation.validateStockState({
+      invariants.validateStockState({
         ...valid,
         physicalQuantity: max,
         reservedQuantity: max,
@@ -43,7 +43,7 @@ describe('StockStateValidationServiceImpl', () => {
 
   it('accepts identifiers with surrounding spaces as they are', () => {
     expect(() =>
-      validation.validateStockState({ ...valid, productId: ' P ' }),
+      invariants.validateStockState({ ...valid, productId: ' P ' }),
     ).not.toThrow();
   });
 

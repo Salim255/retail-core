@@ -4,14 +4,14 @@ import {
   StockStateErrorCode,
 } from '../../types/inventory-stock-state.types.js';
 import { StockStateCreationServiceImpl } from '../stock-state-creation/stock-state-creation.implementation.service.js';
-import { StockStateValidationServiceImpl } from '../stock-state-validation/stock-state-validation.implementation.service.js';
+import { StockStateInvariantsServiceImpl } from '../stock-state-invariants/stock-state-invariants.implementation.service.js';
 import { StockStateTransitionServiceImpl } from './stock-state-transition.implementation.service.js';
 
 describe('StockStateTransitionServiceImpl', () => {
   const identity = { productId: 'PRODUCT-1', locationId: 'WH-1' };
-  const validation = new StockStateValidationServiceImpl();
-  const creation = new StockStateCreationServiceImpl(validation);
-  const transition = new StockStateTransitionServiceImpl(validation, creation);
+  const invariants = new StockStateInvariantsServiceImpl();
+  const creation = new StockStateCreationServiceImpl(invariants);
+  const transition = new StockStateTransitionServiceImpl(invariants, creation);
 
   const initialState = () =>
     creation.createStockState(identity, {

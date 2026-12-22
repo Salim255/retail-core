@@ -17,7 +17,7 @@ import { InventoryStockStateServiceImpl } from '../../inventory-stock-state/serv
 import { StockStateCreationServiceImpl } from '../../inventory-stock-state/services/stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from '../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateTransitionServiceImpl } from '../../inventory-stock-state/services/stock-state-transition/stock-state-transition.implementation.service.js';
-import { StockStateValidationServiceImpl } from '../../inventory-stock-state/services/stock-state-validation/stock-state-validation.implementation.service.js';
+import { StockStateInvariantsServiceImpl } from '../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
 import { ReservationMovementReason } from '../types/inventory-movement-journal.types.js';
 import { InventoryMovementJournalServiceImpl } from './inventory-movement-journal.implementation.service.js';
 import { MovementJournalCreationServiceImpl } from './movement-journal-creation/movement-journal-creation.implementation.service.js';
@@ -28,15 +28,15 @@ import { StockChangeRecordingServiceImpl } from './stock-change-recording/stock-
 
 describe('InventoryMovementJournalServiceImpl', () => {
   // Stock State
-  const stateValidation = new StockStateValidationServiceImpl();
-  const stateCreation = new StockStateCreationServiceImpl(stateValidation);
+  const stateInvariants = new StockStateInvariantsServiceImpl();
+  const stateCreation = new StockStateCreationServiceImpl(stateInvariants);
   const stockState = new InventoryStockStateServiceImpl(
-    stateValidation,
+    stateInvariants,
     stateCreation,
-    new StockStateDerivedPropertiesServiceImpl(stateValidation),
+    new StockStateDerivedPropertiesServiceImpl(stateInvariants),
   );
   const transition = new StockStateTransitionServiceImpl(
-    stateValidation,
+    stateInvariants,
     stateCreation,
   );
   // Stock Manager

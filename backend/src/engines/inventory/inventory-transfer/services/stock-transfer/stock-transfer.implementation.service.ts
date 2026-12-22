@@ -9,12 +9,12 @@ import {
   TransferResult,
 } from '../../types/inventory-transfer.types.js';
 import { buildTransferResult } from '../../utils/inventory-transfer.utils.js';
-import { TransferValidationService } from '../transfer-validation/transfer-validation.interface.service.js';
+import { TransferInvariantsService } from '../transfer-invariants/transfer-invariants.interface.service.js';
 import { StockTransferService } from './stock-transfer.interface.service.js';
 
 export class StockTransferServiceImpl extends StockTransferService {
   constructor(
-    private readonly transferValidation: TransferValidationService,
+    private readonly transferInvariants: TransferInvariantsService,
     private readonly stockState: InventoryStockStateService,
     private readonly availability: InventoryAvailabilityService,
     private readonly stockStateTransition: StockStateTransitionService,
@@ -28,10 +28,10 @@ export class StockTransferServiceImpl extends StockTransferService {
     request: TransferRequest,
   ): TransferResult {
     // 1. Request, then both states, then the route between them.
-    this.transferValidation.validateTransferRequest(request);
+    this.transferInvariants.validateTransferRequest(request);
     this.stockState.validateStockState(source);
     this.stockState.validateStockState(destination);
-    this.transferValidation.validateTransferRoute(source, destination);
+    this.transferInvariants.validateTransferRoute(source, destination);
 
     // 2. Both sides can take the change.
     if (!this.availability.hasSufficientStock(source, request.quantity)) {

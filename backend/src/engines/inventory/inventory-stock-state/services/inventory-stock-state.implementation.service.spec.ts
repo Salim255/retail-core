@@ -2,14 +2,14 @@ import { StockStatus } from '../types/inventory-stock-state.types.js';
 import { InventoryStockStateServiceImpl } from './inventory-stock-state.implementation.service.js';
 import { StockStateCreationServiceImpl } from './stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from './stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
-import { StockStateValidationServiceImpl } from './stock-state-validation/stock-state-validation.implementation.service.js';
+import { StockStateInvariantsServiceImpl } from './stock-state-invariants/stock-state-invariants.implementation.service.js';
 
 describe('InventoryStockStateServiceImpl', () => {
-  const validation = new StockStateValidationServiceImpl();
+  const invariants = new StockStateInvariantsServiceImpl();
   const service = new InventoryStockStateServiceImpl(
-    validation,
-    new StockStateCreationServiceImpl(validation),
-    new StockStateDerivedPropertiesServiceImpl(validation),
+    invariants,
+    new StockStateCreationServiceImpl(invariants),
+    new StockStateDerivedPropertiesServiceImpl(invariants),
   );
 
   it('exposes the public operations end to end', () => {

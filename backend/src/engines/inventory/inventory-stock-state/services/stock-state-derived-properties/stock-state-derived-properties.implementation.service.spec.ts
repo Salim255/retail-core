@@ -3,13 +3,13 @@ import {
   StockState,
   StockStatus,
 } from '../../types/inventory-stock-state.types.js';
-import { StockStateValidationServiceImpl } from '../stock-state-validation/stock-state-validation.implementation.service.js';
+import { StockStateInvariantsServiceImpl } from '../stock-state-invariants/stock-state-invariants.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from './stock-state-derived-properties.implementation.service.js';
 
 describe('StockStateDerivedPropertiesServiceImpl', () => {
   const identity = { productId: 'PRODUCT-1', locationId: 'WH-1' };
   const derived = new StockStateDerivedPropertiesServiceImpl(
-    new StockStateValidationServiceImpl(),
+    new StockStateInvariantsServiceImpl(),
   );
   const state = (physicalQuantity: number, reservedQuantity: number) => ({
     ...identity,

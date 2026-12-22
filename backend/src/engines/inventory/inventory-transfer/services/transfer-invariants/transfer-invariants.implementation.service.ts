@@ -8,9 +8,9 @@ import {
   isNonEmptyString,
   isPositiveSafeInteger,
 } from '../../utils/inventory-transfer.utils.js';
-import { TransferValidationService } from './transfer-validation.interface.service.js';
+import { TransferInvariantsService } from './transfer-invariants.interface.service.js';
 
-export class TransferValidationServiceImpl extends TransferValidationService {
+export class TransferInvariantsServiceImpl extends TransferInvariantsService {
   validateTransferRequest(request: TransferRequest): void {
     if (typeof request !== 'object' || request === null) {
       throw new InvalidTransferError(TransferErrorCode.INVALID_REQUEST);

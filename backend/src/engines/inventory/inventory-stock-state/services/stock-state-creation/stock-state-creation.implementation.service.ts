@@ -4,11 +4,11 @@ import {
   StockQuantities,
   StockState,
 } from '../../types/inventory-stock-state.types.js';
-import { StockStateValidationService } from '../stock-state-validation/stock-state-validation.interface.service.js';
+import { StockStateInvariantsService } from '../stock-state-invariants/stock-state-invariants.interface.service.js';
 import { StockStateCreationService } from './stock-state-creation.interface.service.js';
 
 export class StockStateCreationServiceImpl extends StockStateCreationService {
-  constructor(private readonly validation: StockStateValidationService) {
+  constructor(private readonly invariants: StockStateInvariantsService) {
     super();
   }
 
@@ -22,7 +22,7 @@ export class StockStateCreationServiceImpl extends StockStateCreationService {
       physicalQuantity: quantities?.physicalQuantity,
       reservedQuantity: quantities?.reservedQuantity,
     };
-    this.validation.validateStockState(state);
+    this.invariants.validateStockState(state);
     return Object.freeze(state);
   }
 }

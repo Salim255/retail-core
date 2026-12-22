@@ -1,7 +1,7 @@
 import { InventoryStockStateServiceImpl } from '../../../inventory-stock-state/services/inventory-stock-state.implementation.service.js';
 import { StockStateCreationServiceImpl } from '../../../inventory-stock-state/services/stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from '../../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
-import { StockStateValidationServiceImpl } from '../../../inventory-stock-state/services/stock-state-validation/stock-state-validation.implementation.service.js';
+import { StockStateInvariantsServiceImpl } from '../../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
 import {
   StockChangeReason,
   StockChangeResult,
@@ -13,12 +13,12 @@ import { MovementValidationServiceImpl } from '../movement-validation/movement-v
 import { StockChangeRecordingServiceImpl } from './stock-change-recording.implementation.service.js';
 
 describe('StockChangeRecordingServiceImpl', () => {
-  const stateValidation = new StockStateValidationServiceImpl();
-  const stateCreation = new StockStateCreationServiceImpl(stateValidation);
+  const stateInvariants = new StockStateInvariantsServiceImpl();
+  const stateCreation = new StockStateCreationServiceImpl(stateInvariants);
   const stockState = new InventoryStockStateServiceImpl(
-    stateValidation,
+    stateInvariants,
     stateCreation,
-    new StockStateDerivedPropertiesServiceImpl(stateValidation),
+    new StockStateDerivedPropertiesServiceImpl(stateInvariants),
   );
   const validation = new MovementValidationServiceImpl(stockState);
   const journalCreation = new MovementJournalCreationServiceImpl(validation);

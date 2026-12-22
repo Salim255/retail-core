@@ -2,7 +2,7 @@ import { InventoryStockStateServiceImpl } from '../../inventory-stock-state/serv
 import { StockStateCreationServiceImpl } from '../../inventory-stock-state/services/stock-state-creation/stock-state-creation.implementation.service.js';
 import { StockStateDerivedPropertiesServiceImpl } from '../../inventory-stock-state/services/stock-state-derived-properties/stock-state-derived-properties.implementation.service.js';
 import { StockStateTransitionServiceImpl } from '../../inventory-stock-state/services/stock-state-transition/stock-state-transition.implementation.service.js';
-import { StockStateValidationServiceImpl } from '../../inventory-stock-state/services/stock-state-validation/stock-state-validation.implementation.service.js';
+import { StockStateInvariantsServiceImpl } from '../../inventory-stock-state/services/stock-state-invariants/stock-state-invariants.implementation.service.js';
 import { StockStatus } from '../../inventory-stock-state/types/inventory-stock-state.types.js';
 import { StockChangeReason } from '../types/inventory-stock-manager.types.js';
 import { InventoryStockManagerServiceImpl } from './inventory-stock-manager.implementation.service.js';
@@ -12,15 +12,15 @@ import { StockReceivingServiceImpl } from './stock-receiving/stock-receiving.imp
 import { StockRemovalServiceImpl } from './stock-removal/stock-removal.implementation.service.js';
 
 describe('InventoryStockManagerServiceImpl', () => {
-  const stateValidation = new StockStateValidationServiceImpl();
-  const creation = new StockStateCreationServiceImpl(stateValidation);
+  const stateInvariants = new StockStateInvariantsServiceImpl();
+  const creation = new StockStateCreationServiceImpl(stateInvariants);
   const stockState = new InventoryStockStateServiceImpl(
-    stateValidation,
+    stateInvariants,
     creation,
-    new StockStateDerivedPropertiesServiceImpl(stateValidation),
+    new StockStateDerivedPropertiesServiceImpl(stateInvariants),
   );
   const transition = new StockStateTransitionServiceImpl(
-    stateValidation,
+    stateInvariants,
     creation,
   );
   const changeValidation = new StockChangeValidationServiceImpl();

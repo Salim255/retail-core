@@ -11,7 +11,7 @@ import {
  *
  * This is the public contract of the component. Its work is split across
  * focused sub-services, one folder each:
- * - stock-state-validation         enforces the invariants
+ * - stock-state-invariants         enforces the invariants
  * - stock-state-creation           builds validated, frozen states
  * - stock-state-derived-properties identity, available quantity, status
  * - stock-state-transition         internal: moves a state to new quantities
@@ -32,7 +32,7 @@ export abstract class InventoryStockStateService {
     quantities?: StockQuantities,
   ): StockState;
 
-  /** @see StockStateValidationService.validateStockState */
+  /** @see StockStateInvariantsService.validateStockState */
   abstract validateStockState(state: StockState): void;
 
   /** @see StockStateDerivedPropertiesService.getStockIdentity */

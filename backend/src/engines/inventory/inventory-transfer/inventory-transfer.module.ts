@@ -8,8 +8,8 @@ import { InventoryTransferServiceImpl } from './services/inventory-transfer.impl
 import { InventoryTransferService } from './services/inventory-transfer.interface.service.js';
 import { StockTransferServiceImpl } from './services/stock-transfer/stock-transfer.implementation.service.js';
 import { StockTransferService } from './services/stock-transfer/stock-transfer.interface.service.js';
-import { TransferValidationServiceImpl } from './services/transfer-validation/transfer-validation.implementation.service.js';
-import { TransferValidationService } from './services/transfer-validation/transfer-validation.interface.service.js';
+import { TransferInvariantsServiceImpl } from './services/transfer-invariants/transfer-invariants.implementation.service.js';
+import { TransferInvariantsService } from './services/transfer-invariants/transfer-invariants.interface.service.js';
 
 /**
  * NestJS wiring only; the transfer services themselves are
@@ -20,25 +20,25 @@ import { TransferValidationService } from './services/transfer-validation/transf
   imports: [InventoryStockStateModule, InventoryAvailabilityModule],
   providers: [
     {
-      provide: TransferValidationService,
-      useClass: TransferValidationServiceImpl,
+      provide: TransferInvariantsService,
+      useClass: TransferInvariantsServiceImpl,
     },
     {
       provide: StockTransferService,
       useFactory: (
-        validation: TransferValidationService,
+        invariants: TransferInvariantsService,
         stockState: InventoryStockStateService,
         availability: InventoryAvailabilityService,
         transition: StockStateTransitionService,
       ) =>
         new StockTransferServiceImpl(
-          validation,
+          invariants,
           stockState,
           availability,
           transition,
         ),
       inject: [
-        TransferValidationService,
+        TransferInvariantsService,
         InventoryStockStateService,
         InventoryAvailabilityService,
         StockStateTransitionService,

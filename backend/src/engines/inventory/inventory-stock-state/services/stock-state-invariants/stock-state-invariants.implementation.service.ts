@@ -7,9 +7,9 @@ import {
   assertNonEmptyIdentifier,
   assertValidQuantity,
 } from '../../utils/inventory-stock-state.utils.js';
-import { StockStateValidationService } from './stock-state-validation.interface.service.js';
+import { StockStateInvariantsService } from './stock-state-invariants.interface.service.js';
 
-export class StockStateValidationServiceImpl extends StockStateValidationService {
+export class StockStateInvariantsServiceImpl extends StockStateInvariantsService {
   validateStockState(state: StockState): void {
     if (typeof state !== 'object' || state === null) {
       throw new InvalidStockStateError(StockStateErrorCode.INVALID_STOCK_STATE);
