@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { InventoryStockManagerModule } from './engines/inventory/inventory-stock-manager/inventory-stock-manager.module.js';
 import { InventoryStockStateModule } from './engines/inventory/inventory-stock-state/inventory-stock-state.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -17,6 +18,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'backend',
     }),
     InventoryStockStateModule,
+    InventoryStockManagerModule,
   ],
   controllers: [AppController],
   providers: [AppService],

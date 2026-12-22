@@ -13,7 +13,10 @@ import { StockStateValidationService } from './services/stock-state-validation/s
 /**
  * NestJS wiring only; the stock state services themselves are
  * framework-independent, so dependencies are passed explicitly here.
- * Only the public contract is exported; transitions stay internal.
+ * Exports the public contract, plus the transition service for other
+ * inventory engine components (e.g. the stock manager). Code outside the
+ * inventory engine should change stock through the stock manager, never
+ * through transitions directly.
  */
 @Module({
   providers: [
@@ -60,6 +63,6 @@ import { StockStateValidationService } from './services/stock-state-validation/s
       ],
     },
   ],
-  exports: [InventoryStockStateService],
+  exports: [InventoryStockStateService, StockStateTransitionService],
 })
 export class InventoryStockStateModule {}
