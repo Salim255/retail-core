@@ -1,3 +1,5 @@
+import { CheckoutPaymentAssessment } from '../../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
+import { CheckoutPaymentCondition } from '../../../../payment/payment-processor/types/checkout-payment-condition.type.js';
 import { StockState } from '../../../../inventory/inventory-stock-state/types/stock-state.type.js';
 import { ProductState } from '../../../../product-catalog/product-state/types/product-state.type.js';
 import { SaleItemState } from '../../../sale-state/types/sale-item-state.type.js';
@@ -275,11 +277,30 @@ describe('CheckoutAbandonmentServiceImpl', () => {
   const reservations = prepared.reservations;
   /** Milk 100/22, bread 50/13, coffee 30/6 after preparation. */
   const reservedStocks = prepared.stocks;
+  /** The Payment Processor's assessment of checkout in the given condition. */
+  const assessmentOf = (
+    condition: CheckoutPaymentCondition,
+    changes: Partial<CheckoutPaymentAssessment> = {},
+  ): CheckoutPaymentAssessment =>
+    Object.freeze({
+      checkoutId: checkout.checkoutId,
+      saleId: checkout.saleId,
+      currency: checkout.currency,
+      requiredAmount: checkout.requiredAmount,
+      condition,
+      confirmedAppliedAmount:
+        condition === 'SATISFIED' ? checkout.requiredAmount : 0,
+      successfulPaymentId: condition === 'SATISFIED' ? 'PAY-001' : null,
+      unresolvedPaymentId: condition === 'UNRESOLVED' ? 'PAY-001' : null,
+      ...changes,
+    });
+  const noPayment = assessmentOf('NO_PAYMENT');
 
   it('moves the sale to OPEN and the checkout to ABANDONED', () => {
     const result = abandonment.abandonCheckout(
       pendingSale,
       checkout,
+      noPayment,
       reservations,
       reservedStocks,
     );
@@ -291,6 +312,7 @@ describe('CheckoutAbandonmentServiceImpl', () => {
     const result = abandonment.abandonCheckout(
       pendingSale,
       checkout,
+      noPayment,
       reservations,
       reservedStocks,
     );
@@ -306,6 +328,7 @@ describe('CheckoutAbandonmentServiceImpl', () => {
     const result = abandonment.abandonCheckout(
       pendingSale,
       checkout,
+      noPayment,
       reservations,
       reservedStocks,
     );
@@ -320,6 +343,7 @@ describe('CheckoutAbandonmentServiceImpl', () => {
       abandonment.abandonCheckout(
         pendingSale,
         { ...checkout, status: 'COMPLETED' },
+        noPayment,
         reservations,
         reservedStocks,
       ),
@@ -331,6 +355,7 @@ describe('CheckoutAbandonmentServiceImpl', () => {
       abandonment.abandonCheckout(
         saleWith(basket, 'OPEN'),
         checkout,
+        noPayment,
         reservations,
         reservedStocks,
       ),
@@ -342,6 +367,7 @@ describe('CheckoutAbandonmentServiceImpl', () => {
       abandonment.abandonCheckout(
         pendingSale,
         checkout,
+        noPayment,
         [{ ...reservations[0], quantity: 1 }, reservations[1], reservations[2]],
         reservedStocks,
       ),
@@ -353,6 +379,7 @@ describe('CheckoutAbandonmentServiceImpl', () => {
       abandonment.abandonCheckout(
         saleWith(basket, 'OPEN'),
         checkout,
+        noPayment,
         [],
         reservedStocks,
       ),
@@ -363,6 +390,7 @@ describe('CheckoutAbandonmentServiceImpl', () => {
     const abandoned = abandonment.abandonCheckout(
       pendingSale,
       checkout,
+      noPayment,
       reservations,
       reservedStocks,
     );
@@ -385,5 +413,54 @@ describe('CheckoutAbandonmentServiceImpl', () => {
       status: 'PREPARED',
     });
     expect(second.stocks).toEqual(reservedStocks);
+  });
+
+  describe('payment', () => {
+    it.each([
+      [
+        'an unresolved payment',
+        'UNRESOLVED',
+        CheckoutErrorCode.PAYMENT_UNRESOLVED,
+      ],
+      [
+        'a collected payment',
+        'SATISFIED',
+        CheckoutErrorCode.PAYMENT_ALREADY_COLLECTED,
+      ],
+    ] as const)('rejects %s', (_label, condition, code) => {
+      expect(() =>
+        abandonment.abandonCheckout(
+          pendingSale,
+          checkout,
+          assessmentOf(condition),
+          reservations,
+          reservedStocks,
+        ),
+      ).toThrow(errorWith(code));
+    });
+
+    it('rejects an assessment of another checkout', () => {
+      expect(() =>
+        abandonment.abandonCheckout(
+          pendingSale,
+          checkout,
+          assessmentOf('NO_PAYMENT', { checkoutId: 'CHK-002' }),
+          reservations,
+          reservedStocks,
+        ),
+      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_CHECKOUT_MISMATCH));
+    });
+
+    it('checks the payment before the reservations', () => {
+      expect(() =>
+        abandonment.abandonCheckout(
+          pendingSale,
+          checkout,
+          assessmentOf('UNRESOLVED'),
+          [],
+          reservedStocks,
+        ),
+      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_UNRESOLVED));
+    });
   });
 });

@@ -19,11 +19,7 @@ export class PaymentMethodSelectionServiceImpl extends PaymentMethodSelectionSer
     currentPayment: PaymentState,
     input: PaymentMethodInput,
   ): PaymentMethodResult {
-    this.invariants.validatePaymentMethodInput(input);
-    this.invariants.validateInputHasOnlyKnownProperties(input);
-    this.invariants.validatePaymentMethodIsSupported(input.method);
-    this.invariants.validatePaymentState(currentPayment);
-    this.invariants.validateMethodMatchesPayment(currentPayment, input.method);
+    this.validateSelection(currentPayment, input);
     switch (input.method) {
       case 'CASH':
         return this.cashHandling.handleCashPayment(
@@ -38,5 +34,37 @@ export class PaymentMethodSelectionServiceImpl extends PaymentMethodSelectionSer
           input.evidence,
         );
     }
+  }
+
+  resolvePaymentMethod(
+    currentPayment: PaymentState,
+    originalInput: PaymentMethodInput,
+  ): PaymentMethodResult {
+    this.validateSelection(currentPayment, originalInput);
+    switch (originalInput.method) {
+      case 'CASH':
+        return this.cashHandling.resolveCashPayment(
+          currentPayment,
+          originalInput.command,
+          originalInput.evidence,
+        );
+      case 'CARD':
+        return this.cardHandling.resolveCardPayment(
+          currentPayment,
+          originalInput.command,
+          originalInput.evidence,
+        );
+    }
+  }
+
+  private validateSelection(
+    payment: PaymentState,
+    input: PaymentMethodInput,
+  ): void {
+    this.invariants.validatePaymentMethodInput(input);
+    this.invariants.validateInputHasOnlyKnownProperties(input);
+    this.invariants.validatePaymentMethodIsSupported(input.method);
+    this.invariants.validatePaymentState(payment);
+    this.invariants.validateMethodMatchesPayment(payment, input.method);
   }
 }

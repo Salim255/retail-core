@@ -6,7 +6,7 @@ import { CheckoutClosingResult } from '../types/checkout-closing-result.type.js'
 import { CheckoutPreparationRequest } from '../types/checkout-preparation-request.type.js';
 import { CheckoutPreparationResult } from '../types/checkout-preparation-result.type.js';
 import { CheckoutState } from '../types/checkout-state.type.js';
-import { PaymentEvidence } from '../types/payment-evidence.type.js';
+import { CheckoutPaymentAssessment } from '../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
 
 /**
  * Checkout Manager: transforms a customer's intended purchase into a
@@ -20,14 +20,20 @@ import { PaymentEvidence } from '../types/payment-evidence.type.js';
  * | Inventory               | availability; reserve, release, fulfil |
  * | Sale Pricing Calculator | the amount to pay                    |
  * | Sale Lifecycle Manager  | sale status transitions              |
- * | Payment Engine          | payment evidence (upcoming)          |
+ * | Payment Processor       | the checkout's payment assessment    |
  *
  * Purchase flow:
  * 1. Prepare purchase        Sale Manager, Sale Item Manager
  * 2. Calculate amount        Sale Pricing Calculator
  * 3. Prepare checkout        Checkout Manager: prepareCheckout()
- * 4. Satisfy payment         Payment Engine (upcoming)
+ * 4. Satisfy payment         Payment Engine; Payment Processor:
+ *                            assessCheckoutPayment()
  * 5. Finalize checkout       Checkout Manager: completeCheckout()
+ *
+ * Every closing receives the Payment Processor's assessment, derived
+ * from the authoritative Payment States: only a SATISFIED (or
+ * NOT_REQUIRED) checkout completes, an UNRESOLVED payment blocks every
+ * closing, and a collected payment is never abandoned or cancelled.
  *
  * Each attempt is recorded as a Checkout State: the locked sale, its
  * required amount and the reservations made for it. A sale may have
@@ -75,7 +81,7 @@ export abstract class CheckoutManagerService {
   abstract completeCheckout(
     sale: SaleState,
     checkout: CheckoutState,
-    payment: PaymentEvidence,
+    payment: CheckoutPaymentAssessment,
     reservations: readonly Reservation[],
     stocks: readonly StockState[],
   ): CheckoutClosingResult;
@@ -84,6 +90,7 @@ export abstract class CheckoutManagerService {
   abstract abandonCheckout(
     sale: SaleState,
     checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
     reservations: readonly Reservation[],
     stocks: readonly StockState[],
   ): CheckoutClosingResult;
@@ -92,6 +99,7 @@ export abstract class CheckoutManagerService {
   abstract cancelCheckout(
     sale: SaleState,
     checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
     reservations: readonly Reservation[],
     stocks: readonly StockState[],
   ): CheckoutClosingResult;

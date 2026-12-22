@@ -562,4 +562,32 @@ describe('PaymentMethodInvariantsServiceImpl', () => {
       ).toThrow(errorWith(PaymentMethodHandlerErrorCode.INVALID_RESULT_REASON));
     });
   });
+  describe('resolution', () => {
+    it.each([
+      'PENDING',
+      'PROCESSING',
+      'SUCCEEDED',
+      'FAILED',
+      'CANCELLED',
+    ] as const)('rejects a %s payment for resolution', (status) => {
+      const payment =
+        status === 'SUCCEEDED'
+          ? paymentWith('CASH', {
+              status,
+              receivedAmount: 1210,
+              appliedAmount: 1210,
+            })
+          : paymentWith('CASH', { status });
+      expect(() => invariants.validatePaymentIsUncertain(payment)).toThrow(
+        errorWith(PaymentMethodHandlerErrorCode.PAYMENT_NOT_UNCERTAIN),
+      );
+    });
+    it('accepts an UNCERTAIN payment', () => {
+      expect(() =>
+        invariants.validatePaymentIsUncertain(
+          paymentWith('CASH', { status: 'UNCERTAIN' }),
+        ),
+      ).not.toThrow();
+    });
+  });
 });

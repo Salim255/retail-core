@@ -361,4 +361,63 @@ describe('PaymentMethodCashHandlingServiceImpl', () => {
       handle(paymentWith('CARD', { status: 'PENDING' }), cashCommand(0)),
     ).toThrow(errorWith(PaymentMethodHandlerErrorCode.INVALID_TENDERED_AMOUNT));
   });
+  describe('resolveCashPayment: the original operation of an UNCERTAIN payment', () => {
+    const uncertain = paymentWith('CASH', { status: 'UNCERTAIN' });
+    const resolve = (
+      evidence: CashExecutionEvidence,
+      payment: PaymentState = uncertain,
+      command: CashPaymentCommand = cashCommand(),
+    ) => cashHandling.resolveCashPayment(payment, command, evidence);
+
+    it('confirmed receipt and change: SUCCEEDED with the original tender', () => {
+      expect(resolve(cashCompleted())).toEqual(
+        resultOf('CASH', {
+          outcome: 'SUCCEEDED',
+          receivedAmount: 2000,
+          appliedAmount: 1210,
+          changeAmount: 790,
+          reason: null,
+        }),
+      );
+    });
+    it('confirmed non-collection: FAILED', () => {
+      expect(resolve(cashNotCollected)).toMatchObject({
+        outcome: 'FAILED',
+        reason: PaymentMethodResultReason.CASH_NOT_COLLECTED,
+      });
+    });
+    it('still unknown: UNCERTAIN', () => {
+      expect(resolve(cashUnknown)).toMatchObject({
+        outcome: 'UNCERTAIN',
+        reason: PaymentMethodResultReason.CASH_OUTCOME_UNKNOWN,
+      });
+    });
+    it('a wrong change stays UNCERTAIN', () => {
+      expect(resolve(cashCompleted(2000, 700))).toMatchObject({
+        outcome: 'UNCERTAIN',
+        reason: PaymentMethodResultReason.CASH_CHANGE_MISMATCH,
+      });
+    });
+    it('rejects a payment that is not UNCERTAIN', () => {
+      expect(() => resolve(cashCompleted(), cashPayment)).toThrow(
+        errorWith(PaymentMethodHandlerErrorCode.PAYMENT_NOT_UNCERTAIN),
+      );
+    });
+    it('rejects evidence about another payment', () => {
+      expect(() => resolve(cashCompleted(2000, 790, 'PAY-002'))).toThrow(
+        errorWith(PaymentMethodHandlerErrorCode.EVIDENCE_PAYMENT_MISMATCH),
+      );
+    });
+    it('checks the original command like an execution', () => {
+      expect(() =>
+        resolve(cashCompleted(), uncertain, cashCommand(1000)),
+      ).toThrow(
+        errorWith(PaymentMethodHandlerErrorCode.INSUFFICIENT_TENDERED_AMOUNT),
+      );
+    });
+    it('never modifies the payment', () => {
+      resolve(cashCompleted());
+      expect(uncertain.status).toBe('UNCERTAIN');
+    });
+  });
 });

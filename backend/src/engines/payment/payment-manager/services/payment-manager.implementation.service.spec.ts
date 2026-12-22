@@ -253,7 +253,12 @@ describe('PaymentManagerServiceImpl', () => {
       ...changes,
     });
 
-  const manager = new PaymentManagerServiceImpl(creation, retrieval);
+  const manager = new PaymentManagerServiceImpl(
+    creation,
+    retrieval,
+    checkoutEligibility,
+    attemptValidation,
+  );
 
   it('card declined, then cash: two attempts, the first preserved', () => {
     const card = manager.createPayment(
@@ -308,5 +313,47 @@ describe('PaymentManagerServiceImpl', () => {
         paymentOf('PAY-001', 'UNCERTAIN'),
       ]),
     ).toThrow(errorWith(PaymentManagerErrorCode.UNRESOLVED_PAYMENT_ATTEMPT));
+  });
+  describe('eligibility checks shared with the Payment Processor', () => {
+    it('assertCheckoutIsPayable', () => {
+      expect(() =>
+        manager.assertCheckoutIsPayable(sale, checkout),
+      ).not.toThrow();
+      expect(() =>
+        manager.assertCheckoutIsPayable(
+          sale,
+          checkoutWith({ status: 'CANCELLED' }),
+        ),
+      ).toThrow(errorWith(PaymentManagerErrorCode.CHECKOUT_NOT_PREPARED));
+    });
+    it('assertPaymentAttemptAllowed', () => {
+      expect(() =>
+        manager.assertPaymentAttemptAllowed('CHK-001', [
+          paymentOf('PAY-001', 'FAILED'),
+        ]),
+      ).not.toThrow();
+      expect(() =>
+        manager.assertPaymentAttemptAllowed('CHK-001', [
+          paymentOf('PAY-001', 'UNCERTAIN'),
+        ]),
+      ).toThrow(errorWith(PaymentManagerErrorCode.UNRESOLVED_PAYMENT_ATTEMPT));
+    });
+    it('assertPaymentHistoryIsConsistent', () => {
+      expect(() =>
+        manager.assertPaymentHistoryIsConsistent(checkout, [
+          paymentOf('PAY-001', 'FAILED'),
+        ]),
+      ).not.toThrow();
+      expect(() =>
+        manager.assertPaymentHistoryIsConsistent(checkout, [
+          paymentOf('PAY-001', 'FAILED', { saleId: 'SAL-002' }),
+        ]),
+      ).toThrow(errorWith(PaymentManagerErrorCode.PAYMENT_SALE_MISMATCH));
+      expect(() =>
+        manager.assertPaymentHistoryIsConsistent(checkout, [
+          paymentOf('PAY-001', 'FAILED', { requiredAmount: 1000 }),
+        ]),
+      ).toThrow(errorWith(PaymentManagerErrorCode.PAYMENT_AMOUNT_MISMATCH));
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { CheckoutState } from '../types/checkout-state.type.js';
 import { StockState } from '../../../inventory/inventory-stock-state/types/stock-state.type.js';
 import { ProductState } from '../../../product-catalog/product-state/types/product-state.type.js';
 import { SaleItemState } from '../../sale-state/types/sale-item-state.type.js';
@@ -54,7 +55,8 @@ import { CheckoutProductRevalidationServiceImpl } from './checkout-product-reval
 import { CheckoutStockAllocationServiceImpl } from './checkout-stock-allocation/checkout-stock-allocation.implementation.service.js';
 import { CheckoutPreparationServiceImpl } from './checkout-preparation/checkout-preparation.implementation.service.js';
 import { CheckoutManagerServiceImpl } from './checkout-manager.implementation.service.js';
-import { PaymentEvidence } from '../types/payment-evidence.type.js';
+import { CheckoutPaymentAssessment } from '../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
+import { CheckoutPaymentCondition } from '../../../payment/payment-processor/types/checkout-payment-condition.type.js';
 import { CheckoutClosingServiceImpl } from './checkout-closing/checkout-closing.implementation.service.js';
 import { CheckoutStockFulfillmentServiceImpl } from './checkout-stock-fulfillment/checkout-stock-fulfillment.implementation.service.js';
 import { CheckoutStockReleaseServiceImpl } from './checkout-stock-release/checkout-stock-release.implementation.service.js';
@@ -288,13 +290,22 @@ describe('CheckoutManagerServiceImpl', () => {
   });
   const errorWith = (code: string) => expect.objectContaining({ code });
 
-  const payment: PaymentEvidence = Object.freeze({
-    paymentId: 'PAY-001',
-    checkoutId: 'CHK-001',
-    amount: 1210,
-    currency: 'EUR',
-    outcome: 'SUCCEEDED',
-  });
+  /** The Payment Processor's assessment of a checkout in the condition. */
+  const assessmentFor = (
+    checkout: CheckoutState,
+    condition: CheckoutPaymentCondition,
+  ): CheckoutPaymentAssessment =>
+    Object.freeze({
+      checkoutId: checkout.checkoutId,
+      saleId: checkout.saleId,
+      currency: checkout.currency,
+      requiredAmount: checkout.requiredAmount,
+      condition,
+      confirmedAppliedAmount:
+        condition === 'SATISFIED' ? checkout.requiredAmount : 0,
+      successfulPaymentId: condition === 'SATISFIED' ? 'PAY-001' : null,
+      unresolvedPaymentId: condition === 'UNRESOLVED' ? 'PAY-001' : null,
+    });
   const prepare = () =>
     checkoutManager.prepareCheckout(sale, request, products, stocks, []);
 
@@ -325,7 +336,7 @@ describe('CheckoutManagerServiceImpl', () => {
     const result = checkoutManager.completeCheckout(
       preparedCheckout.sale,
       preparedCheckout.checkout,
-      payment,
+      assessmentFor(preparedCheckout.checkout, 'SATISFIED'),
       preparedCheckout.reservations,
       preparedCheckout.stocks,
     );
@@ -346,6 +357,7 @@ describe('CheckoutManagerServiceImpl', () => {
     const result = checkoutManager.abandonCheckout(
       preparedCheckout.sale,
       preparedCheckout.checkout,
+      assessmentFor(preparedCheckout.checkout, 'NO_PAYMENT'),
       preparedCheckout.reservations,
       preparedCheckout.stocks,
     );
@@ -359,6 +371,7 @@ describe('CheckoutManagerServiceImpl', () => {
     const result = checkoutManager.cancelCheckout(
       preparedCheckout.sale,
       preparedCheckout.checkout,
+      assessmentFor(preparedCheckout.checkout, 'NO_PAYMENT'),
       preparedCheckout.reservations,
       preparedCheckout.stocks,
     );
@@ -385,6 +398,7 @@ describe('CheckoutManagerServiceImpl', () => {
     const abandoned = checkoutManager.abandonCheckout(
       first.sale,
       first.checkout,
+      assessmentFor(first.checkout, 'NO_PAYMENT'),
       first.reservations,
       first.stocks,
     );
@@ -412,7 +426,7 @@ describe('CheckoutManagerServiceImpl', () => {
     const completed = checkoutManager.completeCheckout(
       second.sale,
       second.checkout,
-      { ...payment, checkoutId: 'CHK-002', amount: 1410 },
+      assessmentFor(second.checkout, 'SATISFIED'),
       second.reservations,
       second.stocks,
     );
@@ -427,7 +441,7 @@ describe('CheckoutManagerServiceImpl', () => {
     const completed = checkoutManager.completeCheckout(
       first.sale,
       first.checkout,
-      payment,
+      assessmentFor(first.checkout, 'SATISFIED'),
       first.reservations,
       first.stocks,
     );
@@ -435,9 +449,53 @@ describe('CheckoutManagerServiceImpl', () => {
       checkoutManager.cancelCheckout(
         completed.sale,
         completed.checkout,
+        assessmentFor(completed.checkout, 'NO_PAYMENT'),
         completed.reservations,
         completed.stocks,
       ),
     ).toThrow(errorWith(CheckoutErrorCode.CHECKOUT_NOT_PREPARED));
+  });
+
+  it('an unresolved payment blocks completing, abandoning and cancelling', () => {
+    const first = prepare();
+    const unresolved = assessmentFor(first.checkout, 'UNRESOLVED');
+    const args = [first.reservations, first.stocks] as const;
+    expect(() =>
+      checkoutManager.completeCheckout(
+        first.sale,
+        first.checkout,
+        unresolved,
+        ...args,
+      ),
+    ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_UNRESOLVED));
+    expect(() =>
+      checkoutManager.abandonCheckout(
+        first.sale,
+        first.checkout,
+        unresolved,
+        ...args,
+      ),
+    ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_UNRESOLVED));
+    expect(() =>
+      checkoutManager.cancelCheckout(
+        first.sale,
+        first.checkout,
+        unresolved,
+        ...args,
+      ),
+    ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_UNRESOLVED));
+  });
+
+  it('a collected payment is never walked away from', () => {
+    const first = prepare();
+    expect(() =>
+      checkoutManager.cancelCheckout(
+        first.sale,
+        first.checkout,
+        assessmentFor(first.checkout, 'SATISFIED'),
+        first.reservations,
+        first.stocks,
+      ),
+    ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_ALREADY_COLLECTED));
   });
 });

@@ -20,20 +20,43 @@ export class PaymentMethodCardHandlingServiceImpl extends PaymentMethodCardHandl
     command: CardPaymentCommand,
     evidence: CardExecutionEvidence,
   ): PaymentMethodResult {
-    // command
+    this.validateCommand(command);
+    this.validateCurrentPayment(currentPayment);
+    this.invariants.validatePaymentIsProcessing(currentPayment);
+    return this.interpretEvidence(currentPayment, command, evidence);
+  }
+
+  resolveCardPayment(
+    currentPayment: PaymentState,
+    originalCommand: CardPaymentCommand,
+    evidence: CardExecutionEvidence,
+  ): PaymentMethodResult {
+    this.validateCommand(originalCommand);
+    this.validateCurrentPayment(currentPayment);
+    this.invariants.validatePaymentIsUncertain(currentPayment);
+    return this.interpretEvidence(currentPayment, originalCommand, evidence);
+  }
+
+  private validateCommand(command: CardPaymentCommand): void {
     this.invariants.validatePaymentCommand(command);
     this.invariants.validateCardCommandHasOnlyKnownProperties(command);
     this.invariants.validateCommandPaymentId(command.paymentId);
-    // current payment
-    this.invariants.validatePaymentState(currentPayment);
-    this.invariants.validateMethodMatchesPayment(currentPayment, 'CARD');
-    this.invariants.validatePaymentIsProcessing(currentPayment);
-    // command against the payment
-    this.invariants.validateCommandMatchesPayment(command, currentPayment);
-    // evidence
-    this.validateEvidence(currentPayment, evidence);
-    // interpretation
-    return this.interpret(currentPayment, evidence);
+  }
+
+  private validateCurrentPayment(payment: PaymentState): void {
+    this.invariants.validatePaymentState(payment);
+    this.invariants.validateMethodMatchesPayment(payment, 'CARD');
+  }
+
+  /** Command against the payment, then evidence, then interpretation. */
+  private interpretEvidence(
+    payment: PaymentState,
+    command: CardPaymentCommand,
+    evidence: CardExecutionEvidence,
+  ): PaymentMethodResult {
+    this.invariants.validateCommandMatchesPayment(command, payment);
+    this.validateEvidence(payment, evidence);
+    return this.interpret(payment, evidence);
   }
 
   private validateEvidence(

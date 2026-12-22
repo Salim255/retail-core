@@ -231,4 +231,35 @@ describe('PaymentMethodSelectionServiceImpl', () => {
       errorWith(PaymentMethodHandlerErrorCode.INSUFFICIENT_TENDERED_AMOUNT),
     );
   });
+  describe('resolvePaymentMethod', () => {
+    it('resolves with the payment method handler', () => {
+      expect(
+        selection.resolvePaymentMethod(
+          paymentWith('CASH', { status: 'UNCERTAIN' }),
+          cashInput,
+        ),
+      ).toMatchObject({ method: 'CASH', outcome: 'SUCCEEDED' });
+      expect(
+        selection.resolvePaymentMethod(
+          paymentWith('CARD', { status: 'UNCERTAIN' }),
+          cardInput,
+        ),
+      ).toMatchObject({ method: 'CARD', outcome: 'SUCCEEDED' });
+    });
+    it('rejects an input for another method', () => {
+      expect(() =>
+        selection.resolvePaymentMethod(
+          paymentWith('CARD', { status: 'UNCERTAIN' }),
+          cashInput,
+        ),
+      ).toThrow(
+        errorWith(PaymentMethodHandlerErrorCode.PAYMENT_METHOD_MISMATCH),
+      );
+    });
+    it('only resolves an UNCERTAIN payment', () => {
+      expect(() =>
+        selection.resolvePaymentMethod(cashPayment, cashInput),
+      ).toThrow(errorWith(PaymentMethodHandlerErrorCode.PAYMENT_NOT_UNCERTAIN));
+    });
+  });
 });

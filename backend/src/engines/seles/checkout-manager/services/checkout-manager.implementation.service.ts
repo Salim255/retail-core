@@ -6,7 +6,7 @@ import { CheckoutClosingResult } from '../types/checkout-closing-result.type.js'
 import { CheckoutPreparationRequest } from '../types/checkout-preparation-request.type.js';
 import { CheckoutPreparationResult } from '../types/checkout-preparation-result.type.js';
 import { CheckoutState } from '../types/checkout-state.type.js';
-import { PaymentEvidence } from '../types/payment-evidence.type.js';
+import { CheckoutPaymentAssessment } from '../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
 import { CheckoutAbandonmentService } from './checkout-abandonment/checkout-abandonment.interface.service.js';
 import { CheckoutCancellationService } from './checkout-cancellation/checkout-cancellation.interface.service.js';
 import { CheckoutCompletionService } from './checkout-completion/checkout-completion.interface.service.js';
@@ -42,7 +42,7 @@ export class CheckoutManagerServiceImpl extends CheckoutManagerService {
   completeCheckout(
     sale: SaleState,
     checkout: CheckoutState,
-    payment: PaymentEvidence,
+    payment: CheckoutPaymentAssessment,
     reservations: readonly Reservation[],
     stocks: readonly StockState[],
   ): CheckoutClosingResult {
@@ -58,12 +58,14 @@ export class CheckoutManagerServiceImpl extends CheckoutManagerService {
   abandonCheckout(
     sale: SaleState,
     checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
     reservations: readonly Reservation[],
     stocks: readonly StockState[],
   ): CheckoutClosingResult {
     return this.abandonment.abandonCheckout(
       sale,
       checkout,
+      payment,
       reservations,
       stocks,
     );
@@ -72,12 +74,14 @@ export class CheckoutManagerServiceImpl extends CheckoutManagerService {
   cancelCheckout(
     sale: SaleState,
     checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
     reservations: readonly Reservation[],
     stocks: readonly StockState[],
   ): CheckoutClosingResult {
     return this.cancellation.cancelCheckout(
       sale,
       checkout,
+      payment,
       reservations,
       stocks,
     );

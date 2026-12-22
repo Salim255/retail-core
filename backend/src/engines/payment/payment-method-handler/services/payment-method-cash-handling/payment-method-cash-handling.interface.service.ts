@@ -47,4 +47,19 @@ export abstract class PaymentMethodCashHandlingService {
     command: CashPaymentCommand,
     evidence: CashExecutionEvidence,
   ): PaymentMethodResult;
+
+  /**
+   * Interprets new evidence about the original cash operation of an
+   * UNCERTAIN payment, with the same rules as handleCashPayment. It takes
+   * the original command, never a new one: no other cash is collected.
+   * @returns a frozen result; the payment is not modified.
+   * @throws InvalidPaymentMethodHandlingError naming the first violated
+   *   rule, PAYMENT_NOT_UNCERTAIN for any other status.
+   * @throws InvalidPaymentStateError if the payment is invalid.
+   */
+  abstract resolveCashPayment(
+    currentPayment: PaymentState,
+    originalCommand: CashPaymentCommand,
+    evidence: CashExecutionEvidence,
+  ): PaymentMethodResult;
 }

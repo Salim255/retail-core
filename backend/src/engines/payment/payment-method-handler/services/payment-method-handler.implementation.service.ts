@@ -26,6 +26,13 @@ export class PaymentMethodHandlerServiceImpl extends PaymentMethodHandlerService
     return this.selection.handlePaymentMethod(currentPayment, input);
   }
 
+  resolvePaymentMethod(
+    currentPayment: PaymentState,
+    originalInput: PaymentMethodInput,
+  ): PaymentMethodResult {
+    return this.selection.resolvePaymentMethod(currentPayment, originalInput);
+  }
+
   handleCashPayment(
     currentPayment: PaymentState,
     command: CashPaymentCommand,

@@ -2,6 +2,7 @@ import { Reservation } from '../../../../inventory/inventory-reservation/types/r
 import { StockState } from '../../../../inventory/inventory-stock-state/types/stock-state.type.js';
 import { SaleState } from '../../../sale-state/types/sale-state.type.js';
 import { CheckoutClosingResult } from '../../types/checkout-closing-result.type.js';
+import { CheckoutPaymentAssessment } from '../../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
 import { CheckoutState } from '../../types/checkout-state.type.js';
 
 /**
@@ -17,10 +18,14 @@ import { CheckoutState } from '../../types/checkout-state.type.js';
  *
  * Steps, in order (nothing is produced unless every step succeeds):
  * 1. Checkout   PREPARED, for this sale; sale PENDING_PAYMENT
- * 2. Inventory  every reservation checked, then released
+ * 2. Payment    the Payment Processor's assessment for this checkout:
+ *               NO_PAYMENT or NOT_REQUIRED. An unresolved payment
+ *               must be settled first, a PENDING one safely
+ *               cancelled; a collected one is never walked away from
+ * 3. Inventory  every reservation checked, then released
  *               (Checkout Stock Release)
- * 3. Sale       PENDING_PAYMENT -> CANCELLED (Sale Lifecycle Manager)
- * 4. Checkout   PREPARED -> CANCELLED (Checkout State)
+ * 4. Sale       PENDING_PAYMENT -> CANCELLED (Sale Lifecycle Manager)
+ * 5. Checkout   PREPARED -> CANCELLED (Checkout State)
  */
 export abstract class CheckoutCancellationService {
   /**
@@ -34,6 +39,7 @@ export abstract class CheckoutCancellationService {
   abstract cancelCheckout(
     sale: SaleState,
     checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
     reservations: readonly Reservation[],
     stocks: readonly StockState[],
   ): CheckoutClosingResult;

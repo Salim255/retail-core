@@ -115,8 +115,21 @@ import { PaymentRetrievalService } from './services/payment-retrieval/payment-re
       useFactory: (
         creation: PaymentCreationService,
         retrieval: PaymentRetrievalService,
-      ) => new PaymentManagerServiceImpl(creation, retrieval),
-      inject: [PaymentCreationService, PaymentRetrievalService],
+        checkoutEligibility: PaymentCheckoutEligibilityService,
+        attemptValidation: PaymentAttemptValidationService,
+      ) =>
+        new PaymentManagerServiceImpl(
+          creation,
+          retrieval,
+          checkoutEligibility,
+          attemptValidation,
+        ),
+      inject: [
+        PaymentCreationService,
+        PaymentRetrievalService,
+        PaymentCheckoutEligibilityService,
+        PaymentAttemptValidationService,
+      ],
     },
   ],
   exports: [PaymentManagerService],

@@ -22,25 +22,48 @@ export class PaymentMethodCashHandlingServiceImpl extends PaymentMethodCashHandl
     command: CashPaymentCommand,
     evidence: CashExecutionEvidence,
   ): PaymentMethodResult {
-    // command
+    this.validateCommand(command);
+    this.validateCurrentPayment(currentPayment);
+    this.invariants.validatePaymentIsProcessing(currentPayment);
+    return this.interpretEvidence(currentPayment, command, evidence);
+  }
+
+  resolveCashPayment(
+    currentPayment: PaymentState,
+    originalCommand: CashPaymentCommand,
+    evidence: CashExecutionEvidence,
+  ): PaymentMethodResult {
+    this.validateCommand(originalCommand);
+    this.validateCurrentPayment(currentPayment);
+    this.invariants.validatePaymentIsUncertain(currentPayment);
+    return this.interpretEvidence(currentPayment, originalCommand, evidence);
+  }
+
+  private validateCommand(command: CashPaymentCommand): void {
     this.invariants.validatePaymentCommand(command);
     this.invariants.validateCashCommandHasOnlyKnownProperties(command);
     this.invariants.validateCommandPaymentId(command.paymentId);
     this.invariants.validateTenderedAmount(command.tenderedAmount);
-    // current payment
-    this.invariants.validatePaymentState(currentPayment);
-    this.invariants.validateMethodMatchesPayment(currentPayment, 'CASH');
-    this.invariants.validatePaymentIsProcessing(currentPayment);
-    // command against the payment
-    this.invariants.validateCommandMatchesPayment(command, currentPayment);
+  }
+
+  private validateCurrentPayment(payment: PaymentState): void {
+    this.invariants.validatePaymentState(payment);
+    this.invariants.validateMethodMatchesPayment(payment, 'CASH');
+  }
+
+  /** Command against the payment, then evidence, then interpretation. */
+  private interpretEvidence(
+    payment: PaymentState,
+    command: CashPaymentCommand,
+    evidence: CashExecutionEvidence,
+  ): PaymentMethodResult {
+    this.invariants.validateCommandMatchesPayment(command, payment);
     this.invariants.validateTenderCoversRequiredAmount(
-      currentPayment,
+      payment,
       command.tenderedAmount,
     );
-    // evidence
-    this.validateEvidence(currentPayment, evidence);
-    // interpretation
-    return this.interpret(currentPayment, command, evidence);
+    this.validateEvidence(payment, evidence);
+    return this.interpret(payment, command, evidence);
   }
 
   private validateEvidence(

@@ -1,4 +1,6 @@
 import { SaleState } from '../../../sale-state/types/sale-state.type.js';
+import { CheckoutPaymentAssessment } from '../../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
+import { CheckoutClosingStatus } from '../../types/checkout-closing-status.type.js';
 import { CheckoutState } from '../../types/checkout-state.type.js';
 import { CheckoutStatus } from '../../types/checkout-status.type.js';
 
@@ -7,7 +9,7 @@ import { CheckoutStatus } from '../../types/checkout-status.type.js';
  * used by completion, abandonment and cancellation.
  *
  * Internal: callers use the named operations, which add their own steps
- * (payment, settling the reservations, the sale transition).
+ * (settling the reservations, the sale transition).
  */
 export abstract class CheckoutClosingService {
   /**
@@ -19,6 +21,25 @@ export abstract class CheckoutClosingService {
   abstract validateCheckoutCanClose(
     sale: SaleState,
     checkout: CheckoutState,
+  ): void;
+
+  /**
+   * The Payment Processor's assessment is for this checkout, its sale,
+   * currency and required amount, and its condition permits closing with
+   * this status:
+   *
+   *   Condition     COMPLETED  ABANDONED  CANCELLED
+   *   NO_PAYMENT    no         yes        yes
+   *   UNRESOLVED    no         no         no
+   *   SATISFIED     yes        no         no
+   *   NOT_REQUIRED  yes        yes        yes
+   *
+   * @throws InvalidCheckoutError naming the first violated rule.
+   */
+  abstract validatePaymentAllowsClosing(
+    checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
+    status: CheckoutClosingStatus,
   ): void;
 
   /**

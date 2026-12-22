@@ -10,6 +10,7 @@ import {
   CASH_EVIDENCE_FIELDS,
   CASH_PAYMENT_COMMAND_FIELDS,
   EXECUTABLE_PAYMENT_STATUS,
+  RESOLVABLE_PAYMENT_STATUS,
   HANDLED_PAYMENT_METHODS,
   PAYMENT_METHOD_INPUT_FIELDS,
   RESULT_AMOUNT_ERROR_CODES,
@@ -79,6 +80,12 @@ export class PaymentMethodInvariantsServiceImpl extends PaymentMethodInvariantsS
   validatePaymentIsProcessing(payment: PaymentState): void {
     if (payment.status !== EXECUTABLE_PAYMENT_STATUS) {
       this.fail(PaymentMethodHandlerErrorCode.PAYMENT_NOT_PROCESSING);
+    }
+  }
+
+  validatePaymentIsUncertain(payment: PaymentState): void {
+    if (payment.status !== RESOLVABLE_PAYMENT_STATUS) {
+      this.fail(PaymentMethodHandlerErrorCode.PAYMENT_NOT_UNCERTAIN);
     }
   }
 

@@ -2,7 +2,8 @@ import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 import { CheckoutErrorCode } from '../types/checkout-error-code.enum.js';
 import { CheckoutStateErrorCode } from '../types/checkout-state-error-code.enum.js';
 import { CheckoutStatus } from '../types/checkout-status.type.js';
-import { PaymentOutcome } from '../types/payment-outcome.type.js';
+import { CheckoutPaymentCondition } from '../../../payment/payment-processor/types/checkout-payment-condition.type.js';
+import { CheckoutClosingStatus } from '../types/checkout-closing-status.type.js';
 
 export const CHECKOUT_STATUSES: readonly CheckoutStatus[] = Object.freeze([
   'PREPARED',
@@ -35,8 +36,51 @@ export const ALLOWED_CHECKOUT_STATUS_TRANSITIONS: Readonly<
   CANCELLED: [] as CheckoutStatus[],
 });
 
-/** The only payment outcome that allows a checkout to complete. */
-export const SUCCESSFUL_PAYMENT_OUTCOME: PaymentOutcome = 'SUCCEEDED';
+/** Every payment condition the Payment Processor can assess. */
+export const CHECKOUT_PAYMENT_CONDITIONS: readonly CheckoutPaymentCondition[] =
+  Object.freeze(['NO_PAYMENT', 'UNRESOLVED', 'SATISFIED', 'NOT_REQUIRED']);
+
+/**
+ * Whether the payment condition permits closing the checkout: null when
+ * it does, otherwise the reason it does not. This is payment eligibility
+ * only; the checkout's own lifecycle and inventory rules still apply.
+ *
+ *   Condition     Complete  Abandon  Cancel
+ *   NO_PAYMENT    no        yes      yes
+ *   UNRESOLVED    no        no       no
+ *   SATISFIED     yes       no       no
+ *   NOT_REQUIRED  yes       yes      yes
+ *
+ * An unresolved payment must be settled (a PENDING one safely cancelled)
+ * before the checkout ends. Collected money is never walked away from: if
+ * fulfilment fails after a success, the payment stays SUCCEEDED and the
+ * checkout is resolved without collecting again.
+ */
+export const CHECKOUT_PAYMENT_POLICY: Readonly<
+  Record<
+    CheckoutClosingStatus,
+    Readonly<Record<CheckoutPaymentCondition, CheckoutErrorCode | null>>
+  >
+> = deepFreeze({
+  COMPLETED: {
+    NO_PAYMENT: CheckoutErrorCode.PAYMENT_NOT_SATISFIED,
+    UNRESOLVED: CheckoutErrorCode.PAYMENT_UNRESOLVED,
+    SATISFIED: null,
+    NOT_REQUIRED: null,
+  },
+  ABANDONED: {
+    NO_PAYMENT: null,
+    UNRESOLVED: CheckoutErrorCode.PAYMENT_UNRESOLVED,
+    SATISFIED: CheckoutErrorCode.PAYMENT_ALREADY_COLLECTED,
+    NOT_REQUIRED: null,
+  },
+  CANCELLED: {
+    NO_PAYMENT: null,
+    UNRESOLVED: CheckoutErrorCode.PAYMENT_UNRESOLVED,
+    SATISFIED: CheckoutErrorCode.PAYMENT_ALREADY_COLLECTED,
+    NOT_REQUIRED: null,
+  },
+});
 
 export const CHECKOUT_STATE_ERROR_MESSAGES: Readonly<
   Record<CheckoutStateErrorCode, string>
@@ -146,15 +190,23 @@ export const CHECKOUT_ERROR_MESSAGES: Readonly<
     'A reservation does not match the checkout reference',
   [CheckoutErrorCode.RESERVATION_NOT_ACTIVE]:
     'A reservation of the checkout is no longer active',
-  [CheckoutErrorCode.INVALID_PAYMENT_EVIDENCE]:
-    'Payment evidence must be an object',
-  [CheckoutErrorCode.INVALID_PAYMENT_ID]:
-    'Payment id must be a non-blank string',
+  [CheckoutErrorCode.INVALID_PAYMENT_ASSESSMENT]:
+    'The payment assessment must be an object',
+  [CheckoutErrorCode.UNKNOWN_PAYMENT_CONDITION]:
+    'The payment condition is not recognised',
   [CheckoutErrorCode.PAYMENT_CHECKOUT_MISMATCH]:
-    'The payment was made for a different checkout',
-  [CheckoutErrorCode.PAYMENT_NOT_SUCCEEDED]: 'The payment did not succeed',
+    'The payment assessment is for a different checkout',
+  [CheckoutErrorCode.PAYMENT_SALE_MISMATCH]:
+    'The payment assessment is for a different sale',
   [CheckoutErrorCode.PAYMENT_CURRENCY_MISMATCH]:
-    'The payment is in a different currency',
+    'The payment assessment is in a different currency',
   [CheckoutErrorCode.PAYMENT_AMOUNT_MISMATCH]:
-    'The amount paid differs from the required amount',
+    'The payment assessment is for a different required amount',
+  [CheckoutErrorCode.PAYMENT_NOT_SATISFIED]: 'The checkout has not been paid',
+  [CheckoutErrorCode.PAYMENT_UNRESOLVED]:
+    'The checkout has a payment whose outcome is not resolved yet',
+  [CheckoutErrorCode.PAYMENT_ALREADY_COLLECTED]:
+    'The checkout has already been paid and cannot be closed without it',
+  [CheckoutErrorCode.CONFIRMED_AMOUNT_MISMATCH]:
+    'The confirmed payment differs from the required amount',
 });

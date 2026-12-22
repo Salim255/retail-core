@@ -3,20 +3,22 @@ import { StockState } from '../../../../inventory/inventory-stock-state/types/st
 import { SaleState } from '../../../sale-state/types/sale-state.type.js';
 import { CheckoutClosingResult } from '../../types/checkout-closing-result.type.js';
 import { CheckoutState } from '../../types/checkout-state.type.js';
-import { PaymentEvidence } from '../../types/payment-evidence.type.js';
+import { CheckoutPaymentAssessment } from '../../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
 
 /**
- * Complete Checkout (status COMPLETED): finalizes a paid purchase. With
- * verified payment evidence, it fulfils the checkout's reservations and
- * completes the sale, which becomes a permanent record.
+ * Complete Checkout (status COMPLETED): finalizes a paid purchase. Once
+ * the Payment Processor assesses the checkout's payment as SATISFIED (or
+ * NOT_REQUIRED for a zero total), it fulfils the checkout's reservations
+ * and completes the sale, which becomes a permanent record.
  *
- * Actors: called once the Payment Engine (simulated evidence for now)
- * reports a successful payment.
+ * Actors: called with the Payment Processor's assessCheckoutPayment(),
+ * derived from the authoritative Payment States.
  *
  * Steps, in order (nothing is produced unless every step succeeds):
  * 1. Checkout   PREPARED, for this sale; sale PENDING_PAYMENT
- * 2. Payment    evidence for this checkout, SUCCEEDED, same currency,
- *               exactly the required amount
+ * 2. Payment    assessment for this checkout, its sale, currency and
+ *               amount; SATISFIED or NOT_REQUIRED; exactly the required
+ *               amount confirmed
  * 3. Inventory  every reservation checked, then fulfilled
  *               (Checkout Stock Fulfillment)
  * 4. Sale       PENDING_PAYMENT -> COMPLETED (Sale Lifecycle Manager)
@@ -38,7 +40,7 @@ export abstract class CheckoutCompletionService {
   abstract completeCheckout(
     sale: SaleState,
     checkout: CheckoutState,
-    payment: PaymentEvidence,
+    payment: CheckoutPaymentAssessment,
     reservations: readonly Reservation[],
     stocks: readonly StockState[],
   ): CheckoutClosingResult;

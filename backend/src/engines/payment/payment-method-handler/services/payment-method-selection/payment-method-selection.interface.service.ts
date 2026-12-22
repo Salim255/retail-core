@@ -24,4 +24,17 @@ export abstract class PaymentMethodSelectionService {
     currentPayment: PaymentState,
     input: PaymentMethodInput,
   ): PaymentMethodResult;
+
+  /**
+   * The same selection for an UNCERTAIN payment: the input carries the
+   * original command with new evidence about that operation, and the
+   * method's resolve handler interprets it. Nothing is charged again.
+   * @throws InvalidPaymentMethodHandlingError naming the first violated
+   *   rule, including the handler's.
+   * @throws InvalidPaymentStateError if the payment is invalid.
+   */
+  abstract resolvePaymentMethod(
+    currentPayment: PaymentState,
+    originalInput: PaymentMethodInput,
+  ): PaymentMethodResult;
 }

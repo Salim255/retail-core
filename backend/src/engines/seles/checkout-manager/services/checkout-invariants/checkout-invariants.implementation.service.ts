@@ -9,7 +9,8 @@ import { SaleLifecycleManagerService } from '../../../sale-lifecycle-manager/ser
 import { SaleState } from '../../../sale-state/types/sale-state.type.js';
 import {
   ACTIVE_CHECKOUT_STATUSES,
-  SUCCESSFUL_PAYMENT_OUTCOME,
+  CHECKOUT_PAYMENT_CONDITIONS,
+  CHECKOUT_PAYMENT_POLICY,
 } from '../../constants/checkout-manager.constants.js';
 import { InvalidCheckoutError } from '../../errors/checkout-manager.errors.js';
 import { CheckoutErrorCode } from '../../types/checkout-error-code.enum.js';
@@ -17,7 +18,8 @@ import { CheckoutPreparationRequest } from '../../types/checkout-preparation-req
 import { CheckoutReservationAssignment } from '../../types/checkout-reservation-assignment.type.js';
 import { CheckoutReservation } from '../../types/checkout-reservation.type.js';
 import { CheckoutState } from '../../types/checkout-state.type.js';
-import { PaymentEvidence } from '../../types/payment-evidence.type.js';
+import { CheckoutPaymentAssessment } from '../../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
+import { CheckoutClosingStatus } from '../../types/checkout-closing-status.type.js';
 import {
   findProductById,
   findReservationById,
@@ -282,33 +284,39 @@ export class CheckoutInvariantsServiceImpl extends CheckoutInvariantsService {
     }
   }
 
-  validatePaymentEvidence(payment: PaymentEvidence): void {
+  validatePaymentAssessment(payment: CheckoutPaymentAssessment): void {
     if (typeof payment !== 'object' || payment === null) {
-      this.fail(CheckoutErrorCode.INVALID_PAYMENT_EVIDENCE);
+      this.fail(CheckoutErrorCode.INVALID_PAYMENT_ASSESSMENT);
     }
-    if (!isNonBlankString(payment.paymentId)) {
-      this.fail(CheckoutErrorCode.INVALID_PAYMENT_ID);
+  }
+
+  validatePaymentCondition(payment: CheckoutPaymentAssessment): void {
+    if (!CHECKOUT_PAYMENT_CONDITIONS.includes(payment.condition)) {
+      this.fail(CheckoutErrorCode.UNKNOWN_PAYMENT_CONDITION);
     }
   }
 
   validatePaymentIsForCheckout(
     checkout: CheckoutState,
-    payment: PaymentEvidence,
+    payment: CheckoutPaymentAssessment,
   ): void {
     if (payment.checkoutId !== checkout.checkoutId) {
       this.fail(CheckoutErrorCode.PAYMENT_CHECKOUT_MISMATCH);
     }
   }
 
-  validatePaymentSucceeded(payment: PaymentEvidence): void {
-    if (payment.outcome !== SUCCESSFUL_PAYMENT_OUTCOME) {
-      this.fail(CheckoutErrorCode.PAYMENT_NOT_SUCCEEDED);
+  validatePaymentIsForSale(
+    checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
+  ): void {
+    if (payment.saleId !== checkout.saleId) {
+      this.fail(CheckoutErrorCode.PAYMENT_SALE_MISMATCH);
     }
   }
 
   validatePaymentCurrency(
     checkout: CheckoutState,
-    payment: PaymentEvidence,
+    payment: CheckoutPaymentAssessment,
   ): void {
     if (payment.currency !== checkout.currency) {
       this.fail(CheckoutErrorCode.PAYMENT_CURRENCY_MISMATCH);
@@ -317,10 +325,29 @@ export class CheckoutInvariantsServiceImpl extends CheckoutInvariantsService {
 
   validatePaymentAmount(
     checkout: CheckoutState,
-    payment: PaymentEvidence,
+    payment: CheckoutPaymentAssessment,
   ): void {
-    if (payment.amount !== checkout.requiredAmount) {
+    if (payment.requiredAmount !== checkout.requiredAmount) {
       this.fail(CheckoutErrorCode.PAYMENT_AMOUNT_MISMATCH);
+    }
+  }
+
+  validatePaymentConditionAllows(
+    payment: CheckoutPaymentAssessment,
+    status: CheckoutClosingStatus,
+  ): void {
+    const rejection = CHECKOUT_PAYMENT_POLICY[status][payment.condition];
+    if (rejection !== null) {
+      this.fail(rejection);
+    }
+  }
+
+  validateConfirmedPaymentAmount(
+    checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
+  ): void {
+    if (payment.confirmedAppliedAmount !== checkout.requiredAmount) {
+      this.fail(CheckoutErrorCode.CONFIRMED_AMOUNT_MISMATCH);
     }
   }
 

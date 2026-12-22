@@ -27,11 +27,16 @@ import { CreatePaymentCommand } from '../types/create-payment-command.type.js';
  * sub-services, one folder each:
  * - payment-manager-invariants    every rule, one method each
  * - payment-id-validation         assertPaymentIdIsUnique (internal)
- * - payment-checkout-eligibility  assertCheckoutIsPayable (internal)
- * - payment-attempt-validation    assertPaymentAttemptAllowed (internal)
+ * - payment-checkout-eligibility  assertCheckoutIsPayable
+ * - payment-attempt-validation    assertPaymentAttemptAllowed,
+ *                                 assertPaymentHistoryIsConsistent
  * - payment-creation              createPayment
  * - payment-retrieval             findPaymentById, getCheckoutPayments,
  *                                 findSuccessfulCheckoutPayment
+ *
+ * The eligibility checks are public so the Payment Processor enforces the
+ * same policy before executing an attempt instead of repeating it: an
+ * attempt created for a checkout cancelled since may no longer run.
  *
  * There is no generic updatePayment(): amounts, methods and statuses
  * belong to the Payment Method Handler, Amount Validator, Lifecycle
@@ -48,6 +53,24 @@ export abstract class PaymentManagerService {
     currentCheckout: CheckoutState,
     existingPayments: readonly PaymentState[],
   ): PaymentState;
+
+  /** @see PaymentCheckoutEligibilityService.assertCheckoutIsPayable */
+  abstract assertCheckoutIsPayable(
+    currentSale: SaleState,
+    currentCheckout: CheckoutState,
+  ): void;
+
+  /** @see PaymentAttemptValidationService.assertPaymentAttemptAllowed */
+  abstract assertPaymentAttemptAllowed(
+    checkoutId: string,
+    existingPayments: readonly PaymentState[],
+  ): void;
+
+  /** @see PaymentAttemptValidationService.assertPaymentHistoryIsConsistent */
+  abstract assertPaymentHistoryIsConsistent(
+    checkout: CheckoutState,
+    existingPayments: readonly PaymentState[],
+  ): void;
 
   /** @see PaymentRetrievalService.findPaymentById */
   abstract findPaymentById(

@@ -57,6 +57,9 @@ export abstract class PaymentMethodInvariantsService {
   /** CASH-04, CARD-04: the payment is PROCESSING. */
   abstract validatePaymentIsProcessing(payment: PaymentState): void;
 
+  /** Resolution: the payment is UNCERTAIN. */
+  abstract validatePaymentIsUncertain(payment: PaymentState): void;
+
   // ---------- command
   /** The command is an object. */
   abstract validatePaymentCommand(

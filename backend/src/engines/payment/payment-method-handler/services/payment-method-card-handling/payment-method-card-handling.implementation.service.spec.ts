@@ -316,4 +316,50 @@ describe('PaymentMethodCardHandlingServiceImpl', () => {
       );
     });
   });
+  describe('resolveCardPayment: the original charge of an UNCERTAIN payment', () => {
+    const uncertain = paymentWith('CARD', { status: 'UNCERTAIN' });
+    const resolve = (
+      evidence: CardExecutionEvidence,
+      payment: PaymentState = uncertain,
+    ) => cardHandling.resolveCardPayment(payment, cardCommand(), evidence);
+
+    it('collection confirmed: SUCCEEDED for exactly the required amount', () => {
+      expect(resolve(cardApproved())).toEqual(
+        resultOf('CARD', {
+          outcome: 'SUCCEEDED',
+          receivedAmount: 1210,
+          appliedAmount: 1210,
+          changeAmount: 0,
+          reason: null,
+        }),
+      );
+    });
+    it('non-collection confirmed: FAILED', () => {
+      expect(resolve(cardDeclined('NOT_CHARGED'))).toMatchObject({
+        outcome: 'FAILED',
+        reason: 'NOT_CHARGED',
+      });
+    });
+    it('still unknown: UNCERTAIN', () => {
+      expect(resolve(cardUnknown())).toMatchObject({ outcome: 'UNCERTAIN' });
+    });
+    it('a charge for another amount stays UNCERTAIN', () => {
+      expect(resolve(cardApproved(1000))).toMatchObject({
+        outcome: 'UNCERTAIN',
+      });
+    });
+    it('rejects a payment that is not UNCERTAIN', () => {
+      expect(() => resolve(cardApproved(), cardPayment)).toThrow(
+        errorWith(PaymentMethodHandlerErrorCode.PAYMENT_NOT_UNCERTAIN),
+      );
+      expect(() => resolve(cardApproved(), succeeded(cardPayment))).toThrow(
+        errorWith(PaymentMethodHandlerErrorCode.PAYMENT_NOT_UNCERTAIN),
+      );
+    });
+    it('rejects evidence about another payment', () => {
+      expect(() => resolve(cardApproved(1210, 'EUR', 'PAY-002'))).toThrow(
+        errorWith(PaymentMethodHandlerErrorCode.EVIDENCE_PAYMENT_MISMATCH),
+      );
+    });
+  });
 });

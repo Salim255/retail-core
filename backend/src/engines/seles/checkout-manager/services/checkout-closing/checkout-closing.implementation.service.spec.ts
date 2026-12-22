@@ -1,3 +1,5 @@
+import { CheckoutPaymentAssessment } from '../../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
+import { CheckoutPaymentCondition } from '../../../../payment/payment-processor/types/checkout-payment-condition.type.js';
 import { StockState } from '../../../../inventory/inventory-stock-state/types/stock-state.type.js';
 import { ProductState } from '../../../../product-catalog/product-state/types/product-state.type.js';
 import { SaleItemState } from '../../../sale-state/types/sale-item-state.type.js';
@@ -261,6 +263,23 @@ describe('CheckoutClosingServiceImpl', () => {
   );
   const pendingSale = prepared.sale;
   const checkout = prepared.checkout;
+  /** The Payment Processor's assessment of checkout in the given condition. */
+  const assessmentOf = (
+    condition: CheckoutPaymentCondition,
+    changes: Partial<CheckoutPaymentAssessment> = {},
+  ): CheckoutPaymentAssessment =>
+    Object.freeze({
+      checkoutId: checkout.checkoutId,
+      saleId: checkout.saleId,
+      currency: checkout.currency,
+      requiredAmount: checkout.requiredAmount,
+      condition,
+      confirmedAppliedAmount:
+        condition === 'SATISFIED' ? checkout.requiredAmount : 0,
+      successfulPaymentId: condition === 'SATISFIED' ? 'PAY-001' : null,
+      unresolvedPaymentId: condition === 'UNRESOLVED' ? 'PAY-001' : null,
+      ...changes,
+    });
 
   it('accepts a PREPARED checkout of a sale awaiting payment', () => {
     expect(() =>
@@ -344,5 +363,54 @@ describe('CheckoutClosingServiceImpl', () => {
     expect(() => checkoutClosing.closeCheckout(closed, 'COMPLETED')).toThrow(
       errorWith(CheckoutStateErrorCode.STATUS_TRANSITION_NOT_ALLOWED),
     );
+  });
+
+  describe('validatePaymentAllowsClosing', () => {
+    it.each([
+      ['COMPLETED', 'SATISFIED'],
+      ['ABANDONED', 'NO_PAYMENT'],
+      ['CANCELLED', 'NO_PAYMENT'],
+    ] as const)('accepts %s with %s', (status, condition) => {
+      expect(() =>
+        checkoutClosing.validatePaymentAllowsClosing(
+          checkout,
+          assessmentOf(condition),
+          status,
+        ),
+      ).not.toThrow();
+    });
+
+    it.each(['COMPLETED', 'ABANDONED', 'CANCELLED'] as const)(
+      'an unresolved payment blocks %s',
+      (status) => {
+        expect(() =>
+          checkoutClosing.validatePaymentAllowsClosing(
+            checkout,
+            assessmentOf('UNRESOLVED'),
+            status,
+          ),
+        ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_UNRESOLVED));
+      },
+    );
+
+    it('rejects a missing assessment', () => {
+      expect(() =>
+        checkoutClosing.validatePaymentAllowsClosing(
+          checkout,
+          null as never,
+          'ABANDONED',
+        ),
+      ).toThrow(errorWith(CheckoutErrorCode.INVALID_PAYMENT_ASSESSMENT));
+    });
+
+    it('checks the assessment belongs to the checkout before its condition', () => {
+      expect(() =>
+        checkoutClosing.validatePaymentAllowsClosing(
+          checkout,
+          assessmentOf('UNRESOLVED', { checkoutId: 'CHK-002' }),
+          'CANCELLED',
+        ),
+      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_CHECKOUT_MISMATCH));
+    });
   });
 });

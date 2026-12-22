@@ -6,7 +6,8 @@ import { CheckoutPreparationRequest } from '../../types/checkout-preparation-req
 import { CheckoutReservationAssignment } from '../../types/checkout-reservation-assignment.type.js';
 import { CheckoutReservation } from '../../types/checkout-reservation.type.js';
 import { CheckoutState } from '../../types/checkout-state.type.js';
-import { PaymentEvidence } from '../../types/payment-evidence.type.js';
+import { CheckoutPaymentAssessment } from '../../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
+import { CheckoutClosingStatus } from '../../types/checkout-closing-status.type.js';
 
 /**
  * Checkout Invariants: the single place where Checkout Manager rules are
@@ -42,10 +43,11 @@ import { PaymentEvidence } from '../../types/payment-evidence.type.js';
  * - reservations are a list with each reservation at most once
  * - every checkout reference has its Inventory reservation given, with
  *   the same product, location and quantity, and still ACTIVE
- * Payment evidence (completion only):
- * - an object with a non-blank payment id
- * - made for this checkout, SUCCEEDED, in the checkout's currency, for
- *   exactly the required amount
+ * Payment (the Payment Processor's assessment, never caller evidence):
+ * - an object with a known condition
+ * - for this checkout and sale, in its currency, for its required amount
+ * - its condition permits the closing (CHECKOUT_PAYMENT_POLICY)
+ * - completion: exactly the required amount confirmed
  *
  * Every validate method throws InvalidCheckoutError naming the violated
  * rule, except where noted.
@@ -190,27 +192,48 @@ export abstract class CheckoutInvariantsService {
   /** The reservation still holds stock (ACTIVE). */
   abstract validateReservationIsActive(reservation: Reservation): void;
 
-  /** The evidence is an object with a non-blank payment id. */
-  abstract validatePaymentEvidence(payment: PaymentEvidence): void;
+  /** The payment assessment is an object. */
+  abstract validatePaymentAssessment(payment: CheckoutPaymentAssessment): void;
 
-  /** The payment was made for this checkout. */
+  /** Its condition is one the Payment Processor can assess. */
+  abstract validatePaymentCondition(payment: CheckoutPaymentAssessment): void;
+
+  /** The assessment is for this checkout. */
   abstract validatePaymentIsForCheckout(
     checkout: CheckoutState,
-    payment: PaymentEvidence,
+    payment: CheckoutPaymentAssessment,
   ): void;
 
-  /** The payment succeeded. */
-  abstract validatePaymentSucceeded(payment: PaymentEvidence): void;
+  /** The assessment is for this checkout's sale. */
+  abstract validatePaymentIsForSale(
+    checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
+  ): void;
 
-  /** The payment is in the checkout's currency. */
+  /** The assessment is in the checkout's currency. */
   abstract validatePaymentCurrency(
     checkout: CheckoutState,
-    payment: PaymentEvidence,
+    payment: CheckoutPaymentAssessment,
   ): void;
 
-  /** Exactly the required amount was paid: no partial or over-payment. */
+  /** The assessment is for the checkout's required amount. */
   abstract validatePaymentAmount(
     checkout: CheckoutState,
-    payment: PaymentEvidence,
+    payment: CheckoutPaymentAssessment,
+  ): void;
+
+  /** The payment condition permits this closing (CHECKOUT_PAYMENT_POLICY). */
+  abstract validatePaymentConditionAllows(
+    payment: CheckoutPaymentAssessment,
+    status: CheckoutClosingStatus,
+  ): void;
+
+  /**
+   * Completion: exactly the required amount is confirmed as applied, no
+   * partial or over-payment (0 for a checkout that needs no payment).
+   */
+  abstract validateConfirmedPaymentAmount(
+    checkout: CheckoutState,
+    payment: CheckoutPaymentAssessment,
   ): void;
 }

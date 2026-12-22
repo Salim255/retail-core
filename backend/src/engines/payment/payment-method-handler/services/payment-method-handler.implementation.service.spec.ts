@@ -184,4 +184,23 @@ describe('PaymentMethodHandlerServiceImpl', () => {
       }),
     ).toThrow(errorWith(PaymentMethodHandlerErrorCode.PAYMENT_NOT_PROCESSING));
   });
+  it('resolves an UNCERTAIN payment from new evidence, never charging again', () => {
+    expect(
+      handler.resolvePaymentMethod(
+        paymentWith('CARD', { status: 'UNCERTAIN' }),
+        {
+          method: 'CARD',
+          command: cardCommand(),
+          evidence: cardDeclined('NOT_CHARGED'),
+        },
+      ),
+    ).toMatchObject({ outcome: 'FAILED', reason: 'NOT_CHARGED' });
+    expect(() =>
+      handler.resolvePaymentMethod(cardPayment, {
+        method: 'CARD',
+        command: cardCommand(),
+        evidence: cardDeclined(),
+      }),
+    ).toThrow(errorWith(PaymentMethodHandlerErrorCode.PAYMENT_NOT_UNCERTAIN));
+  });
 });

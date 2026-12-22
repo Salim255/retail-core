@@ -1,4 +1,5 @@
-import { PaymentEvidence } from '../../types/payment-evidence.type.js';
+import { CheckoutPaymentAssessment } from '../../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
+import { CheckoutPaymentCondition } from '../../../../payment/payment-processor/types/checkout-payment-condition.type.js';
 import { Reservation } from '../../../../inventory/inventory-reservation/types/reservation.type.js';
 import { ReservationStatus } from '../../../../inventory/inventory-reservation/types/reservation-status.enum.js';
 import { StockState } from '../../../../inventory/inventory-stock-state/types/stock-state.type.js';
@@ -576,74 +577,159 @@ describe('CheckoutInvariantsServiceImpl', () => {
     );
   });
 
-  describe('payment evidence', () => {
+  describe('payment assessment', () => {
     const preparedCheckout = checkoutOf({
       checkoutId: 'CHK-001',
       saleId: 'SAL-001',
       requiredAmount: 1210,
       status: 'PREPARED',
     });
-    const payment: PaymentEvidence = {
-      paymentId: 'PAY-001',
-      checkoutId: 'CHK-001',
-      amount: 1210,
-      currency: 'EUR',
-      outcome: 'SUCCEEDED',
-    };
+    /** The Payment Processor's assessment of preparedCheckout in the given condition. */
+    const assessmentOf = (
+      condition: CheckoutPaymentCondition,
+      changes: Partial<CheckoutPaymentAssessment> = {},
+    ): CheckoutPaymentAssessment =>
+      Object.freeze({
+        checkoutId: preparedCheckout.checkoutId,
+        saleId: preparedCheckout.saleId,
+        currency: preparedCheckout.currency,
+        requiredAmount: preparedCheckout.requiredAmount,
+        condition,
+        confirmedAppliedAmount:
+          condition === 'SATISFIED' ? preparedCheckout.requiredAmount : 0,
+        successfulPaymentId: condition === 'SATISFIED' ? 'PAY-001' : null,
+        unresolvedPaymentId: condition === 'UNRESOLVED' ? 'PAY-001' : null,
+        ...changes,
+      });
+    const satisfied = assessmentOf('SATISFIED');
 
-    it('accepts valid evidence for this checkout', () => {
+    it('accepts a satisfied assessment of this checkout', () => {
       expect(() => {
-        invariants.validatePaymentEvidence(payment);
-        invariants.validatePaymentIsForCheckout(preparedCheckout, payment);
-        invariants.validatePaymentSucceeded(payment);
-        invariants.validatePaymentCurrency(preparedCheckout, payment);
-        invariants.validatePaymentAmount(preparedCheckout, payment);
+        invariants.validatePaymentAssessment(satisfied);
+        invariants.validatePaymentCondition(satisfied);
+        invariants.validatePaymentIsForCheckout(preparedCheckout, satisfied);
+        invariants.validatePaymentIsForSale(preparedCheckout, satisfied);
+        invariants.validatePaymentCurrency(preparedCheckout, satisfied);
+        invariants.validatePaymentAmount(preparedCheckout, satisfied);
+        invariants.validatePaymentConditionAllows(satisfied, 'COMPLETED');
+        invariants.validateConfirmedPaymentAmount(preparedCheckout, satisfied);
       }).not.toThrow();
     });
 
-    it('validatePaymentEvidence requires an object with a payment id', () => {
-      expect(() => invariants.validatePaymentEvidence(null as never)).toThrow(
-        errorWith(CheckoutErrorCode.INVALID_PAYMENT_EVIDENCE),
-      );
-      expect(() =>
-        invariants.validatePaymentEvidence({ ...payment, paymentId: '' }),
-      ).toThrow(errorWith(CheckoutErrorCode.INVALID_PAYMENT_ID));
-    });
+    it.each([null, undefined, 'SATISFIED'])(
+      'validatePaymentAssessment rejects %p',
+      (value) => {
+        expect(() =>
+          invariants.validatePaymentAssessment(value as never),
+        ).toThrow(errorWith(CheckoutErrorCode.INVALID_PAYMENT_ASSESSMENT));
+      },
+    );
+
+    it.each(['PAID', 'SUCCEEDED', undefined])(
+      'validatePaymentCondition rejects %p',
+      (condition) => {
+        expect(() =>
+          invariants.validatePaymentCondition({
+            ...satisfied,
+            condition: condition as never,
+          }),
+        ).toThrow(errorWith(CheckoutErrorCode.UNKNOWN_PAYMENT_CONDITION));
+      },
+    );
 
     it('validatePaymentIsForCheckout rejects another checkout', () => {
       expect(() =>
-        invariants.validatePaymentIsForCheckout(preparedCheckout, {
-          ...payment,
-          checkoutId: 'CHK-002',
-        }),
+        invariants.validatePaymentIsForCheckout(
+          preparedCheckout,
+          assessmentOf('SATISFIED', { checkoutId: 'CHK-002' }),
+        ),
       ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_CHECKOUT_MISMATCH));
     });
 
-    it('validatePaymentSucceeded rejects a failed payment', () => {
+    it('validatePaymentIsForSale rejects another sale', () => {
       expect(() =>
-        invariants.validatePaymentSucceeded({ ...payment, outcome: 'FAILED' }),
-      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_NOT_SUCCEEDED));
+        invariants.validatePaymentIsForSale(
+          preparedCheckout,
+          assessmentOf('SATISFIED', { saleId: 'SAL-002' }),
+        ),
+      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_SALE_MISMATCH));
     });
 
     it('validatePaymentCurrency rejects another currency', () => {
       expect(() =>
-        invariants.validatePaymentCurrency(preparedCheckout, {
-          ...payment,
-          currency: 'USD',
-        }),
+        invariants.validatePaymentCurrency(
+          preparedCheckout,
+          assessmentOf('SATISFIED', { currency: 'USD' }),
+        ),
       ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_CURRENCY_MISMATCH));
     });
 
     it.each([1209, 1211, 0])(
-      'validatePaymentAmount rejects %p cents',
-      (amount) => {
+      'validatePaymentAmount rejects an obligation of %p cents',
+      (requiredAmount) => {
         expect(() =>
-          invariants.validatePaymentAmount(preparedCheckout, {
-            ...payment,
-            amount,
-          }),
+          invariants.validatePaymentAmount(
+            preparedCheckout,
+            assessmentOf('SATISFIED', { requiredAmount }),
+          ),
         ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_AMOUNT_MISMATCH));
       },
     );
+
+    it.each([
+      ['COMPLETED', 'NO_PAYMENT', CheckoutErrorCode.PAYMENT_NOT_SATISFIED],
+      ['COMPLETED', 'UNRESOLVED', CheckoutErrorCode.PAYMENT_UNRESOLVED],
+      ['COMPLETED', 'SATISFIED', null],
+      ['COMPLETED', 'NOT_REQUIRED', null],
+      ['ABANDONED', 'NO_PAYMENT', null],
+      ['ABANDONED', 'UNRESOLVED', CheckoutErrorCode.PAYMENT_UNRESOLVED],
+      ['ABANDONED', 'SATISFIED', CheckoutErrorCode.PAYMENT_ALREADY_COLLECTED],
+      ['ABANDONED', 'NOT_REQUIRED', null],
+      ['CANCELLED', 'NO_PAYMENT', null],
+      ['CANCELLED', 'UNRESOLVED', CheckoutErrorCode.PAYMENT_UNRESOLVED],
+      ['CANCELLED', 'SATISFIED', CheckoutErrorCode.PAYMENT_ALREADY_COLLECTED],
+      ['CANCELLED', 'NOT_REQUIRED', null],
+    ] as const)(
+      'validatePaymentConditionAllows: %s with %s -> %s',
+      (status, condition, rejection) => {
+        const check = () =>
+          invariants.validatePaymentConditionAllows(
+            assessmentOf(condition),
+            status,
+          );
+        if (rejection === null) {
+          expect(check).not.toThrow();
+        } else {
+          expect(check).toThrow(errorWith(rejection));
+        }
+      },
+    );
+
+    it.each([1209, 1211, 0, 12.1])(
+      'validateConfirmedPaymentAmount rejects %p cents applied',
+      (confirmedAppliedAmount) => {
+        expect(() =>
+          invariants.validateConfirmedPaymentAmount(
+            preparedCheckout,
+            assessmentOf('SATISFIED', { confirmedAppliedAmount }),
+          ),
+        ).toThrow(errorWith(CheckoutErrorCode.CONFIRMED_AMOUNT_MISMATCH));
+      },
+    );
+
+    it('validateConfirmedPaymentAmount: nothing confirmed for a zero total', () => {
+      const free = checkoutOf({
+        checkoutId: 'CHK-001',
+        saleId: 'SAL-001',
+        requiredAmount: 0,
+        status: 'PREPARED',
+      });
+      expect(() =>
+        invariants.validateConfirmedPaymentAmount(free, {
+          ...assessmentOf('NOT_REQUIRED'),
+          requiredAmount: 0,
+        }),
+      ).not.toThrow();
+    });
   });
 });

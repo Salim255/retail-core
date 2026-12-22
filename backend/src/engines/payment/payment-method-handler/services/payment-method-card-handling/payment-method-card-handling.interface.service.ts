@@ -44,4 +44,20 @@ export abstract class PaymentMethodCardHandlingService {
     command: CardPaymentCommand,
     evidence: CardExecutionEvidence,
   ): PaymentMethodResult;
+
+  /**
+   * Interprets new evidence about the original card charge of an
+   * UNCERTAIN payment, with the same rules as handleCardPayment. It takes
+   * the original command, never a new one: the card is never charged
+   * again.
+   * @returns a frozen result; the payment is not modified.
+   * @throws InvalidPaymentMethodHandlingError naming the first violated
+   *   rule, PAYMENT_NOT_UNCERTAIN for any other status.
+   * @throws InvalidPaymentStateError if the payment is invalid.
+   */
+  abstract resolveCardPayment(
+    currentPayment: PaymentState,
+    originalCommand: CardPaymentCommand,
+    evidence: CardExecutionEvidence,
+  ): PaymentMethodResult;
 }

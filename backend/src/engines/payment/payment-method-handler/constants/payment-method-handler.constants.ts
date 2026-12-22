@@ -19,6 +19,12 @@ export const SUCCESSFUL_PAYMENT_METHOD_OUTCOME: PaymentMethodOutcome =
 /** A payment is executed only once it is PROCESSING (CASH-04, CARD-04). */
 export const EXECUTABLE_PAYMENT_STATUS: PaymentStatus = 'PROCESSING';
 
+/**
+ * Only an unresolved payment's original operation can be examined again.
+ * Resolution reads new evidence about that operation; it never charges.
+ */
+export const RESOLVABLE_PAYMENT_STATUS: PaymentStatus = 'UNCERTAIN';
+
 /** The only methods the handler can execute; anything else is rejected. */
 export const HANDLED_PAYMENT_METHODS: readonly PaymentMethod[] = Object.freeze([
   'CASH',
@@ -136,6 +142,8 @@ export const PAYMENT_METHOD_HANDLER_ERROR_MESSAGES: Readonly<
     'The payment uses a different payment method',
   [PaymentMethodHandlerErrorCode.PAYMENT_NOT_PROCESSING]:
     'Only a PROCESSING payment can be executed',
+  [PaymentMethodHandlerErrorCode.PAYMENT_NOT_UNCERTAIN]:
+    'Only an UNCERTAIN payment can be resolved',
   [PaymentMethodHandlerErrorCode.INVALID_PAYMENT_COMMAND]:
     'Payment command must be an object',
   [PaymentMethodHandlerErrorCode.UNEXPECTED_COMMAND_PROPERTY]:

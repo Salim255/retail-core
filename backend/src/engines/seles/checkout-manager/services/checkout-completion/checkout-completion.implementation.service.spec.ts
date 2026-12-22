@@ -55,7 +55,8 @@ import { CheckoutProductRevalidationServiceImpl } from '../checkout-product-reva
 import { CheckoutStockAllocationServiceImpl } from '../checkout-stock-allocation/checkout-stock-allocation.implementation.service.js';
 import { CheckoutPreparationServiceImpl } from '../checkout-preparation/checkout-preparation.implementation.service.js';
 import { Reservation } from '../../../../inventory/inventory-reservation/types/reservation.type.js';
-import { PaymentEvidence } from '../../types/payment-evidence.type.js';
+import { CheckoutPaymentAssessment } from '../../../../payment/payment-processor/types/checkout-payment-assessment.type.js';
+import { CheckoutPaymentCondition } from '../../../../payment/payment-processor/types/checkout-payment-condition.type.js';
 import { CheckoutClosingServiceImpl } from '../checkout-closing/checkout-closing.implementation.service.js';
 import { CheckoutStockFulfillmentServiceImpl } from '../checkout-stock-fulfillment/checkout-stock-fulfillment.implementation.service.js';
 import { CheckoutCompletionServiceImpl } from './checkout-completion.implementation.service.js';
@@ -279,13 +280,24 @@ describe('CheckoutCompletionServiceImpl', () => {
   const reservations = prepared.reservations;
   /** Milk 100/22, bread 50/13, coffee 30/6 after preparation. */
   const reservedStocks = prepared.stocks;
-  const payment: PaymentEvidence = Object.freeze({
-    paymentId: 'PAY-001',
-    checkoutId: 'CHK-001',
-    amount: 1210,
-    currency: 'EUR',
-    outcome: 'SUCCEEDED',
-  });
+  /** The Payment Processor's assessment of checkout in the given condition. */
+  const assessmentOf = (
+    condition: CheckoutPaymentCondition,
+    changes: Partial<CheckoutPaymentAssessment> = {},
+  ): CheckoutPaymentAssessment =>
+    Object.freeze({
+      checkoutId: checkout.checkoutId,
+      saleId: checkout.saleId,
+      currency: checkout.currency,
+      requiredAmount: checkout.requiredAmount,
+      condition,
+      confirmedAppliedAmount:
+        condition === 'SATISFIED' ? checkout.requiredAmount : 0,
+      successfulPaymentId: condition === 'SATISFIED' ? 'PAY-001' : null,
+      unresolvedPaymentId: condition === 'UNRESOLVED' ? 'PAY-001' : null,
+      ...changes,
+    });
+  const payment = assessmentOf('SATISFIED');
   const released = (index: number): Reservation => ({
     ...reservations[index],
     status: ReservationStatus.RELEASED,
@@ -295,7 +307,7 @@ describe('CheckoutCompletionServiceImpl', () => {
     overrides: {
       sale?: SaleState;
       checkout?: CheckoutState;
-      payment?: PaymentEvidence;
+      payment?: CheckoutPaymentAssessment;
       reservations?: readonly Reservation[];
       stocks?: readonly StockState[];
     } = {},
@@ -337,49 +349,67 @@ describe('CheckoutCompletionServiceImpl', () => {
     });
   });
 
-  describe('payment evidence', () => {
-    it.each<[string, Partial<PaymentEvidence> | null, CheckoutErrorCode]>([
-      ['missing evidence', null, CheckoutErrorCode.INVALID_PAYMENT_EVIDENCE],
+  describe('payment assessment', () => {
+    it.each<[string, CheckoutPaymentAssessment | null, CheckoutErrorCode]>([
       [
-        'a blank payment id',
-        { paymentId: ' ' },
-        CheckoutErrorCode.INVALID_PAYMENT_ID,
+        'a missing assessment',
+        null,
+        CheckoutErrorCode.INVALID_PAYMENT_ASSESSMENT,
       ],
       [
-        'a payment for another checkout',
-        { checkoutId: 'CHK-002' },
+        'an unknown condition',
+        { ...payment, condition: 'PAID' as never },
+        CheckoutErrorCode.UNKNOWN_PAYMENT_CONDITION,
+      ],
+      [
+        'an assessment of another checkout',
+        assessmentOf('SATISFIED', { checkoutId: 'CHK-002' }),
         CheckoutErrorCode.PAYMENT_CHECKOUT_MISMATCH,
       ],
       [
-        'a failed payment',
-        { outcome: 'FAILED' },
-        CheckoutErrorCode.PAYMENT_NOT_SUCCEEDED,
+        'an assessment of another sale',
+        assessmentOf('SATISFIED', { saleId: 'SAL-002' }),
+        CheckoutErrorCode.PAYMENT_SALE_MISMATCH,
       ],
       [
-        'a payment in another currency',
-        { currency: 'USD' },
+        'an assessment in another currency',
+        assessmentOf('SATISFIED', { currency: 'USD' }),
         CheckoutErrorCode.PAYMENT_CURRENCY_MISMATCH,
       ],
       [
-        'a partial payment',
-        { amount: 1000 },
+        'an assessment of another obligation',
+        assessmentOf('SATISFIED', { requiredAmount: 1000 }),
         CheckoutErrorCode.PAYMENT_AMOUNT_MISMATCH,
+      ],
+      [
+        'no payment',
+        assessmentOf('NO_PAYMENT'),
+        CheckoutErrorCode.PAYMENT_NOT_SATISFIED,
+      ],
+      [
+        'an unresolved payment',
+        assessmentOf('UNRESOLVED'),
+        CheckoutErrorCode.PAYMENT_UNRESOLVED,
+      ],
+      [
+        'a partial payment',
+        assessmentOf('SATISFIED', { confirmedAppliedAmount: 1000 }),
+        CheckoutErrorCode.CONFIRMED_AMOUNT_MISMATCH,
       ],
       [
         'an over-payment',
-        { amount: 1500 },
-        CheckoutErrorCode.PAYMENT_AMOUNT_MISMATCH,
+        assessmentOf('SATISFIED', { confirmedAppliedAmount: 1500 }),
+        CheckoutErrorCode.CONFIRMED_AMOUNT_MISMATCH,
       ],
       [
         'an amount in major units',
-        { amount: 12.1 },
-        CheckoutErrorCode.PAYMENT_AMOUNT_MISMATCH,
+        assessmentOf('SATISFIED', { confirmedAppliedAmount: 12.1 }),
+        CheckoutErrorCode.CONFIRMED_AMOUNT_MISMATCH,
       ],
-    ])('rejects %s', (_label, changes, code) => {
+    ])('rejects %s', (_label, assessment, code) => {
       expect(() =>
         complete({
-          payment:
-            changes === null ? (null as never) : { ...payment, ...changes },
+          payment: assessment === null ? (null as never) : assessment,
         }),
       ).toThrow(errorWith(code));
     });
@@ -412,7 +442,7 @@ describe('CheckoutCompletionServiceImpl', () => {
       expect(() =>
         complete({
           sale: saleWith(basket, 'OPEN'),
-          payment: { ...payment, outcome: 'FAILED' },
+          payment: assessmentOf('NO_PAYMENT'),
         }),
       ).toThrow(errorWith(CheckoutErrorCode.SALE_NOT_PENDING_PAYMENT));
     });
@@ -420,10 +450,10 @@ describe('CheckoutCompletionServiceImpl', () => {
     it('payment before reservations', () => {
       expect(() =>
         complete({
-          payment: { ...payment, outcome: 'FAILED' },
+          payment: assessmentOf('NO_PAYMENT'),
           reservations: [],
         }),
-      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_NOT_SUCCEEDED));
+      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_NOT_SATISFIED));
     });
   });
 });

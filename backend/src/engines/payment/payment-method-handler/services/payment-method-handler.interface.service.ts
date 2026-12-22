@@ -22,10 +22,17 @@ import { PaymentMethodResult } from '../types/payment-method-result.type.js';
  * This is the public contract. Its work is split across focused
  * sub-services, one folder each:
  * - payment-method-invariants             every rule, one method each
- * - payment-method-selection              handlePaymentMethod
- * - payment-method-cash-handling          handleCashPayment
- * - payment-method-card-handling          handleCardPayment
+ * - payment-method-selection              handlePaymentMethod,
+ *                                         resolvePaymentMethod
+ * - payment-method-cash-handling          handleCashPayment,
+ *                                         resolveCashPayment (internal)
+ * - payment-method-card-handling          handleCardPayment,
+ *                                         resolveCardPayment (internal)
  * - payment-method-result-normalization   the common result
+ *
+ * Resolution reuses the same interpretation for an UNCERTAIN payment:
+ * new evidence about the original operation, with its original command,
+ * so resolving never charges the customer again.
  *
  * The handler does not create payments, change their status, decide on
  * retries, complete purchases or own the monetary rules and calculations:
@@ -37,6 +44,12 @@ export abstract class PaymentMethodHandlerService {
   abstract handlePaymentMethod(
     currentPayment: PaymentState,
     input: PaymentMethodInput,
+  ): PaymentMethodResult;
+
+  /** @see PaymentMethodSelectionService.resolvePaymentMethod */
+  abstract resolvePaymentMethod(
+    currentPayment: PaymentState,
+    originalInput: PaymentMethodInput,
   ): PaymentMethodResult;
 
   /** @see PaymentMethodCashHandlingService.handleCashPayment */
