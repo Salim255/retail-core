@@ -15,6 +15,7 @@ import { SalePricingCalculatorModule } from './engines/seles/sale-pricing-calcul
 import { SaleLifecycleManagerModule } from './engines/seles/sale-lifecycle-manager/sale-lifecycle-manager.module.js';
 import { CheckoutManagerModule } from './engines/seles/checkout-manager/checkout-manager.module.js';
 import { PaymentStateModule } from './engines/payment/payment-state/payment-state.module.js';
+import { PaymentManagerModule } from './engines/payment/payment-manager/payment-manager.module.js';
 import { ProductIdentifierManagerModule } from './engines/product-catalog/product-identifier-manager/product-identifier-manager.module.js';
 import { ProductLifecycleManagerModule } from './engines/product-catalog/product-lifecycle-manager/product-lifecycle-manager.module.js';
 import { ProductManagerModule } from './engines/product-catalog/product-manager/product-manager.module.js';
@@ -53,6 +54,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SaleLifecycleManagerModule,
     CheckoutManagerModule,
     PaymentStateModule,
+    PaymentManagerModule,
   ],
   controllers: [AppController],
   providers: [AppService],

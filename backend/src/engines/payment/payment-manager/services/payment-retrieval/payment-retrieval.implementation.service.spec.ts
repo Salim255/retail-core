@@ -1,0 +1,166 @@
+import { PaymentState } from '../../../../payment/payment-state/types/payment-state.type.js';
+import { PaymentStatus } from '../../../../payment/payment-state/types/payment-status.type.js';
+import { SaleStateInvariantsServiceImpl } from '../../../../seles/sale-state/services/sale-state-invariants/sale-state-invariants.implementation.service.js';
+import { SaleStateCreationServiceImpl } from '../../../../seles/sale-state/services/sale-state-creation/sale-state-creation.implementation.service.js';
+import { SaleStateIdentityServiceImpl } from '../../../../seles/sale-state/services/sale-state-identity/sale-state-identity.implementation.service.js';
+import { SaleStateTotalsServiceImpl } from '../../../../seles/sale-state/services/sale-state-totals/sale-state-totals.implementation.service.js';
+import { SaleStateServiceImpl } from '../../../../seles/sale-state/services/sale-state.implementation.service.js';
+import { SalePricingInvariantsServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-invariants/sale-pricing-invariants.implementation.service.js';
+import { SalePricingLineTotalServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-line-total/sale-pricing-line-total.implementation.service.js';
+import { SalePricingSaleTotalServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-sale-total/sale-pricing-sale-total.implementation.service.js';
+import { SalePricingTotalQuantityServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-total-quantity/sale-pricing-total-quantity.implementation.service.js';
+import { SalePricingDistinctProductsServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-distinct-products/sale-pricing-distinct-products.implementation.service.js';
+import { SalePricingSummaryServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-summary/sale-pricing-summary.implementation.service.js';
+import { SalePricingCalculatorServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-calculator.implementation.service.js';
+import { CheckoutStateInvariantsServiceImpl } from '../../../../seles/checkout-manager/services/checkout-state-invariants/checkout-state-invariants.implementation.service.js';
+import { PaymentStateInvariantsServiceImpl } from '../../../../payment/payment-state/services/payment-state-invariants/payment-state-invariants.implementation.service.js';
+import { PaymentStateCreationServiceImpl } from '../../../../payment/payment-state/services/payment-state-creation/payment-state-creation.implementation.service.js';
+import { PaymentStateIdentityServiceImpl } from '../../../../payment/payment-state/services/payment-state-identity/payment-state-identity.implementation.service.js';
+import { PaymentStateServiceImpl } from '../../../../payment/payment-state/services/payment-state.implementation.service.js';
+import { PaymentManagerErrorCode } from '../../types/payment-manager-error-code.enum.js';
+import { PaymentManagerInvariantsServiceImpl } from '../payment-manager-invariants/payment-manager-invariants.implementation.service.js';
+import { PaymentRetrievalServiceImpl } from '../payment-retrieval/payment-retrieval.implementation.service.js';
+
+describe('PaymentRetrievalServiceImpl', () => {
+  // Sale State
+  const saleInvariants = new SaleStateInvariantsServiceImpl();
+  const saleState = new SaleStateServiceImpl(
+    saleInvariants,
+    new SaleStateCreationServiceImpl(saleInvariants),
+    new SaleStateIdentityServiceImpl(saleInvariants),
+    new SaleStateTotalsServiceImpl(saleInvariants),
+  );
+  // Sale Pricing Calculator
+  const pricingInvariants = new SalePricingInvariantsServiceImpl(saleState);
+  const salePricing = new SalePricingCalculatorServiceImpl(
+    new SalePricingLineTotalServiceImpl(pricingInvariants),
+    new SalePricingSaleTotalServiceImpl(pricingInvariants),
+    new SalePricingTotalQuantityServiceImpl(pricingInvariants),
+    new SalePricingDistinctProductsServiceImpl(pricingInvariants),
+    new SalePricingSummaryServiceImpl(pricingInvariants),
+  );
+  // Payment State
+  const paymentStateInvariants = new PaymentStateInvariantsServiceImpl();
+  const paymentState = new PaymentStateServiceImpl(
+    paymentStateInvariants,
+    new PaymentStateCreationServiceImpl(paymentStateInvariants),
+    new PaymentStateIdentityServiceImpl(paymentStateInvariants),
+  );
+  // Payment Manager
+  const invariants = new PaymentManagerInvariantsServiceImpl(
+    paymentState,
+    saleState,
+    new CheckoutStateInvariantsServiceImpl(),
+    salePricing,
+  );
+  const retrieval = new PaymentRetrievalServiceImpl(invariants);
+
+  const errorWith = (code: string) => expect.objectContaining({ code });
+
+  /** A CARD attempt of CHK-001 for 1210; SUCCEEDED ones have it applied. */
+  const paymentOf = (
+    paymentId: string,
+    status: PaymentStatus,
+    changes: Partial<PaymentState> = {},
+  ): PaymentState => {
+    const required = changes.requiredAmount ?? 1210;
+    const confirmed = status === 'SUCCEEDED' ? required : 0;
+    return Object.freeze({
+      paymentId,
+      saleId: 'SAL-001',
+      checkoutId: 'CHK-001',
+      method: 'CARD' as const,
+      currency: 'EUR',
+      requiredAmount: required,
+      receivedAmount: confirmed,
+      appliedAmount: confirmed,
+      changeAmount: 0,
+      status,
+      ...changes,
+    });
+  };
+  /** Casts an invalid value past the type checker. */
+  const bad = <T>(value: unknown): T => value as T;
+
+  const failed = paymentOf('PAY-001', 'FAILED');
+  const paid = paymentOf('PAY-002', 'SUCCEEDED');
+  const other = paymentOf('PAY-003', 'PENDING', {
+    saleId: 'SAL-002',
+    checkoutId: 'CHK-002',
+  });
+  const payments = Object.freeze([failed, other, paid]);
+
+  describe('findPaymentById', () => {
+    it('returns the payment with the id', () => {
+      expect(retrieval.findPaymentById('PAY-002', payments)).toBe(paid);
+    });
+    it('returns undefined for an unknown id', () => {
+      expect(retrieval.findPaymentById('PAY-999', payments)).toBeUndefined();
+      expect(retrieval.findPaymentById('pay-002', payments)).toBeUndefined();
+    });
+    it('rejects an ambiguous id as an integrity error', () => {
+      expect(() =>
+        retrieval.findPaymentById('PAY-001', [
+          failed,
+          paymentOf('PAY-001', 'PENDING'),
+        ]),
+      ).toThrow(errorWith(PaymentManagerErrorCode.DUPLICATE_PAYMENT_RECORD));
+    });
+    it('rejects an invalid id or collection', () => {
+      expect(() => retrieval.findPaymentById('', payments)).toThrow(
+        errorWith(PaymentManagerErrorCode.INVALID_PAYMENT_ID),
+      );
+      expect(() => retrieval.findPaymentById('PAY-001', bad(null))).toThrow(
+        errorWith(PaymentManagerErrorCode.INVALID_PAYMENT_COLLECTION),
+      );
+    });
+  });
+
+  describe('getCheckoutPayments', () => {
+    it('returns every attempt of the checkout in collection order', () => {
+      expect(retrieval.getCheckoutPayments('CHK-001', payments)).toEqual([
+        failed,
+        paid,
+      ]);
+    });
+    it('returns an empty list for a checkout without attempts', () => {
+      expect(retrieval.getCheckoutPayments('CHK-404', payments)).toEqual([]);
+    });
+    it('returns a frozen list and leaves the input untouched', () => {
+      const result = retrieval.getCheckoutPayments('CHK-001', payments);
+      expect(Object.isFrozen(result)).toBe(true);
+      expect(payments).toEqual([failed, other, paid]);
+    });
+    it('rejects an invalid checkout id', () => {
+      expect(() => retrieval.getCheckoutPayments(' ', payments)).toThrow(
+        errorWith(PaymentManagerErrorCode.INVALID_CHECKOUT_ID),
+      );
+    });
+  });
+
+  describe('findSuccessfulCheckoutPayment', () => {
+    it('returns the successful attempt', () => {
+      expect(retrieval.findSuccessfulCheckoutPayment('CHK-001', payments)).toBe(
+        paid,
+      );
+    });
+    it('returns undefined when nothing succeeded', () => {
+      expect(
+        retrieval.findSuccessfulCheckoutPayment('CHK-001', [failed]),
+      ).toBeUndefined();
+      expect(
+        retrieval.findSuccessfulCheckoutPayment('CHK-002', payments),
+      ).toBeUndefined();
+    });
+    it('rejects two successful attempts as an integrity error', () => {
+      expect(() =>
+        retrieval.findSuccessfulCheckoutPayment('CHK-001', [
+          paid,
+          paymentOf('PAY-004', 'SUCCEEDED'),
+        ]),
+      ).toThrow(
+        errorWith(PaymentManagerErrorCode.MULTIPLE_SUCCESSFUL_PAYMENTS),
+      );
+    });
+  });
+});

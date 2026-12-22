@@ -43,7 +43,8 @@ import { CheckoutStockAllocationService } from './services/checkout-stock-alloca
 /**
  * NestJS wiring only; the checkout services themselves are
  * framework-independent, so dependencies are passed explicitly here.
- * Only the public contract is exported.
+ * Exports the public contract, plus the Checkout State invariants for the
+ * Payment Engine, which validates checkouts before payment.
  */
 @Module({
   imports: [
@@ -248,6 +249,6 @@ import { CheckoutStockAllocationService } from './services/checkout-stock-alloca
       ],
     },
   ],
-  exports: [CheckoutManagerService],
+  exports: [CheckoutManagerService, CheckoutStateInvariantsService],
 })
 export class CheckoutManagerModule {}

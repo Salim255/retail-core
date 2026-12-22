@@ -1,0 +1,247 @@
+import { CheckoutState } from '../../../../seles/checkout-manager/types/checkout-state.type.js';
+import { PaymentState } from '../../../../payment/payment-state/types/payment-state.type.js';
+import { PaymentStatus } from '../../../../payment/payment-state/types/payment-status.type.js';
+import { SaleStateInvariantsServiceImpl } from '../../../../seles/sale-state/services/sale-state-invariants/sale-state-invariants.implementation.service.js';
+import { SaleStateCreationServiceImpl } from '../../../../seles/sale-state/services/sale-state-creation/sale-state-creation.implementation.service.js';
+import { SaleStateIdentityServiceImpl } from '../../../../seles/sale-state/services/sale-state-identity/sale-state-identity.implementation.service.js';
+import { SaleStateTotalsServiceImpl } from '../../../../seles/sale-state/services/sale-state-totals/sale-state-totals.implementation.service.js';
+import { SaleStateServiceImpl } from '../../../../seles/sale-state/services/sale-state.implementation.service.js';
+import { SalePricingInvariantsServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-invariants/sale-pricing-invariants.implementation.service.js';
+import { SalePricingLineTotalServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-line-total/sale-pricing-line-total.implementation.service.js';
+import { SalePricingSaleTotalServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-sale-total/sale-pricing-sale-total.implementation.service.js';
+import { SalePricingTotalQuantityServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-total-quantity/sale-pricing-total-quantity.implementation.service.js';
+import { SalePricingDistinctProductsServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-distinct-products/sale-pricing-distinct-products.implementation.service.js';
+import { SalePricingSummaryServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-summary/sale-pricing-summary.implementation.service.js';
+import { SalePricingCalculatorServiceImpl } from '../../../../seles/sale-pricing-calculator/services/sale-pricing-calculator.implementation.service.js';
+import { CheckoutStateInvariantsServiceImpl } from '../../../../seles/checkout-manager/services/checkout-state-invariants/checkout-state-invariants.implementation.service.js';
+import { PaymentStateInvariantsServiceImpl } from '../../../../payment/payment-state/services/payment-state-invariants/payment-state-invariants.implementation.service.js';
+import { PaymentStateCreationServiceImpl } from '../../../../payment/payment-state/services/payment-state-creation/payment-state-creation.implementation.service.js';
+import { PaymentStateIdentityServiceImpl } from '../../../../payment/payment-state/services/payment-state-identity/payment-state-identity.implementation.service.js';
+import { PaymentStateServiceImpl } from '../../../../payment/payment-state/services/payment-state.implementation.service.js';
+import { PaymentManagerErrorCode } from '../../types/payment-manager-error-code.enum.js';
+import { PaymentManagerInvariantsServiceImpl } from '../payment-manager-invariants/payment-manager-invariants.implementation.service.js';
+import { PaymentAttemptValidationServiceImpl } from '../payment-attempt-validation/payment-attempt-validation.implementation.service.js';
+
+describe('PaymentAttemptValidationServiceImpl', () => {
+  // Sale State
+  const saleInvariants = new SaleStateInvariantsServiceImpl();
+  const saleState = new SaleStateServiceImpl(
+    saleInvariants,
+    new SaleStateCreationServiceImpl(saleInvariants),
+    new SaleStateIdentityServiceImpl(saleInvariants),
+    new SaleStateTotalsServiceImpl(saleInvariants),
+  );
+  // Sale Pricing Calculator
+  const pricingInvariants = new SalePricingInvariantsServiceImpl(saleState);
+  const salePricing = new SalePricingCalculatorServiceImpl(
+    new SalePricingLineTotalServiceImpl(pricingInvariants),
+    new SalePricingSaleTotalServiceImpl(pricingInvariants),
+    new SalePricingTotalQuantityServiceImpl(pricingInvariants),
+    new SalePricingDistinctProductsServiceImpl(pricingInvariants),
+    new SalePricingSummaryServiceImpl(pricingInvariants),
+  );
+  // Payment State
+  const paymentStateInvariants = new PaymentStateInvariantsServiceImpl();
+  const paymentState = new PaymentStateServiceImpl(
+    paymentStateInvariants,
+    new PaymentStateCreationServiceImpl(paymentStateInvariants),
+    new PaymentStateIdentityServiceImpl(paymentStateInvariants),
+  );
+  // Payment Manager
+  const invariants = new PaymentManagerInvariantsServiceImpl(
+    paymentState,
+    saleState,
+    new CheckoutStateInvariantsServiceImpl(),
+    salePricing,
+  );
+  const attemptValidation = new PaymentAttemptValidationServiceImpl(invariants);
+
+  const errorWith = (code: string) => expect.objectContaining({ code });
+
+  /** CHK-001 for SAL-001, PREPARED, EUR 12.10 (1210), unless changed. */
+  const checkoutWith = (changes: Partial<CheckoutState> = {}): CheckoutState =>
+    Object.freeze({
+      checkoutId: 'CHK-001',
+      saleId: 'SAL-001',
+      locationId: 'ST-001',
+      currency: 'EUR',
+      requiredAmount: 1210,
+      status: 'PREPARED' as const,
+      reservations: Object.freeze([
+        Object.freeze({
+          reservationId: 'RES-001',
+          saleItemId: 'ITEM-1',
+          productId: 'MILK',
+          locationId: 'ST-001',
+          quantity: 2,
+        }),
+        Object.freeze({
+          reservationId: 'RES-002',
+          saleItemId: 'ITEM-2',
+          productId: 'BREAD',
+          locationId: 'ST-001',
+          quantity: 3,
+        }),
+        Object.freeze({
+          reservationId: 'RES-003',
+          saleItemId: 'ITEM-3',
+          productId: 'COFFEE',
+          locationId: 'ST-001',
+          quantity: 1,
+        }),
+      ]),
+      ...changes,
+    });
+  const checkout = checkoutWith();
+  /** A CARD attempt of CHK-001 for 1210; SUCCEEDED ones have it applied. */
+  const paymentOf = (
+    paymentId: string,
+    status: PaymentStatus,
+    changes: Partial<PaymentState> = {},
+  ): PaymentState => {
+    const required = changes.requiredAmount ?? 1210;
+    const confirmed = status === 'SUCCEEDED' ? required : 0;
+    return Object.freeze({
+      paymentId,
+      saleId: 'SAL-001',
+      checkoutId: 'CHK-001',
+      method: 'CARD' as const,
+      currency: 'EUR',
+      requiredAmount: required,
+      receivedAmount: confirmed,
+      appliedAmount: confirmed,
+      changeAmount: 0,
+      status,
+      ...changes,
+    });
+  };
+  /** Casts an invalid value past the type checker. */
+  const bad = <T>(value: unknown): T => value as T;
+
+  describe('assertPaymentAttemptAllowed', () => {
+    it('allows the first attempt', () => {
+      expect(() =>
+        attemptValidation.assertPaymentAttemptAllowed('CHK-001', []),
+      ).not.toThrow();
+    });
+    it.each(['FAILED', 'CANCELLED'] as const)(
+      'allows a new attempt after a %s one',
+      (status) => {
+        expect(() =>
+          attemptValidation.assertPaymentAttemptAllowed('CHK-001', [
+            paymentOf('PAY-001', status),
+          ]),
+        ).not.toThrow();
+      },
+    );
+    it('allows a new attempt after several failed ones', () => {
+      expect(() =>
+        attemptValidation.assertPaymentAttemptAllowed('CHK-001', [
+          paymentOf('PAY-001', 'FAILED'),
+          paymentOf('PAY-002', 'CANCELLED'),
+          paymentOf('PAY-003', 'FAILED'),
+        ]),
+      ).not.toThrow();
+    });
+    it.each(['PENDING', 'PROCESSING', 'UNCERTAIN'] as const)(
+      'blocks a new attempt while one is %s',
+      (status) => {
+        expect(() =>
+          attemptValidation.assertPaymentAttemptAllowed('CHK-001', [
+            paymentOf('PAY-001', status),
+          ]),
+        ).toThrow(
+          errorWith(PaymentManagerErrorCode.UNRESOLVED_PAYMENT_ATTEMPT),
+        );
+      },
+    );
+    it('blocks a new attempt once the checkout is paid', () => {
+      expect(() =>
+        attemptValidation.assertPaymentAttemptAllowed('CHK-001', [
+          paymentOf('PAY-001', 'FAILED'),
+          paymentOf('PAY-002', 'SUCCEEDED'),
+        ]),
+      ).toThrow(errorWith(PaymentManagerErrorCode.CHECKOUT_ALREADY_PAID));
+    });
+    it('looks at the whole history, not only the latest attempt', () => {
+      expect(() =>
+        attemptValidation.assertPaymentAttemptAllowed('CHK-001', [
+          paymentOf('PAY-001', 'UNCERTAIN'),
+          paymentOf('PAY-002', 'FAILED'),
+        ]),
+      ).toThrow(errorWith(PaymentManagerErrorCode.UNRESOLVED_PAYMENT_ATTEMPT));
+    });
+    it('reports two successful attempts as an integrity error', () => {
+      expect(() =>
+        attemptValidation.assertPaymentAttemptAllowed('CHK-001', [
+          paymentOf('PAY-001', 'SUCCEEDED'),
+          paymentOf('PAY-002', 'SUCCEEDED'),
+        ]),
+      ).toThrow(
+        errorWith(PaymentManagerErrorCode.MULTIPLE_SUCCESSFUL_PAYMENTS),
+      );
+    });
+    it('ignores attempts of other checkouts', () => {
+      expect(() =>
+        attemptValidation.assertPaymentAttemptAllowed('CHK-001', [
+          paymentOf('PAY-001', 'PROCESSING', {
+            saleId: 'SAL-002',
+            checkoutId: 'CHK-002',
+          }),
+          paymentOf('PAY-002', 'SUCCEEDED', {
+            saleId: 'SAL-003',
+            checkoutId: 'CHK-003',
+          }),
+        ]),
+      ).not.toThrow();
+    });
+    it('rejects an invalid checkout id or collection', () => {
+      expect(() =>
+        attemptValidation.assertPaymentAttemptAllowed('', []),
+      ).toThrow(errorWith(PaymentManagerErrorCode.INVALID_CHECKOUT_ID));
+      expect(() =>
+        attemptValidation.assertPaymentAttemptAllowed(
+          'CHK-001',
+          bad(undefined),
+        ),
+      ).toThrow(errorWith(PaymentManagerErrorCode.INVALID_PAYMENT_COLLECTION));
+    });
+  });
+
+  describe('assertPaymentHistoryIsConsistent', () => {
+    it('accepts a history that matches the checkout', () => {
+      expect(() =>
+        attemptValidation.assertPaymentHistoryIsConsistent(checkout, [
+          paymentOf('PAY-001', 'FAILED'),
+          paymentOf('PAY-002', 'PENDING', {
+            saleId: 'SAL-002',
+            checkoutId: 'CHK-002',
+            requiredAmount: 500,
+          }),
+        ]),
+      ).not.toThrow();
+    });
+    it('rejects an attempt of the checkout for another sale', () => {
+      expect(() =>
+        attemptValidation.assertPaymentHistoryIsConsistent(checkout, [
+          paymentOf('PAY-001', 'FAILED', { saleId: 'SAL-002' }),
+        ]),
+      ).toThrow(errorWith(PaymentManagerErrorCode.PAYMENT_SALE_MISMATCH));
+    });
+    it('rejects an attempt of the checkout for another amount', () => {
+      expect(() =>
+        attemptValidation.assertPaymentHistoryIsConsistent(checkout, [
+          paymentOf('PAY-001', 'FAILED', { requiredAmount: 1000 }),
+        ]),
+      ).toThrow(errorWith(PaymentManagerErrorCode.PAYMENT_AMOUNT_MISMATCH));
+    });
+    it('rejects an attempt of the checkout in another currency', () => {
+      expect(() =>
+        attemptValidation.assertPaymentHistoryIsConsistent(
+          checkoutWith({ currency: 'USD' }),
+          [paymentOf('PAY-001', 'FAILED')],
+        ),
+      ).toThrow(errorWith(PaymentManagerErrorCode.PAYMENT_CURRENCY_MISMATCH));
+    });
+  });
+});
