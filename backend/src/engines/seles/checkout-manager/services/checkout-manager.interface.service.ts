@@ -1,9 +1,12 @@
+import { Reservation } from '../../../inventory/inventory-reservation/types/reservation.type.js';
 import { StockState } from '../../../inventory/inventory-stock-state/types/stock-state.type.js';
 import { ProductState } from '../../../product-catalog/product-state/types/product-state.type.js';
 import { SaleState } from '../../sale-state/types/sale-state.type.js';
+import { CheckoutClosingResult } from '../types/checkout-closing-result.type.js';
 import { CheckoutPreparationRequest } from '../types/checkout-preparation-request.type.js';
 import { CheckoutPreparationResult } from '../types/checkout-preparation-result.type.js';
 import { CheckoutState } from '../types/checkout-state.type.js';
+import { PaymentEvidence } from '../types/payment-evidence.type.js';
 
 /**
  * Checkout Manager: transforms a customer's intended purchase into a
@@ -30,11 +33,14 @@ import { CheckoutState } from '../types/checkout-state.type.js';
  * required amount and the reservations made for it. A sale may have
  * several attempts, at most one PREPARED.
  *
- * Operations:
- * - prepareCheckout()   validate, reserve stock and lock the sale
- * - completeCheckout()  upcoming: verify payment, fulfil, complete
- * - abandonCheckout()   upcoming: release reservations, sale to OPEN
- * - cancelCheckout()    upcoming: release reservations, cancel the sale
+ * Operations, one per checkout status:
+ *
+ * | Operation          | Checkout   | Sale                       | Reservations |
+ * |--------------------|------------|----------------------------|--------------|
+ * | prepareCheckout()  | PREPARED   | OPEN -> PENDING_PAYMENT    | ACTIVE       |
+ * | completeCheckout() | COMPLETED  | PENDING_PAYMENT -> COMPLETED | FULFILLED  |
+ * | abandonCheckout()  | ABANDONED  | PENDING_PAYMENT -> OPEN    | RELEASED     |
+ * | cancelCheckout()   | CANCELLED  | PENDING_PAYMENT -> CANCELLED | RELEASED   |
  *
  * This is the public contract. Its work is split across focused
  * sub-services, one folder each:
@@ -44,7 +50,13 @@ import { CheckoutState } from '../types/checkout-state.type.js';
  * - checkout-invariants             every Checkout Manager rule
  * - checkout-product-revalidation   products still sellable
  * - checkout-stock-allocation       stock rechecked and reserved
- * - checkout-preparation            prepareCheckout
+ * - checkout-stock-fulfillment      reservations fulfilled
+ * - checkout-stock-release          reservations released
+ * - checkout-closing                shared mechanics of closing (internal)
+ * - checkout-preparation            prepareCheckout   -> PREPARED
+ * - checkout-completion             completeCheckout  -> COMPLETED
+ * - checkout-abandonment            abandonCheckout   -> ABANDONED
+ * - checkout-cancellation           cancelCheckout    -> CANCELLED
  *
  * Every operation is synchronous, deterministic and framework-independent,
  * and returns new immutable states without modifying its inputs.
@@ -58,4 +70,29 @@ export abstract class CheckoutManagerService {
     stocks: readonly StockState[],
     existingCheckouts: readonly CheckoutState[],
   ): CheckoutPreparationResult;
+
+  /** @see CheckoutCompletionService.completeCheckout */
+  abstract completeCheckout(
+    sale: SaleState,
+    checkout: CheckoutState,
+    payment: PaymentEvidence,
+    reservations: readonly Reservation[],
+    stocks: readonly StockState[],
+  ): CheckoutClosingResult;
+
+  /** @see CheckoutAbandonmentService.abandonCheckout */
+  abstract abandonCheckout(
+    sale: SaleState,
+    checkout: CheckoutState,
+    reservations: readonly Reservation[],
+    stocks: readonly StockState[],
+  ): CheckoutClosingResult;
+
+  /** @see CheckoutCancellationService.cancelCheckout */
+  abstract cancelCheckout(
+    sale: SaleState,
+    checkout: CheckoutState,
+    reservations: readonly Reservation[],
+    stocks: readonly StockState[],
+  ): CheckoutClosingResult;
 }

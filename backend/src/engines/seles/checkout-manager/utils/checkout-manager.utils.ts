@@ -1,3 +1,4 @@
+import { Reservation } from '../../../inventory/inventory-reservation/types/reservation.type.js';
 import { StockState } from '../../../inventory/inventory-stock-state/types/stock-state.type.js';
 import { ProductState } from '../../../product-catalog/product-state/types/product-state.type.js';
 import { SaleItemState } from '../../sale-state/types/sale-item-state.type.js';
@@ -58,6 +59,30 @@ export function findStockFor(
       (stock) =>
         stock?.productId === productId && stock.locationId === locationId,
     ) ?? null
+  );
+}
+
+export function findReservationById(
+  reservations: readonly Reservation[],
+  reservationId: string,
+): Reservation | null {
+  return (
+    reservations.find(
+      (reservation) => reservation?.reservationId === reservationId,
+    ) ?? null
+  );
+}
+
+/** True if the Inventory reservation is the one the checkout refers to. */
+export function matchesCheckoutReservation(
+  reservation: Reservation,
+  reference: CheckoutReservation,
+): boolean {
+  return (
+    reservation.reservationId === reference.reservationId &&
+    reservation.productId === reference.productId &&
+    reservation.locationId === reference.locationId &&
+    reservation.quantity === reference.quantity
   );
 }
 

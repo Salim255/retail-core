@@ -1,9 +1,12 @@
+import { Reservation } from '../../../../inventory/inventory-reservation/types/reservation.type.js';
 import { StockState } from '../../../../inventory/inventory-stock-state/types/stock-state.type.js';
 import { ProductState } from '../../../../product-catalog/product-state/types/product-state.type.js';
 import { SaleState } from '../../../sale-state/types/sale-state.type.js';
 import { CheckoutPreparationRequest } from '../../types/checkout-preparation-request.type.js';
 import { CheckoutReservationAssignment } from '../../types/checkout-reservation-assignment.type.js';
+import { CheckoutReservation } from '../../types/checkout-reservation.type.js';
 import { CheckoutState } from '../../types/checkout-state.type.js';
+import { PaymentEvidence } from '../../types/payment-evidence.type.js';
 
 /**
  * Checkout Invariants: the single place where Checkout Manager rules are
@@ -32,6 +35,17 @@ import { CheckoutState } from '../../types/checkout-state.type.js';
  * - stock states are a list with each position at most once
  * - the stock of every sale item at the sale's location is given
  * - its current available quantity covers the item's quantity
+ * Closing a checkout (complete, abandon, cancel):
+ * - the checkout is valid and PREPARED
+ * - it belongs to the sale (same sale, location and currency)
+ * - the sale is PENDING_PAYMENT (the Sale Lifecycle Manager decides)
+ * - reservations are a list with each reservation at most once
+ * - every checkout reference has its Inventory reservation given, with
+ *   the same product, location and quantity, and still ACTIVE
+ * Payment evidence (completion only):
+ * - an object with a non-blank payment id
+ * - made for this checkout, SUCCEEDED, in the checkout's currency, for
+ *   exactly the required amount
  *
  * Every validate method throws InvalidCheckoutError naming the violated
  * rule, except where noted.
@@ -137,4 +151,66 @@ export abstract class CheckoutInvariantsService {
 
   /** The available quantity covers the requested quantity. */
   abstract validateStockIsSufficient(stock: StockState, quantity: number): void;
+
+  /**
+   * The checkout is valid and PREPARED.
+   * @throws InvalidCheckoutStateError if the checkout is invalid.
+   */
+  abstract validateCheckoutIsPrepared(checkout: CheckoutState): void;
+
+  /** The checkout is for this sale: same sale id, location and currency. */
+  abstract validateCheckoutBelongsToSale(
+    sale: SaleState,
+    checkout: CheckoutState,
+  ): void;
+
+  /**
+   * The sale is valid and awaiting payment (PENDING_PAYMENT).
+   * @throws InvalidSaleStateError if the sale is invalid.
+   */
+  abstract validateSaleIsPendingPayment(sale: SaleState): void;
+
+  /** The reservations are a list with each reservation at most once. */
+  abstract validateReservationCollection(
+    reservations: readonly Reservation[],
+  ): void;
+
+  /** The reservation a checkout reference points to is given; returns it. */
+  abstract validateReservationIsProvided(
+    reservations: readonly Reservation[],
+    reference: CheckoutReservation,
+  ): Reservation;
+
+  /** Same reservation id, product, location and quantity as the reference. */
+  abstract validateReservationMatchesReference(
+    reservation: Reservation,
+    reference: CheckoutReservation,
+  ): void;
+
+  /** The reservation still holds stock (ACTIVE). */
+  abstract validateReservationIsActive(reservation: Reservation): void;
+
+  /** The evidence is an object with a non-blank payment id. */
+  abstract validatePaymentEvidence(payment: PaymentEvidence): void;
+
+  /** The payment was made for this checkout. */
+  abstract validatePaymentIsForCheckout(
+    checkout: CheckoutState,
+    payment: PaymentEvidence,
+  ): void;
+
+  /** The payment succeeded. */
+  abstract validatePaymentSucceeded(payment: PaymentEvidence): void;
+
+  /** The payment is in the checkout's currency. */
+  abstract validatePaymentCurrency(
+    checkout: CheckoutState,
+    payment: PaymentEvidence,
+  ): void;
+
+  /** Exactly the required amount was paid: no partial or over-payment. */
+  abstract validatePaymentAmount(
+    checkout: CheckoutState,
+    payment: PaymentEvidence,
+  ): void;
 }

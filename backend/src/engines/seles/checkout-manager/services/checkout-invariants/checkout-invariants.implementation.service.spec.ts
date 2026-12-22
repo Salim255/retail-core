@@ -1,3 +1,6 @@
+import { PaymentEvidence } from '../../types/payment-evidence.type.js';
+import { Reservation } from '../../../../inventory/inventory-reservation/types/reservation.type.js';
+import { ReservationStatus } from '../../../../inventory/inventory-reservation/types/reservation-status.enum.js';
 import { StockState } from '../../../../inventory/inventory-stock-state/types/stock-state.type.js';
 import { ProductState } from '../../../../product-catalog/product-state/types/product-state.type.js';
 import { SaleItemState } from '../../../sale-state/types/sale-item-state.type.js';
@@ -479,5 +482,168 @@ describe('CheckoutInvariantsServiceImpl', () => {
         errorWith(CheckoutErrorCode.INSUFFICIENT_STOCK),
       );
     });
+  });
+
+  describe('closing a checkout', () => {
+    const preparedCheckout = checkoutOf({
+      checkoutId: 'CHK-001',
+      saleId: 'SAL-001',
+      requiredAmount: 1210,
+      status: 'PREPARED',
+    });
+    const reference = preparedCheckout.reservations[0];
+    const active: Reservation = {
+      reservationId: reference.reservationId,
+      productId: reference.productId,
+      locationId: reference.locationId,
+      quantity: reference.quantity,
+      status: ReservationStatus.ACTIVE,
+    };
+
+    it('validateCheckoutIsPrepared accepts only PREPARED', () => {
+      expect(() =>
+        invariants.validateCheckoutIsPrepared(preparedCheckout),
+      ).not.toThrow();
+      expect(() => invariants.validateCheckoutIsPrepared(checkoutOf())).toThrow(
+        errorWith(CheckoutErrorCode.CHECKOUT_NOT_PREPARED),
+      );
+    });
+
+    it('validateCheckoutBelongsToSale compares sale, location and currency', () => {
+      const pending = saleWith(basket, 'PENDING_PAYMENT');
+      expect(() =>
+        invariants.validateCheckoutBelongsToSale(pending, preparedCheckout),
+      ).not.toThrow();
+      expect(() =>
+        invariants.validateCheckoutBelongsToSale(pending, {
+          ...preparedCheckout,
+          saleId: 'SAL-002',
+        }),
+      ).toThrow(errorWith(CheckoutErrorCode.CHECKOUT_SALE_MISMATCH));
+    });
+
+    it('validateSaleIsPendingPayment accepts only PENDING_PAYMENT', () => {
+      expect(() =>
+        invariants.validateSaleIsPendingPayment(
+          saleWith(basket, 'PENDING_PAYMENT'),
+        ),
+      ).not.toThrow();
+      expect(() => invariants.validateSaleIsPendingPayment(sale)).toThrow(
+        errorWith(CheckoutErrorCode.SALE_NOT_PENDING_PAYMENT),
+      );
+    });
+
+    it('validateReservationCollection requires a list without repeats', () => {
+      expect(() =>
+        invariants.validateReservationCollection([active]),
+      ).not.toThrow();
+      expect(() =>
+        invariants.validateReservationCollection({} as never),
+      ).toThrow(errorWith(CheckoutErrorCode.INVALID_RESERVATION_COLLECTION));
+      expect(() =>
+        invariants.validateReservationCollection([active, active]),
+      ).toThrow(errorWith(CheckoutErrorCode.DUPLICATE_RESERVATION));
+    });
+
+    it('validateReservationIsProvided returns the reservation, or rejects', () => {
+      expect(
+        invariants.validateReservationIsProvided([active], reference),
+      ).toBe(active);
+      expect(() =>
+        invariants.validateReservationIsProvided([], reference),
+      ).toThrow(errorWith(CheckoutErrorCode.RESERVATION_NOT_PROVIDED));
+    });
+
+    it('validateReservationMatchesReference compares product, location and quantity', () => {
+      expect(() =>
+        invariants.validateReservationMatchesReference(active, reference),
+      ).not.toThrow();
+      expect(() =>
+        invariants.validateReservationMatchesReference(
+          { ...active, quantity: 9 },
+          reference,
+        ),
+      ).toThrow(errorWith(CheckoutErrorCode.RESERVATION_MISMATCH));
+    });
+
+    it.each([ReservationStatus.RELEASED, ReservationStatus.FULFILLED])(
+      'validateReservationIsActive rejects a %s reservation',
+      (status) => {
+        expect(() =>
+          invariants.validateReservationIsActive({ ...active, status }),
+        ).toThrow(errorWith(CheckoutErrorCode.RESERVATION_NOT_ACTIVE));
+      },
+    );
+  });
+
+  describe('payment evidence', () => {
+    const preparedCheckout = checkoutOf({
+      checkoutId: 'CHK-001',
+      saleId: 'SAL-001',
+      requiredAmount: 1210,
+      status: 'PREPARED',
+    });
+    const payment: PaymentEvidence = {
+      paymentId: 'PAY-001',
+      checkoutId: 'CHK-001',
+      amount: 1210,
+      currency: 'EUR',
+      outcome: 'SUCCEEDED',
+    };
+
+    it('accepts valid evidence for this checkout', () => {
+      expect(() => {
+        invariants.validatePaymentEvidence(payment);
+        invariants.validatePaymentIsForCheckout(preparedCheckout, payment);
+        invariants.validatePaymentSucceeded(payment);
+        invariants.validatePaymentCurrency(preparedCheckout, payment);
+        invariants.validatePaymentAmount(preparedCheckout, payment);
+      }).not.toThrow();
+    });
+
+    it('validatePaymentEvidence requires an object with a payment id', () => {
+      expect(() => invariants.validatePaymentEvidence(null as never)).toThrow(
+        errorWith(CheckoutErrorCode.INVALID_PAYMENT_EVIDENCE),
+      );
+      expect(() =>
+        invariants.validatePaymentEvidence({ ...payment, paymentId: '' }),
+      ).toThrow(errorWith(CheckoutErrorCode.INVALID_PAYMENT_ID));
+    });
+
+    it('validatePaymentIsForCheckout rejects another checkout', () => {
+      expect(() =>
+        invariants.validatePaymentIsForCheckout(preparedCheckout, {
+          ...payment,
+          checkoutId: 'CHK-002',
+        }),
+      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_CHECKOUT_MISMATCH));
+    });
+
+    it('validatePaymentSucceeded rejects a failed payment', () => {
+      expect(() =>
+        invariants.validatePaymentSucceeded({ ...payment, outcome: 'FAILED' }),
+      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_NOT_SUCCEEDED));
+    });
+
+    it('validatePaymentCurrency rejects another currency', () => {
+      expect(() =>
+        invariants.validatePaymentCurrency(preparedCheckout, {
+          ...payment,
+          currency: 'USD',
+        }),
+      ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_CURRENCY_MISMATCH));
+    });
+
+    it.each([1209, 1211, 0])(
+      'validatePaymentAmount rejects %p cents',
+      (amount) => {
+        expect(() =>
+          invariants.validatePaymentAmount(preparedCheckout, {
+            ...payment,
+            amount,
+          }),
+        ).toThrow(errorWith(CheckoutErrorCode.PAYMENT_AMOUNT_MISMATCH));
+      },
+    );
   });
 });

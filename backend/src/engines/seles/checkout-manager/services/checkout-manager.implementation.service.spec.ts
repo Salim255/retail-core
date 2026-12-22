@@ -5,6 +5,7 @@ import { SaleState } from '../../sale-state/types/sale-state.type.js';
 import { SaleStatus } from '../../sale-state/types/sale-status.type.js';
 import { CheckoutPreparationRequest } from '../types/checkout-preparation-request.type.js';
 import { CheckoutErrorCode } from '../types/checkout-error-code.enum.js';
+import { ReservationStatus } from '../../../inventory/inventory-reservation/types/reservation-status.enum.js';
 import { SaleStateInvariantsServiceImpl } from '../../sale-state/services/sale-state-invariants/sale-state-invariants.implementation.service.js';
 import { SaleStateCreationServiceImpl } from '../../sale-state/services/sale-state-creation/sale-state-creation.implementation.service.js';
 import { SaleStateIdentityServiceImpl } from '../../sale-state/services/sale-state-identity/sale-state-identity.implementation.service.js';
@@ -47,11 +48,19 @@ import { ReservationFulfillmentServiceImpl } from '../../../inventory/inventory-
 import { InventoryReservationServiceImpl } from '../../../inventory/inventory-reservation/services/inventory-reservation.implementation.service.js';
 import { CheckoutStateInvariantsServiceImpl } from './checkout-state-invariants/checkout-state-invariants.implementation.service.js';
 import { CheckoutStateCreationServiceImpl } from './checkout-state-creation/checkout-state-creation.implementation.service.js';
+import { CheckoutStateTransitionServiceImpl } from './checkout-state-transition/checkout-state-transition.implementation.service.js';
 import { CheckoutInvariantsServiceImpl } from './checkout-invariants/checkout-invariants.implementation.service.js';
 import { CheckoutProductRevalidationServiceImpl } from './checkout-product-revalidation/checkout-product-revalidation.implementation.service.js';
 import { CheckoutStockAllocationServiceImpl } from './checkout-stock-allocation/checkout-stock-allocation.implementation.service.js';
 import { CheckoutPreparationServiceImpl } from './checkout-preparation/checkout-preparation.implementation.service.js';
 import { CheckoutManagerServiceImpl } from './checkout-manager.implementation.service.js';
+import { PaymentEvidence } from '../types/payment-evidence.type.js';
+import { CheckoutClosingServiceImpl } from './checkout-closing/checkout-closing.implementation.service.js';
+import { CheckoutStockFulfillmentServiceImpl } from './checkout-stock-fulfillment/checkout-stock-fulfillment.implementation.service.js';
+import { CheckoutStockReleaseServiceImpl } from './checkout-stock-release/checkout-stock-release.implementation.service.js';
+import { CheckoutCompletionServiceImpl } from './checkout-completion/checkout-completion.implementation.service.js';
+import { CheckoutAbandonmentServiceImpl } from './checkout-abandonment/checkout-abandonment.implementation.service.js';
+import { CheckoutCancellationServiceImpl } from './checkout-cancellation/checkout-cancellation.implementation.service.js';
 
 describe('CheckoutManagerServiceImpl', () => {
   // Sale State
@@ -159,7 +168,40 @@ describe('CheckoutManagerServiceImpl', () => {
     saleLifecycle,
     new CheckoutStateCreationServiceImpl(checkoutStateInvariants),
   );
-  const checkoutManager = new CheckoutManagerServiceImpl(preparation);
+  const checkoutClosing = new CheckoutClosingServiceImpl(
+    invariants,
+    new CheckoutStateTransitionServiceImpl(checkoutStateInvariants),
+  );
+  const stockFulfillment = new CheckoutStockFulfillmentServiceImpl(
+    invariants,
+    inventoryReservation,
+  );
+  const stockRelease = new CheckoutStockReleaseServiceImpl(
+    invariants,
+    inventoryReservation,
+  );
+  const completion = new CheckoutCompletionServiceImpl(
+    invariants,
+    checkoutClosing,
+    stockFulfillment,
+    saleLifecycle,
+  );
+  const abandonment = new CheckoutAbandonmentServiceImpl(
+    checkoutClosing,
+    stockRelease,
+    saleLifecycle,
+  );
+  const cancellation = new CheckoutCancellationServiceImpl(
+    checkoutClosing,
+    stockRelease,
+    saleLifecycle,
+  );
+  const checkoutManager = new CheckoutManagerServiceImpl(
+    preparation,
+    completion,
+    abandonment,
+    cancellation,
+  );
 
   const product = (
     productId: string,
@@ -246,14 +288,18 @@ describe('CheckoutManagerServiceImpl', () => {
   });
   const errorWith = (code: string) => expect.objectContaining({ code });
 
-  it('prepares SAL-001 for payment: sale locked, stock reserved, EUR 12.10 due', () => {
-    const result = checkoutManager.prepareCheckout(
-      sale,
-      request,
-      products,
-      stocks,
-      [],
-    );
+  const payment: PaymentEvidence = Object.freeze({
+    paymentId: 'PAY-001',
+    checkoutId: 'CHK-001',
+    amount: 1210,
+    currency: 'EUR',
+    outcome: 'SUCCEEDED',
+  });
+  const prepare = () =>
+    checkoutManager.prepareCheckout(sale, request, products, stocks, []);
+
+  it('PREPARED: sale locked, stock reserved, EUR 12.10 due', () => {
+    const result = prepare();
     expect(result.sale.status).toBe('PENDING_PAYMENT');
     expect(result.checkout).toMatchObject({
       checkoutId: 'CHK-001',
@@ -269,26 +315,60 @@ describe('CheckoutManagerServiceImpl', () => {
   });
 
   it('the required amount matches the Sale Pricing Calculator total', () => {
-    const result = checkoutManager.prepareCheckout(
-      sale,
-      request,
-      products,
-      stocks,
-      [],
-    );
-    expect(result.checkout.requiredAmount / 100).toBe(
+    expect(prepare().checkout.requiredAmount / 100).toBe(
       salePricing.calculateSaleTotal(sale),
     );
   });
 
-  it('a prepared sale cannot be checked out again', () => {
-    const first = checkoutManager.prepareCheckout(
-      sale,
-      request,
-      products,
-      stocks,
-      [],
+  it('COMPLETED: paid, stock leaves the store, sale final', () => {
+    const preparedCheckout = prepare();
+    const result = checkoutManager.completeCheckout(
+      preparedCheckout.sale,
+      preparedCheckout.checkout,
+      payment,
+      preparedCheckout.reservations,
+      preparedCheckout.stocks,
     );
+    expect(result.sale.status).toBe('COMPLETED');
+    expect(result.checkout.status).toBe('COMPLETED');
+    expect(result.stocks.map((stock) => stock.physicalQuantity)).toEqual([
+      98, 47, 29,
+    ]);
+    expect(result.reservations.map((entry) => entry.status)).toEqual([
+      ReservationStatus.FULFILLED,
+      ReservationStatus.FULFILLED,
+      ReservationStatus.FULFILLED,
+    ]);
+  });
+
+  it('ABANDONED: stock back to available, sale editable again', () => {
+    const preparedCheckout = prepare();
+    const result = checkoutManager.abandonCheckout(
+      preparedCheckout.sale,
+      preparedCheckout.checkout,
+      preparedCheckout.reservations,
+      preparedCheckout.stocks,
+    );
+    expect(result.sale.status).toBe('OPEN');
+    expect(result.checkout.status).toBe('ABANDONED');
+    expect(result.stocks).toEqual(stocks);
+  });
+
+  it('CANCELLED: stock back to available, sale cancelled for good', () => {
+    const preparedCheckout = prepare();
+    const result = checkoutManager.cancelCheckout(
+      preparedCheckout.sale,
+      preparedCheckout.checkout,
+      preparedCheckout.reservations,
+      preparedCheckout.stocks,
+    );
+    expect(result.sale.status).toBe('CANCELLED');
+    expect(result.checkout.status).toBe('CANCELLED');
+    expect(result.stocks).toEqual(stocks);
+  });
+
+  it('a prepared sale cannot be checked out again', () => {
+    const first = prepare();
     expect(() =>
       checkoutManager.prepareCheckout(
         first.sale,
@@ -300,19 +380,16 @@ describe('CheckoutManagerServiceImpl', () => {
     ).toThrow(errorWith(CheckoutErrorCode.SALE_NOT_OPEN));
   });
 
-  it('abandon, add a product, check out again: a new checkout with its own reservations', () => {
-    const first = checkoutManager.prepareCheckout(
-      sale,
-      request,
-      products,
-      stocks,
-      [],
+  it('abandon, add a product, check out again, pay: a new checkout completes', () => {
+    const first = prepare();
+    const abandoned = checkoutManager.abandonCheckout(
+      first.sale,
+      first.checkout,
+      first.reservations,
+      first.stocks,
     );
-    const abandoned = { ...first.checkout, status: 'ABANDONED' as const };
-    const reopened = saleWith([
-      ...basket,
-      lineOf('ITEM-4', product('TEA', 'Tea', 2), 1),
-    ]);
+    const tea = product('TEA', 'Tea', 2);
+    const reopened = saleWith([...basket, lineOf('ITEM-4', tea, 1)]);
     const second = checkoutManager.prepareCheckout(
       reopened,
       {
@@ -324,16 +401,43 @@ describe('CheckoutManagerServiceImpl', () => {
           { saleItemId: 'ITEM-4', reservationId: 'RES-007' },
         ],
       },
-      [...products, product('TEA', 'Tea', 2)],
-      [...stocks, stockOf('TEA', 10, 0)],
-      [abandoned],
+      [...products, tea],
+      [...abandoned.stocks, stockOf('TEA', 10, 0)],
+      [abandoned.checkout],
     );
     expect(second.checkout).toMatchObject({
       checkoutId: 'CHK-002',
       requiredAmount: 1410,
     });
-    expect(
-      second.checkout.reservations.map((entry) => entry.reservationId),
-    ).toEqual(['RES-004', 'RES-005', 'RES-006', 'RES-007']);
+    const completed = checkoutManager.completeCheckout(
+      second.sale,
+      second.checkout,
+      { ...payment, checkoutId: 'CHK-002', amount: 1410 },
+      second.reservations,
+      second.stocks,
+    );
+    expect(completed.sale.status).toBe('COMPLETED');
+    expect(completed.stocks.map((stock) => stock.physicalQuantity)).toEqual([
+      98, 47, 29, 9,
+    ]);
+  });
+
+  it('a completed checkout cannot be abandoned or cancelled', () => {
+    const first = prepare();
+    const completed = checkoutManager.completeCheckout(
+      first.sale,
+      first.checkout,
+      payment,
+      first.reservations,
+      first.stocks,
+    );
+    expect(() =>
+      checkoutManager.cancelCheckout(
+        completed.sale,
+        completed.checkout,
+        completed.reservations,
+        completed.stocks,
+      ),
+    ).toThrow(errorWith(CheckoutErrorCode.CHECKOUT_NOT_PREPARED));
   });
 });

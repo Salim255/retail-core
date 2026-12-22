@@ -1,3 +1,5 @@
+import { ReservationStatus } from '../../../../inventory/inventory-reservation/types/reservation-status.enum.js';
+import { Reservation } from '../../../../inventory/inventory-reservation/types/reservation.type.js';
 import { InventoryAvailabilityService } from '../../../../inventory/inventory-availability/services/inventory-availability.interface.service.js';
 import { InventoryStockStateService } from '../../../../inventory/inventory-stock-state/services/inventory-stock-state.interface.service.js';
 import { StockState } from '../../../../inventory/inventory-stock-state/types/stock-state.type.js';
@@ -5,17 +7,25 @@ import { ProductStateService } from '../../../../product-catalog/product-state/s
 import { ProductState } from '../../../../product-catalog/product-state/types/product-state.type.js';
 import { SaleLifecycleManagerService } from '../../../sale-lifecycle-manager/services/sale-lifecycle-manager.interface.service.js';
 import { SaleState } from '../../../sale-state/types/sale-state.type.js';
+import {
+  ACTIVE_CHECKOUT_STATUSES,
+  SUCCESSFUL_PAYMENT_OUTCOME,
+} from '../../constants/checkout-manager.constants.js';
 import { InvalidCheckoutError } from '../../errors/checkout-manager.errors.js';
 import { CheckoutErrorCode } from '../../types/checkout-error-code.enum.js';
 import { CheckoutPreparationRequest } from '../../types/checkout-preparation-request.type.js';
 import { CheckoutReservationAssignment } from '../../types/checkout-reservation-assignment.type.js';
+import { CheckoutReservation } from '../../types/checkout-reservation.type.js';
 import { CheckoutState } from '../../types/checkout-state.type.js';
+import { PaymentEvidence } from '../../types/payment-evidence.type.js';
 import {
   findProductById,
+  findReservationById,
   findStockFor,
   hasDuplicates,
   isActiveCheckoutFor,
   isNonBlankString,
+  matchesCheckoutReservation,
 } from '../../utils/checkout-manager.utils.js';
 import { CheckoutStateInvariantsService } from '../checkout-state-invariants/checkout-state-invariants.interface.service.js';
 import { CheckoutInvariantsService } from './checkout-invariants.interface.service.js';
@@ -204,6 +214,113 @@ export class CheckoutInvariantsServiceImpl extends CheckoutInvariantsService {
   validateStockIsSufficient(stock: StockState, quantity: number): void {
     if (!this.availability.hasSufficientStock(stock, quantity)) {
       this.fail(CheckoutErrorCode.INSUFFICIENT_STOCK);
+    }
+  }
+
+  validateCheckoutIsPrepared(checkout: CheckoutState): void {
+    this.checkoutStateInvariants.validateCheckoutState(checkout);
+    if (!ACTIVE_CHECKOUT_STATUSES.includes(checkout.status)) {
+      this.fail(CheckoutErrorCode.CHECKOUT_NOT_PREPARED);
+    }
+  }
+
+  validateCheckoutBelongsToSale(
+    sale: SaleState,
+    checkout: CheckoutState,
+  ): void {
+    if (
+      checkout.saleId !== sale.saleId ||
+      checkout.locationId !== sale.locationId ||
+      checkout.currency !== sale.currency
+    ) {
+      this.fail(CheckoutErrorCode.CHECKOUT_SALE_MISMATCH);
+    }
+  }
+
+  /** Only a PENDING_PAYMENT sale may be completed, so the lifecycle answers. */
+  validateSaleIsPendingPayment(sale: SaleState): void {
+    if (!this.saleLifecycle.canTransitionTo(sale, 'COMPLETED')) {
+      this.fail(CheckoutErrorCode.SALE_NOT_PENDING_PAYMENT);
+    }
+  }
+
+  validateReservationCollection(reservations: readonly Reservation[]): void {
+    if (!Array.isArray(reservations)) {
+      this.fail(CheckoutErrorCode.INVALID_RESERVATION_COLLECTION);
+    }
+    if (hasDuplicates(reservations.map((entry) => entry?.reservationId))) {
+      this.fail(CheckoutErrorCode.DUPLICATE_RESERVATION);
+    }
+  }
+
+  validateReservationIsProvided(
+    reservations: readonly Reservation[],
+    reference: CheckoutReservation,
+  ): Reservation {
+    const reservation = findReservationById(
+      reservations,
+      reference.reservationId,
+    );
+    if (reservation === null) {
+      this.fail(CheckoutErrorCode.RESERVATION_NOT_PROVIDED);
+    }
+    return reservation;
+  }
+
+  validateReservationMatchesReference(
+    reservation: Reservation,
+    reference: CheckoutReservation,
+  ): void {
+    if (!matchesCheckoutReservation(reservation, reference)) {
+      this.fail(CheckoutErrorCode.RESERVATION_MISMATCH);
+    }
+  }
+
+  validateReservationIsActive(reservation: Reservation): void {
+    if (reservation.status !== ReservationStatus.ACTIVE) {
+      this.fail(CheckoutErrorCode.RESERVATION_NOT_ACTIVE);
+    }
+  }
+
+  validatePaymentEvidence(payment: PaymentEvidence): void {
+    if (typeof payment !== 'object' || payment === null) {
+      this.fail(CheckoutErrorCode.INVALID_PAYMENT_EVIDENCE);
+    }
+    if (!isNonBlankString(payment.paymentId)) {
+      this.fail(CheckoutErrorCode.INVALID_PAYMENT_ID);
+    }
+  }
+
+  validatePaymentIsForCheckout(
+    checkout: CheckoutState,
+    payment: PaymentEvidence,
+  ): void {
+    if (payment.checkoutId !== checkout.checkoutId) {
+      this.fail(CheckoutErrorCode.PAYMENT_CHECKOUT_MISMATCH);
+    }
+  }
+
+  validatePaymentSucceeded(payment: PaymentEvidence): void {
+    if (payment.outcome !== SUCCESSFUL_PAYMENT_OUTCOME) {
+      this.fail(CheckoutErrorCode.PAYMENT_NOT_SUCCEEDED);
+    }
+  }
+
+  validatePaymentCurrency(
+    checkout: CheckoutState,
+    payment: PaymentEvidence,
+  ): void {
+    if (payment.currency !== checkout.currency) {
+      this.fail(CheckoutErrorCode.PAYMENT_CURRENCY_MISMATCH);
+    }
+  }
+
+  validatePaymentAmount(
+    checkout: CheckoutState,
+    payment: PaymentEvidence,
+  ): void {
+    if (payment.amount !== checkout.requiredAmount) {
+      this.fail(CheckoutErrorCode.PAYMENT_AMOUNT_MISMATCH);
     }
   }
 

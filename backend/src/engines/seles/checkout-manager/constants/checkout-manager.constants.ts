@@ -2,6 +2,7 @@ import { deepFreeze } from '../../../../shared/utils/deep-freeze.utils.js';
 import { CheckoutErrorCode } from '../types/checkout-error-code.enum.js';
 import { CheckoutStateErrorCode } from '../types/checkout-state-error-code.enum.js';
 import { CheckoutStatus } from '../types/checkout-status.type.js';
+import { PaymentOutcome } from '../types/payment-outcome.type.js';
 
 export const CHECKOUT_STATUSES: readonly CheckoutStatus[] = Object.freeze([
   'PREPARED',
@@ -33,6 +34,9 @@ export const ALLOWED_CHECKOUT_STATUS_TRANSITIONS: Readonly<
   ABANDONED: [] as CheckoutStatus[],
   CANCELLED: [] as CheckoutStatus[],
 });
+
+/** The only payment outcome that allows a checkout to complete. */
+export const SUCCESSFUL_PAYMENT_OUTCOME: PaymentOutcome = 'SUCCEEDED';
 
 export const CHECKOUT_STATE_ERROR_MESSAGES: Readonly<
   Record<CheckoutStateErrorCode, string>
@@ -126,4 +130,31 @@ export const CHECKOUT_ERROR_MESSAGES: Readonly<
     'The stock of every sale item at the sale location must be given',
   [CheckoutErrorCode.INSUFFICIENT_STOCK]:
     'Not enough available stock for a sale item',
+  [CheckoutErrorCode.CHECKOUT_NOT_PREPARED]:
+    'Only a prepared checkout can be completed, abandoned or cancelled',
+  [CheckoutErrorCode.CHECKOUT_SALE_MISMATCH]:
+    'The checkout belongs to a different sale',
+  [CheckoutErrorCode.SALE_NOT_PENDING_PAYMENT]:
+    'The sale is not awaiting payment',
+  [CheckoutErrorCode.INVALID_RESERVATION_COLLECTION]:
+    'Reservations must be a list',
+  [CheckoutErrorCode.DUPLICATE_RESERVATION]:
+    'Each reservation must be given only once',
+  [CheckoutErrorCode.RESERVATION_NOT_PROVIDED]:
+    'Every reservation of the checkout must be given',
+  [CheckoutErrorCode.RESERVATION_MISMATCH]:
+    'A reservation does not match the checkout reference',
+  [CheckoutErrorCode.RESERVATION_NOT_ACTIVE]:
+    'A reservation of the checkout is no longer active',
+  [CheckoutErrorCode.INVALID_PAYMENT_EVIDENCE]:
+    'Payment evidence must be an object',
+  [CheckoutErrorCode.INVALID_PAYMENT_ID]:
+    'Payment id must be a non-blank string',
+  [CheckoutErrorCode.PAYMENT_CHECKOUT_MISMATCH]:
+    'The payment was made for a different checkout',
+  [CheckoutErrorCode.PAYMENT_NOT_SUCCEEDED]: 'The payment did not succeed',
+  [CheckoutErrorCode.PAYMENT_CURRENCY_MISMATCH]:
+    'The payment is in a different currency',
+  [CheckoutErrorCode.PAYMENT_AMOUNT_MISMATCH]:
+    'The amount paid differs from the required amount',
 });
