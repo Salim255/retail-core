@@ -20,6 +20,7 @@ import { PaymentManagerModule } from './engines/payment/payment-manager/payment-
 import { PaymentMethodHandlerModule } from './engines/payment/payment-method-handler/payment-method-handler.module.js';
 import { PaymentLifecycleManagerModule } from './engines/payment/payment-lifecycle-manager/payment-lifecycle-manager.module.js';
 import { PaymentProcessorModule } from './engines/payment/payment-processor/payment-processor.module.js';
+import { AccountStateModule } from './engines/accounting/account-state/account-state.module.js';
 import { ProductIdentifierManagerModule } from './engines/product-catalog/product-identifier-manager/product-identifier-manager.module.js';
 import { ProductLifecycleManagerModule } from './engines/product-catalog/product-lifecycle-manager/product-lifecycle-manager.module.js';
 import { ProductManagerModule } from './engines/product-catalog/product-manager/product-manager.module.js';
@@ -63,6 +64,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PaymentMethodHandlerModule,
     PaymentLifecycleManagerModule,
     PaymentProcessorModule,
+    AccountStateModule,
   ],
   controllers: [AppController],
   providers: [AppService],
