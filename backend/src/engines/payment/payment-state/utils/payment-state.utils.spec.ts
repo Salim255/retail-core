@@ -84,6 +84,13 @@ describe('payment state utils', () => {
     expect(isChangeablePaymentField('method')).toBe(false);
   });
 
+  it('applyPaymentStateChanges carries an explicit null', () => {
+    expect(
+      applyPaymentStateChanges(pending, { appliedAmount: null } as never)
+        .appliedAmount,
+    ).toBeNull();
+  });
+
   it('applyPaymentStateChanges keeps omitted fields', () => {
     expect(applyPaymentStateChanges(pending, { status: 'PROCESSING' })).toEqual(
       {

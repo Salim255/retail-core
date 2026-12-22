@@ -18,8 +18,8 @@ export class PaymentStateTransitionServiceImpl extends PaymentStateTransitionSer
   }
 
   /**
-   * Current valid -> changes object -> no permanent field changed -> only
-   * changeable fields -> not terminal -> result valid.
+   * Current valid -> changes object -> only changeable properties -> not
+   * terminal -> result valid.
    */
   transitionPaymentState(
     currentState: PaymentState,
@@ -29,7 +29,7 @@ export class PaymentStateTransitionServiceImpl extends PaymentStateTransitionSer
     if (typeof changes !== 'object' || changes === null) {
       this.fail(PaymentStateErrorCode.INVALID_PAYMENT_CHANGES);
     }
-    this.assertPermanentFieldsKept(currentState, changes);
+    this.assertOnlyChangeableFields(changes);
 
     const next = applyPaymentStateChanges(currentState, changes);
     if (
@@ -43,20 +43,17 @@ export class PaymentStateTransitionServiceImpl extends PaymentStateTransitionSer
   }
 
   /**
-   * A permanent field may only be restated with its current value; any
-   * other field outside PaymentStateChanges is rejected.
+   * Only PaymentStateChanges properties are accepted: a permanent field
+   * is rejected with its own rule (even with its current value), any
+   * other unexpected property as INVALID_PAYMENT_CHANGES.
    */
-  private assertPermanentFieldsKept(
-    current: PaymentState,
-    changes: PaymentStateChanges,
-  ): void {
-    for (const [field, value] of Object.entries(changes)) {
+  private assertOnlyChangeableFields(changes: PaymentStateChanges): void {
+    for (const field of Object.keys(changes)) {
       const code = IMMUTABLE_PAYMENT_FIELDS[field as keyof PaymentState];
       if (code !== undefined) {
-        if (value !== current[field as keyof PaymentState]) {
-          this.fail(code);
-        }
-      } else if (!isChangeablePaymentField(field)) {
+        this.fail(code);
+      }
+      if (!isChangeablePaymentField(field)) {
         this.fail(PaymentStateErrorCode.INVALID_PAYMENT_CHANGES);
       }
     }

@@ -60,17 +60,32 @@ export function isChangeablePaymentField(
   return CHANGEABLE_PAYMENT_FIELDS.includes(field as keyof PaymentStateChanges);
 }
 
-/** The current state with the given changes applied; nothing else moves. */
+/** The value given for a field, or the current one when it was omitted. */
+function changedOrCurrent<T>(value: T | undefined, current: T): T {
+  return value === undefined ? current : value;
+}
+
+/**
+ * The current state with the given changes applied; nothing else moves.
+ * Only an omitted (undefined) field keeps its value: an explicit null is
+ * carried into the result, so validation rejects it.
+ */
 export function applyPaymentStateChanges(
   current: PaymentState,
   changes: PaymentStateChanges,
 ): PaymentState {
   return {
     ...current,
-    status: changes.status ?? current.status,
-    receivedAmount: changes.receivedAmount ?? current.receivedAmount,
-    appliedAmount: changes.appliedAmount ?? current.appliedAmount,
-    changeAmount: changes.changeAmount ?? current.changeAmount,
+    status: changedOrCurrent(changes.status, current.status),
+    receivedAmount: changedOrCurrent(
+      changes.receivedAmount,
+      current.receivedAmount,
+    ),
+    appliedAmount: changedOrCurrent(
+      changes.appliedAmount,
+      current.appliedAmount,
+    ),
+    changeAmount: changedOrCurrent(changes.changeAmount, current.changeAmount),
   };
 }
 

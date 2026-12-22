@@ -139,13 +139,32 @@ describe('PaymentStateTransitionServiceImpl', () => {
       ).toThrow(errorWith(code));
     });
 
-    it('accepts restating a permanent field with its current value', () => {
-      expect(
+    it('rejects a permanent field even with its current value', () => {
+      expect(() =>
         transition.transitionPaymentState(processing, {
           paymentId: 'PAY-001',
           status: 'FAILED',
-        } as never).status,
-      ).toBe('FAILED');
+        } as never),
+      ).toThrow(errorWith(PaymentStateErrorCode.PAYMENT_ID_CHANGE_NOT_ALLOWED));
+    });
+
+    it.each<[string, PaymentStateErrorCode]>([
+      ['status', PaymentStateErrorCode.INVALID_PAYMENT_STATUS],
+      ['receivedAmount', PaymentStateErrorCode.INVALID_RECEIVED_AMOUNT],
+      ['appliedAmount', PaymentStateErrorCode.INVALID_APPLIED_AMOUNT],
+      ['changeAmount', PaymentStateErrorCode.INVALID_CHANGE_AMOUNT],
+    ])('rejects an explicit null %s instead of ignoring it', (field, code) => {
+      expect(() =>
+        transition.transitionPaymentState(processing, {
+          [field]: null,
+        } as never),
+      ).toThrow(errorWith(code));
+    });
+
+    it('treats an undefined field as omitted', () => {
+      expect(
+        transition.transitionPaymentState(processing, { status: undefined }),
+      ).toEqual(processing);
     });
 
     it('rejects an unknown field', () => {
@@ -199,6 +218,9 @@ describe('PaymentStateTransitionServiceImpl', () => {
     const next = transition.transitionPaymentState(pending, changes);
     expect(next).not.toBe(pending);
     expect(Object.isFrozen(next)).toBe(true);
+    expect(() => {
+      (next as { status: PaymentStatus }).status = 'SUCCEEDED';
+    }).toThrow(TypeError);
     expect(pending.status).toBe('PENDING');
     expect(changes).toEqual({ status: 'PROCESSING' });
   });

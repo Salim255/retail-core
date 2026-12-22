@@ -7,7 +7,9 @@ import { PaymentStateChanges } from '../../types/payment-state-changes.type.js';
  * resulting state.
  *
  * Transition rules:
- * - only status, receivedAmount, appliedAmount and changeAmount change
+ * - only status, receivedAmount, appliedAmount and changeAmount may be
+ *   given; any other property is rejected, even a permanent field with
+ *   its current value, and an explicit null is validated, not ignored
  * - PS-04 paymentId, PS-05 saleId and checkoutId, PS-06 method, PS-07
  *   currency and PS-09 requiredAmount never change (switching from card
  *   to cash is a new payment attempt, not a change of method)
