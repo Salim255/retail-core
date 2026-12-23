@@ -52,6 +52,25 @@ describe('AccountStateServiceImpl', () => {
     expect(accountState.getNormalBalanceSide(created)).toBe('DEBIT');
   });
 
+  it('exposes the single-field rules for other components', () => {
+    expect(() => accountState.validateAccountId('ACC-001')).not.toThrow();
+    expect(() => accountState.validateAccountId(' ')).toThrow(
+      errorWith(AccountStateErrorCode.INVALID_ACCOUNT_ID),
+    );
+    expect(() => accountState.validateAccountCode('0010')).not.toThrow();
+    expect(() => accountState.validateAccountCode('10a')).toThrow(
+      errorWith(AccountStateErrorCode.INVALID_ACCOUNT_CODE),
+    );
+    expect(() => accountState.validateAccountType('EXPENSE')).not.toThrow();
+    expect(() => accountState.validateAccountType(bad('INCOME'))).toThrow(
+      errorWith(AccountStateErrorCode.INVALID_ACCOUNT_TYPE),
+    );
+    expect(() => accountState.validateAccountStatus('INACTIVE')).not.toThrow();
+    expect(() => accountState.validateAccountStatus(bad('CLOSED'))).toThrow(
+      errorWith(AccountStateErrorCode.INVALID_ACCOUNT_STATUS),
+    );
+  });
+
   it('builds the Cash and Sales Revenue accounts for a EUR 12.10 sale', () => {
     const sales = accountState.createAccountState({
       accountId: 'ACC-002',

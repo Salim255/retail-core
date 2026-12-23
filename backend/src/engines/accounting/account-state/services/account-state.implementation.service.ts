@@ -1,5 +1,7 @@
 import { AccountBalanceSide } from '../types/account-balance-side.type.js';
 import { AccountState } from '../types/account-state.type.js';
+import { AccountStatus } from '../types/account-status.type.js';
+import { AccountType } from '../types/account-type.type.js';
 import { CreateAccountStateInput } from '../types/create-account-state-input.type.js';
 import { AccountStateBalanceSideService } from './account-state-balance-side/account-state-balance-side.interface.service.js';
 import { AccountStateCreationService } from './account-state-creation/account-state-creation.interface.service.js';
@@ -23,6 +25,22 @@ export class AccountStateServiceImpl extends AccountStateService {
 
   validateAccountState(state: AccountState): void {
     this.invariants.validateAccountState(state);
+  }
+
+  validateAccountId(accountId: string): void {
+    this.invariants.validateAccountId(accountId);
+  }
+
+  validateAccountCode(code: string): void {
+    this.invariants.validateAccountCode(code);
+  }
+
+  validateAccountType(type: AccountType): void {
+    this.invariants.validateAccountType(type);
+  }
+
+  validateAccountStatus(status: AccountStatus): void {
+    this.invariants.validateAccountStatus(status);
   }
 
   getAccountIdentity(state: AccountState): string {

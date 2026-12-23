@@ -1,5 +1,7 @@
 import { AccountBalanceSide } from '../types/account-balance-side.type.js';
 import { AccountState } from '../types/account-state.type.js';
+import { AccountStatus } from '../types/account-status.type.js';
+import { AccountType } from '../types/account-type.type.js';
 import { CreateAccountStateInput } from '../types/create-account-state-input.type.js';
 
 /**
@@ -43,6 +45,18 @@ export abstract class AccountStateService {
 
   /** @see AccountStateInvariantsService.validateAccountState */
   abstract validateAccountState(state: AccountState): void;
+
+  /** @see AccountStateInvariantsService.validateAccountId */
+  abstract validateAccountId(accountId: string): void;
+
+  /** @see AccountStateInvariantsService.validateAccountCode */
+  abstract validateAccountCode(code: string): void;
+
+  /** @see AccountStateInvariantsService.validateAccountType */
+  abstract validateAccountType(type: AccountType): void;
+
+  /** @see AccountStateInvariantsService.validateAccountStatus */
+  abstract validateAccountStatus(status: AccountStatus): void;
 
   /** @see AccountStateIdentityService.getAccountIdentity */
   abstract getAccountIdentity(state: AccountState): string;
